@@ -11,7 +11,7 @@ import {
   writeJson,
 } from '@nx/devkit';
 import { devDependencies } from '../../shared/dependencies';
-import { runNxAddCommand } from '../../shared/utils';
+import { addGitignoreEntries, runNxAddCommand } from '../../shared/utils';
 import config from './config';
 import { CodeChecksGeneratorSchema } from './schema';
 import scripts from './scripts';
@@ -55,9 +55,7 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
   tsconfigJson.exclude = [...config.tsConfigExclude];
   writeJson(tree, 'tsconfig.base.json', tsconfigJson);
 
-  // Update .gitignore
-  const gitignoreContent = tree.read('.gitignore')?.toString() + '\n' + config.gitIgnore.join('\n');
-  tree.write('.gitignore', gitignoreContent);
+  addGitignoreEntries(tree, config.gitIgnore);
 
   // Update .prettierignore
   const prettierignoreContent =

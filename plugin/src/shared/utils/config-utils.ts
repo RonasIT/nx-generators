@@ -137,8 +137,31 @@ export const verifyESLintConstraintsConfig = (tree: Tree): void => {
   }
 };
 
-export const addEslintRulesOverride = (tree: Tree, appDirectory: string, rules: Record<string, unknown>): void => {
-  const content = tree.read(eslintRonasitConfigPath, 'utf-8');
+export const addGitignoreEntries = (tree: Tree, entries: Array<string>): void => {
+  const gitignorePath = '.gitignore';
+  const content = tree.exists(gitignorePath) ? (tree.read(gitignorePath, 'utf-8') ?? '') : '';
+  const existingEntries = new Set(content.split(/\r?\n/));
+  const missingEntries = [...new Set(entries)].filter((entry) => !existingEntries.has(entry));
+
+  if (!missingEntries.length) {
+    return;
+  }
+
+  const lineEnding = content.includes('\r\n') ? '\r\n' : '\n';
+  const separator = content && !content.endsWith('\n') ? lineEnding : '';
+
+  tree.write(gitignorePath, `${content}${separator}${missingEntries.join(lineEnding)}${lineEnding}`);
+};
+
+export const addEslintRulesOverride = (
+  tree: Tree,
+  {
+    files,
+    rules,
+    configPath = eslintRonasitConfigPath,
+  }: { files: Array<string>; rules: Record<string, unknown>; configPath?: string },
+): void => {
+  const content = tree.read(configPath, 'utf-8');
 
   if (!content) {
     return;
@@ -148,7 +171,7 @@ export const addEslintRulesOverride = (tree: Tree, appDirectory: string, rules: 
     ([name, value]) => `'${name}': ${JSON.stringify(value).replace(/"/g, "'")}`,
   );
   const override = `{
-    files: ['apps/${appDirectory}/**/*.{ts,tsx}', 'libs/${appDirectory}/**/*.{ts,tsx}'],
+    files: [${files.map((file) => `'${file}'`).join(', ')}],
     rules: { ${ruleLines.join(', ')} },
   }`;
   const normalize = (text: string): string => text.replace(/[\s,]/g, '');
@@ -170,5 +193,5 @@ export const addEslintRulesOverride = (tree: Tree, appDirectory: string, rules: 
 
   configs?.addElement(override);
 
-  tree.write(eslintRonasitConfigPath, file.getFullText());
+  tree.write(configPath, file.getFullText());
 };

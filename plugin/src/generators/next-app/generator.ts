@@ -2,6 +2,7 @@ import { execSync } from 'child_process';
 import { existsSync } from 'fs';
 import * as path from 'path';
 import {
+  GeneratorCallback,
   addDependenciesToPackageJson,
   formatFiles,
   generateFiles,
@@ -23,6 +24,7 @@ import {
 } from '../../shared/generators';
 import {
   addEslintRulesOverride,
+  addGitignoreEntries,
   addNxAppTag,
   confirm,
   formatName,
@@ -30,10 +32,11 @@ import {
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
 } from '../../shared/utils';
+import { nextTestsGenerator } from '../next-tests/generator';
 import { runNuqsGenerator } from '../nuqs';
 import { NextAppGeneratorSchema } from './schema';
 
-export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSchema) {
+export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSchema): Promise<GeneratorCallback> {
   const shouldGenerateApiClientLib =
     options.withStore &&
     (isBoolean(options.withApiClient) ? options.withApiClient : await confirm('Do you want to create api client lib?'));
@@ -59,7 +62,7 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
     });
   }
 
-  tree.write('.gitignore', tree.read('.gitignore')?.toString() + '\nnext-env.d.ts\n');
+  addGitignoreEntries(tree, ['next-env.d.ts']);
 
   await runI18nNextGenerator(tree, options);
   await runNavigationUtilsGenerator(tree, { appDirectory: options.directory });
@@ -88,7 +91,6 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   tree.delete(`${appRoot}/app/page.module.scss`);
   tree.delete(`${appRoot}/app/global.css`);
   tree.delete(`${appRoot}/app/layout.tsx`);
-  tree.delete(`${appRoot}/specs`);
   tree.delete(`${appRoot}/eslint.config.cjs`);
   tree.delete(`${appRoot}/eslint.config.mjs`);
 
@@ -128,7 +130,10 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   }
 
   addNxAppTag(tree, options.directory);
-  addEslintRulesOverride(tree, options.directory, { 'react-native/no-raw-text': 'off' });
+  addEslintRulesOverride(tree, {
+    files: [`apps/${options.directory}/**/*.{ts,tsx}`, `libs/${options.directory}/**/*.{ts,tsx}`],
+    rules: { 'react-native/no-raw-text': 'off' },
+  });
   generateFiles(tree, path.join(__dirname, 'i18n'), i18nRoot, {
     ...options,
     formatName,
@@ -137,6 +142,8 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
 
   // Add dependencies
   addDependenciesToPackageJson(tree, dependencies['next-app'], devDependencies['next-app']);
+
+  await nextTestsGenerator(tree, { directory: options.directory });
 
   await formatFiles(tree);
 

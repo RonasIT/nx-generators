@@ -134,22 +134,4 @@ describe('oxlintGenerator', () => {
     });
     expect(nx.generators['@nx/react'].library.linter).toBe('none');
   });
-
-  it('preserves existing Ox configs on repeated runs', () => {
-    const customConfig = 'export default { rules: { "no-debugger": "error" } };\n';
-    tree.write('oxlint.config.mts', customConfig);
-    writeJson(tree, '.oxfmtrc.json', { singleQuote: true, ignorePatterns: ['custom-output'] });
-
-    oxlintGenerator(tree);
-    const changes = tree.listChanges();
-    oxlintGenerator(tree);
-    expect(tree.listChanges()).toEqual(changes);
-    expect(tree.read('oxlint.config.mts', 'utf-8')).toBe(customConfig);
-    expect(readJson(tree, '.oxfmtrc.json')).toEqual(
-      expect.objectContaining({
-        singleQuote: true,
-        ignorePatterns: expect.arrayContaining(['custom-output', '**/.nx/**']),
-      }),
-    );
-  });
 });

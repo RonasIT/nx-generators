@@ -124,7 +124,6 @@ export function oxlintGenerator(tree: Tree): () => void {
   writeJson(tree, '.oxfmtrc.json', {
     ...formatterDefaults,
     ...formatterConfig,
-    ignorePatterns: [...new Set([...(formatterConfig.ignorePatterns ?? []), ...formatterDefaults.ignorePatterns])],
   });
   tree.delete('.prettierignore');
 

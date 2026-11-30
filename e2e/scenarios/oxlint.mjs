@@ -6,6 +6,7 @@ import {
   assertLintAndFormatPass,
   assertModuleBoundariesError,
   assertOxlintAndOxfmtInstalled,
+  assertOxlintConfig,
 } from '../lib/assertions.mjs';
 import {
   generateLibs,
@@ -26,6 +27,7 @@ export function runOxlintScenario({ e2eWorkspace, run, runCapture }) {
 
   generateLibs(e2eWorkspace, run);
   assertLintAndFormatPass(e2eWorkspace, run);
+  assertOxlintConfig({ e2eWorkspace, run, runCapture });
 
   try {
     introduceModuleBoundariesViolation({ e2eWorkspace, scope });

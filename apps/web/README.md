@@ -21,7 +21,7 @@ The following tasks are included by default:
 - `dev` – Start the local development server.
 - `build` – Create a production build.
 - `start` – Create and start a production build.
-- `lint` – Check the source code with `eslint`.
+- `lint` – Check the source code with the linter.
 
 ## Development
 

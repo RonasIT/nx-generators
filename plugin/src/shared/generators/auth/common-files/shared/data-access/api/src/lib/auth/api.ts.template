@@ -64,7 +64,7 @@ export const authApi = createAppApi({
         return {
           method: 'POST',
           url: '/auth/restore-password',
-          params: request,
+          data: request,
         };
       },
     }),

@@ -162,9 +162,18 @@ describe('reactLibGenerator', () => {
     });
   });
 
-  it.each(['web', 'mobile'])('configures jsdom only for the Next.js library (%s)', async (app) => {
+  it.each([
+    ['web', false],
+    ['web', true],
+    ['mobile', false],
+  ])('configures jsdom only for the Next.js library (%s, oxlint: %s)', async (app, oxlint) => {
     tree.write('apps/web/next.config.mjs', 'export default {};');
     tree.write('apps/mobile/metro.config.js', 'module.exports = {};');
+
+    if (oxlint) {
+      tree.write('oxlint.config.mts', 'export default {};');
+    }
+
     const lib = `${app}/shared/utils/test-example`;
     const project = { root: `libs/${lib}` };
 
@@ -172,6 +181,10 @@ describe('reactLibGenerator', () => {
     jest.mocked(scaffoldTestSuite).mockReturnValue(true);
 
     await reactLibGenerator(tree, { app, scope: 'shared', type: 'utils', name: 'test-example' });
+
+    expect(execSync).toHaveBeenCalledWith(expect.stringContaining(`--linter=${oxlint ? 'none' : 'eslint'}`), {
+      stdio: 'inherit',
+    });
 
     if (app === 'web') {
       expect(scaffoldTestSuite).toHaveBeenCalledWith(tree, {

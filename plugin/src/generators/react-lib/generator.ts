@@ -11,6 +11,7 @@ import {
   constants,
   formatName,
   isNextApp,
+  isOxlintWorkspace,
   LibraryType,
   normalizeLibPath,
   runWithMinReleaseAgeDisabled,
@@ -56,8 +57,8 @@ async function generateReactLib(
 
   const libName = normalizeLibPath(`${options.app}/${options.scope}/${options.type}/${options.name}`);
   const libPath = `libs/${libName}`;
-
-  const command = `npx nx g @nx/react:library --skipPackageJson --unitTestRunner=none --tags="${tags.join(', ')}" --name=${libName} ${libPath} --linter=eslint --component=false --bundler=none --style=scss`;
+  const linter = isOxlintWorkspace(tree) ? 'none' : 'eslint';
+  const command = `npx nx g @nx/react:library --skipPackageJson --unitTestRunner=none --tags="${tags.join(', ')}" --name=${libName} ${libPath} --linter=${linter} --component=false --bundler=none --style=scss`;
 
   execSync(options.dryRun ? `${command} --dry-run` : command, { stdio: 'inherit' });
 

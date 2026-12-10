@@ -1,9 +1,8 @@
 const typescriptEslint = require('@typescript-eslint/eslint-plugin');
 const unusedImports = require('eslint-plugin-unused-imports');
-const react = require('eslint-plugin-react');
 const reactHooks = require('eslint-plugin-react-hooks');
-const importX = require('eslint-plugin-import-x');
-const reactNative = require('eslint-plugin-react-native');
+const importXModule = require('eslint-plugin-import-x');
+const importX = importXModule.default ?? importXModule;
 const unistyles = require('eslint-plugin-react-native-unistyles');
 const tseslint = require('typescript-eslint');
 
@@ -18,8 +17,6 @@ module.exports = [
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
-  react.configs.flat.recommended,
-  react.configs.flat['jsx-runtime'],
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
 
@@ -27,10 +24,8 @@ module.exports = [
       '@typescript-eslint': typescriptEslint,
       '@stylistic': stylistic,
       'unused-imports': unusedImports,
-      react,
       'react-hooks': reactHooks,
       'import-x': importX,
-      'react-native': reactNative,
       unistyles,
     },
 
@@ -57,12 +52,6 @@ module.exports = [
     },
 
     settings: {
-      react: {
-        version: 'detect',
-      },
-
-      'react-native/style-sheet-object-names': ['EStyleSheet'],
-
       'import-x/ignore': ['node_modules'],
 
       'import-x/parsers': {
@@ -97,7 +86,6 @@ module.exports = [
         },
       ],
 
-      'react/react-in-jsx-scope': 'off',
       '@stylistic/arrow-parens': ['warn', 'always'],
       '@stylistic/arrow-spacing': ['warn', { before: true, after: true }],
       '@stylistic/block-spacing': ['warn', 'always'],
@@ -292,7 +280,6 @@ module.exports = [
       ],
 
       '@stylistic/jsx-quotes': ['warn', 'prefer-single'],
-      'react/jsx-boolean-value': 'off',
 
       '@stylistic/jsx-self-closing-comp': [
         'warn',
@@ -313,8 +300,6 @@ module.exports = [
       ],
 
       '@stylistic/jsx-first-prop-new-line': ['warn', 'multiline'],
-      'react/prop-types': 'off',
-      'react/jsx-fragments': ['warn', 'element'],
       'import-x/newline-after-import': 'warn',
       'import-x/no-unresolved': 'error',
       'import-x/no-cycle': ['error', { ignoreExternal: true }],
@@ -334,12 +319,6 @@ module.exports = [
       'react-hooks/exhaustive-deps': 'off',
 
       'unistyles/no-unused-styles': 'error',
-
-      'react-native/no-single-element-style-arrays': 'warn',
-      'react-native/no-color-literals': 'warn',
-      'react-native/split-platform-components': 'error',
-      'react-native/no-inline-styles': 'error',
-      'react-native/no-raw-text': ['error', { skip: ['AppText'] }],
     },
   },
   {
@@ -348,13 +327,6 @@ module.exports = [
     rules: {
       '@typescript-eslint/explicit-member-accessibility': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
-    },
-  },
-  {
-    files: ['apps/web/**/*.{ts,tsx}', 'libs/web/**/*.{ts,tsx}'],
-
-    rules: {
-      'react-native/no-raw-text': 'off',
     },
   },
 ];

@@ -17,8 +17,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /app
 
-# Copy package.json and package-lock.json (if available)
-COPY package*.json ./
+# Copy package.json, package-lock.json (if available) and .npmrc (npm ci must see legacy-peer-deps)
+COPY package*.json .npmrc ./
 
 # Install all dependencies, including devDependencies
 RUN npm ci

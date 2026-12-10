@@ -82,7 +82,7 @@ export const defaultRootPackageName = getRootPackageName('org');
 
 export const verifyConstraintsConfig = (tree: Tree): void => {
   const isOxlint = isOxlintWorkspace(tree);
-  let constraints: Array<Constraint> = [];
+  let constraints: Array<Constraint>;
 
   try {
     constraints = readConstraints(tree);

@@ -125,6 +125,7 @@ export const devDependencies = {
     '@types/react': '~19.2.0',
     '@types/react-dom': '~19.2.0',
     '@expo/cli': '^57.0.4',
+    '@react-native/jest-preset': '^0.86.0',
     'babel-preset-expo': '~57.0.1',
     'reactotron-react-native': '^5.1.18',
     'reactotron-redux': '^3.2.1',

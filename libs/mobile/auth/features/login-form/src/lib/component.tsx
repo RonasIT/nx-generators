@@ -67,7 +67,7 @@ export function LoginForm(): ReactElement {
       </View>
       <View style={style.footer}>
         <AppButton
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => void handleSubmit(onSubmit)()}
           isLoading={isLoading}
           disabled={!formState.isValid}
           testID='submit-button'

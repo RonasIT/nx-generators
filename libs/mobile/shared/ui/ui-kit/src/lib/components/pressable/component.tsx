@@ -1,9 +1,9 @@
 import { ForwardedRef, ReactElement } from 'react';
-import { Pressable, PressableProps, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, PressableProps, StyleProp, StyleSheet, ViewInstance, ViewStyle } from 'react-native';
 
 export interface AppPressableProps extends PressableProps {
   pressedOpacity?: number;
-  ref?: ForwardedRef<View>;
+  ref?: ForwardedRef<ViewInstance>;
 }
 
 export function AppPressable({

@@ -1,5 +1,5 @@
 import { ReactElement, useRef, useState } from 'react';
-import { TextInput, TextInputProps, View, FocusEvent, ViewStyle, Platform } from 'react-native';
+import { TextInput, TextInputInstance, TextInputProps, View, FocusEvent, ViewStyle, Platform } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { colors, spacings } from '@ronas-it/mobile/shared/ui/styles';
 import { Icon } from '../icon';
@@ -25,7 +25,7 @@ export function SearchInput({
   textStyles.useVariants({ variant: 'bodyDefault' });
 
   const isIos = Platform.OS === 'ios';
-  const ref = useRef<TextInput>(null);
+  const ref = useRef<TextInputInstance>(null);
 
   const [isFocused, setIsFocused] = useState(false);
 

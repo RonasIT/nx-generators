@@ -1,5 +1,13 @@
 import { ReactElement, RefObject, useRef, useState } from 'react';
-import { TextInput, FocusEvent, TextInputProps, View, Platform, TouchableWithoutFeedback } from 'react-native';
+import {
+  TextInput,
+  TextInputInstance,
+  FocusEvent,
+  TextInputProps,
+  View,
+  Platform,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { StyleSheet } from 'react-native-unistyles';
 import { colors, commonStyle, rem, spacings } from '@ronas-it/mobile/shared/ui/styles';
@@ -13,8 +21,8 @@ export interface AnimatedTextInputProps extends TextInputProps {
   error?: string;
   disabled?: boolean;
   isPassword?: boolean;
-  ref?: RefObject<TextInput | null>;
-  nextInputRef?: RefObject<TextInput | null>;
+  ref?: RefObject<TextInputInstance | null>;
+  nextInputRef?: RefObject<TextInputInstance | null>;
 }
 
 export const AnimatedTextInput = ({
@@ -36,7 +44,7 @@ export const AnimatedTextInput = ({
 }: AnimatedTextInputProps): ReactElement => {
   appTextStyles.useVariants({ variant: 'bodyDefault' });
   const isIos = Platform.OS === 'ios';
-  const fallbackInputRef = useRef<TextInput>(null);
+  const fallbackInputRef = useRef<TextInputInstance>(null);
   const inputRef = ref ?? fallbackInputRef;
   const labelWidth = useSharedValue(0);
 

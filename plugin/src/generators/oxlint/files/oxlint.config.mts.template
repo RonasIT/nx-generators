@@ -4,7 +4,7 @@ import constraints from './eslint.constraints.json' with { type: 'json' };
 
 const boundariesOptions = {
   enforceBuildableLibDependency: true,
-  allow: [],
+  allow: ['i18n/**'],
   depConstraints: constraints,
 };
 

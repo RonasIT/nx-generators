@@ -26,16 +26,16 @@
   "dependencies": {
     "@nx/devkit": "24.1.1",
     "@phenomnomnominal/tsquery": "~6.2.0",
-    "enquirer": "2.3.6",
+    "enquirer": "2.4.1",
     "lodash": "^4.18.1",
-    "tslib": "^2.6.1",
+    "tslib": "^2.9.1",
     "ts-morph": "^28.0.0"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0 <7.0.0"
   },
   "devDependencies": {
-    "@types/lodash": "^4.17.24",
+    "@types/lodash": "^4.17.28",
     "typescript": "~6.0.3"
   },
   "type": "commonjs",

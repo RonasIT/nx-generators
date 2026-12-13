@@ -34,24 +34,9 @@ export async function repoConfigGenerator(tree: Tree, options: RepoConfigGenerat
   // Remove unnecessary files and files that will be replaced
   tree.delete('README.md');
   tree.delete('AGENTS.md');
-  tree.delete('CLAUDE.md');
   tree.delete('packages');
-
-  // TODO: Remove when https://github.com/nrwl/nx/issues/37437 is fixed
-  const templateArtifacts = [
-    '.agents',
-    '.claude',
-    '.codex',
-    '.cursor',
-    '.gemini',
-    '.opencode',
-    'opencode.json',
-    '.github/agents',
-    '.github/prompts',
-    '.github/skills',
-    '.github/workflows/ci.yml',
-  ];
-  templateArtifacts.forEach((artifact) => tree.delete(artifact));
+  // Nx template CI workflow is not used in generated workspaces
+  tree.delete('.github/workflows/ci.yml');
 
   // Update project package.json
   projectPackageJson.name = packageName;

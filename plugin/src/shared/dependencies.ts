@@ -85,8 +85,6 @@ export const dependencies = {
 
 export const eslintDependencies = {
   'code-checks': {
-    '@eslint/compat': '^2.1.1',
-    '@eslint/eslintrc': '^3.3.1',
     '@eslint/js': '^9.39.0',
     eslint: '^9.39.0',
     globals: '^17.15.0',

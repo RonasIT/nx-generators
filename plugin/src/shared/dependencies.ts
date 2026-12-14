@@ -26,7 +26,7 @@ export const dependencies = {
     'react-native-svg-transformer': '~1.5.1',
   },
   'next-app': {
-    'next-intl': '~4.17.1',
+    'next-intl': '~4.17.2',
     'lodash-es': '^4.18.1',
     'class-transformer': '~0.5.1',
     next: '~16.5.1',

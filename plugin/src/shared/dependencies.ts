@@ -26,10 +26,10 @@ export const dependencies = {
     'react-native-svg-transformer': '~1.5.1',
   },
   'next-app': {
-    'next-intl': '~4.13.1',
+    'next-intl': '~4.17.2',
     'lodash-es': '^4.18.1',
     'class-transformer': '~0.5.1',
-    next: '~16.4.3',
+    next: '~16.5.1',
     react: '~19.2.9',
     'react-dom': '~19.2.9',
   },
@@ -85,8 +85,6 @@ export const dependencies = {
 
 export const eslintDependencies = {
   'code-checks': {
-    '@eslint/compat': '^2.1.1',
-    '@eslint/eslintrc': '^3.3.1',
     '@eslint/js': '^9.39.0',
     eslint: '^9.39.0',
     globals: '^17.15.0',
@@ -105,7 +103,7 @@ export const eslintDependencies = {
     'typescript-eslint': '^8.74.0',
   },
   'next-app': {
-    'eslint-config-next': '~16.4.3',
+    'eslint-config-next': '~16.5.1',
   },
 };
 

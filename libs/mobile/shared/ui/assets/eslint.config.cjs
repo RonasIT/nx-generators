@@ -1,18 +1,12 @@
-const { FlatCompat } = require('@eslint/eslintrc');
-const js = require('@eslint/js');
+const nx = require('@nx/eslint-plugin');
 const baseConfig = require('../../../../../eslint.config.cjs');
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-});
 
 module.exports = [
   {
     ignores: ['**/dist'],
   },
   ...baseConfig,
-  ...compat.extends('plugin:@nx/react'),
+  ...nx.configs['flat/react'],
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     // Override or add rules here

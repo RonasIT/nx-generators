@@ -40,6 +40,12 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
     packageJson.scripts.prepare = scripts.prepare;
   }
 
+  // NOTE: @nx/eslint installs ESLint 10; remove entries so the pinned 9.x versions are applied.
+  delete packageJson.devDependencies?.eslint;
+  delete packageJson.devDependencies?.['@eslint/js'];
+  delete packageJson.dependencies?.eslint;
+  delete packageJson.dependencies?.['@eslint/js'];
+
   writeJson(tree, 'package.json', packageJson);
 
   tree.write('.husky/pre-commit', 'npx lint-staged\n');

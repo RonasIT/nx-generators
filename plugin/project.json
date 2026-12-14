@@ -55,10 +55,24 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "externalDependencies": ["jest", "ts-jest", "typescript"]
+        }
+      ],
       "options": {
-        "jestConfig": "./plugin/jest.config.ts",
+        "cwd": ".",
+        "command": "jest --config plugin/jest.config.ts",
         "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "coverage": true
+        }
       }
     }
   }

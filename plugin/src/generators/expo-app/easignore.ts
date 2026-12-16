@@ -69,7 +69,7 @@ export function generateEasignore(tree: Tree, directory: string): void {
     return;
   }
 
-  const existingContent = tree.read(EASIGNORE_PATH, 'utf-8')!;
+  const existingContent = tree.read(EASIGNORE_PATH, 'utf-8') ?? '';
 
   if (existingContent.includes(`!apps/${directory}\n`)) {
     return;

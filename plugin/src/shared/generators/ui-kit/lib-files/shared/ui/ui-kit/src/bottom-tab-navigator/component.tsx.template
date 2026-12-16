@@ -8,21 +8,21 @@ import { Icon } from '../icon';
 import { AppPressable } from '../pressable';
 import { AppText } from '../text';
 
-export function BottomTabNavigator({ state, navigation }: BottomTabBarProps): ReactElement {
+export function BottomTabNavigator({ state, emitter, navigateToTab }: BottomTabBarProps): ReactElement {
   return (
     <AppSafeAreaView edges={['bottom']} style={styles.container}>
       {state.routes.map((route, index) => {
         const isFocused = state.index === index;
 
         const onPress = (): void => {
-          const event = navigation.emit({
+          const event = emitter.emit({
             type: 'tabPress',
             target: route.key,
             canPreventDefault: true,
           });
 
           if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
+            navigateToTab(route.key);
           }
         };
 

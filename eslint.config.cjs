@@ -35,7 +35,7 @@ module.exports = [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: [],
+          allow: ['i18n/**'],
           depConstraints: constraints,
         },
       ],

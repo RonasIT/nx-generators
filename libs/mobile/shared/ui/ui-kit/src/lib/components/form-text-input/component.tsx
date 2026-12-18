@@ -1,6 +1,6 @@
 import { ReactElement, RefObject } from 'react';
 import { Control, FieldValues, Path, useController } from 'react-hook-form';
-import { TextInput } from 'react-native';
+import { TextInputInstance } from 'react-native';
 import { AnimatedTextInput, AnimatedTextInputProps } from '../animated-text-input';
 import { StaticTextInput, StaticTextInputProps } from '../static-text-input';
 
@@ -8,7 +8,7 @@ export interface FormTextInputProps<T extends FieldValues>
   extends Omit<AnimatedTextInputProps, 'ref'>, Omit<StaticTextInputProps, 'ref'> {
   name: Path<T>;
   control: Control<T>;
-  inputRef?: RefObject<TextInput | null>;
+  inputRef?: RefObject<TextInputInstance | null>;
   inputVariant?: 'animated' | 'static';
 }
 

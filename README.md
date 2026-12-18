@@ -6,9 +6,9 @@
 <!-- stack badges: update with plugin/src/shared/dependencies.ts -->
 
 ![Nx](https://img.shields.io/badge/Nx-24.1.1-143055?logo=nx)
-![Expo SDK](https://img.shields.io/badge/Expo%20SDK-57-000020?logo=expo)
+![Expo SDK](https://img.shields.io/badge/Expo%20SDK-58-000020?logo=expo)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
-![React Native](https://img.shields.io/badge/React%20Native-0.86-61DAFB?logo=react)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)
 
 **Nx plugin that scaffolds production-ready Expo and Next.js monorepos** — consistent structure, module boundaries, Redux/RTK Query, i18n, and code quality out of the box.

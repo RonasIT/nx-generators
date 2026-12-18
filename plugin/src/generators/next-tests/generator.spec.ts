@@ -62,7 +62,7 @@ describe('next-tests', () => {
       expect.objectContaining({
         '@nx/vitest': expect.any(String),
         '@nx/playwright': expect.any(String),
-        vite: '8.1.6',
+        vite: '8.1.7',
         vitest: '4.0.18',
         '@vitest/browser-playwright': '4.0.18',
         '@playwright/test': '1.60.0',

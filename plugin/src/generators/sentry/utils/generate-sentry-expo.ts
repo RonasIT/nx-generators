@@ -99,11 +99,39 @@ const updateMetroConfig = (content: string): string => {
   );
 };
 
+const addExpoInstallExclude = (tree: Tree, packageJsonPath: string, packageName: string): void => {
+  const packageJsonContent = tree.read(packageJsonPath, 'utf-8');
+
+  if (!packageJsonContent) {
+    return;
+  }
+
+  const packageJson = JSON.parse(packageJsonContent);
+  const exclude: Array<string> = packageJson.expo?.install?.exclude ?? [];
+
+  if (exclude.includes(packageName)) {
+    return;
+  }
+
+  packageJson.expo = {
+    ...packageJson.expo,
+    install: {
+      ...packageJson.expo?.install,
+      exclude: [...exclude, packageName],
+    },
+  };
+
+  tree.write(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`);
+};
+
 export function generateSentryExpo(tree: Tree, options: SentryGeneratorSchema, projectRoot: string): void {
   const projectPackagePath = `${projectRoot}/package.json`;
 
   addDependenciesToPackageJson(tree, dependencies.sentry.expo, {});
   addDependenciesToPackageJson(tree, dependencies.sentry.expo, {}, projectPackagePath);
+
+  addExpoInstallExclude(tree, 'package.json', '@sentry/react-native');
+  addExpoInstallExclude(tree, projectPackagePath, '@sentry/react-native');
 
   updateFileContent(
     `${projectRoot}/app/_layout.tsx`,

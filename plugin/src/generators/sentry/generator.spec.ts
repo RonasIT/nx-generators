@@ -172,6 +172,22 @@ describe('generateSentryExpo', () => {
     expect(appConfig).toContain(`dsn: "${dsn}"`);
     expect(appConfig).toContain('sentry:');
   });
+
+  it('should exclude @sentry/react-native from expo install version checks', () => {
+    tree.write('package.json', JSON.stringify({ name: 'workspace' }, null, 2));
+    tree.write(
+      `${projectRoot}/package.json`,
+      JSON.stringify({ name: 'my-expo-app', expo: { install: { exclude: ['other-package'] } } }, null, 2),
+    );
+
+    generateSentryExpo(tree, { dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0' }, projectRoot);
+
+    const rootPackage = JSON.parse(tree.read('package.json', 'utf-8') as string);
+    const appPackage = JSON.parse(tree.read(`${projectRoot}/package.json`, 'utf-8') as string);
+
+    expect(rootPackage.expo.install.exclude).toEqual(['@sentry/react-native']);
+    expect(appPackage.expo.install.exclude).toEqual(['other-package', '@sentry/react-native']);
+  });
 });
 
 describe('generateSentryNext', () => {

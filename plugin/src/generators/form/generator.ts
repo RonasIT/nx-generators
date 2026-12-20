@@ -5,7 +5,7 @@ import { formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';
 import { FormGeneratorSchema } from './schema';
 import { addFormUsage, getAppName, getFormUtilsDirectory, updateIndex } from './utils';
 
-export async function formGenerator(tree: Tree, options: FormGeneratorSchema) {
+export async function formGenerator(tree: Tree, options: FormGeneratorSchema): Promise<void> {
   // Get input data
   const { AutoComplete } = require('enquirer');
   const availableLibsPaths = getNxLibsPaths([LibraryType.FEATURES, LibraryType.UI]);

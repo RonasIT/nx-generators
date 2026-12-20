@@ -210,7 +210,7 @@ describe('expoAppGenerator integration with file content checks', () => {
       withSentry: false,
     });
 
-    const easignoreAfterSecond = tree.read('.easignore', 'utf-8')!;
+    const easignoreAfterSecond = tree.read('.easignore', 'utf-8') as string;
 
     // Should contain both apps
     expect(easignoreAfterSecond).toContain(`!apps/${directory}`);

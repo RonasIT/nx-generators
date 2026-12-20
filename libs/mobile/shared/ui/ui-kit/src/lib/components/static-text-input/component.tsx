@@ -1,5 +1,13 @@
 import { ReactElement, RefObject, useRef, useState } from 'react';
-import { TextInput, FocusEvent, TextInputProps, View, Platform, TouchableWithoutFeedback } from 'react-native';
+import {
+  TextInput,
+  TextInputInstance,
+  FocusEvent,
+  TextInputProps,
+  View,
+  Platform,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { colors, commonStyle, rem, spacings } from '@ronas-it/mobile/shared/ui/styles';
 import { AppPressableIcon } from '../pressable-icon';
@@ -11,8 +19,8 @@ export interface StaticTextInputProps extends TextInputProps {
   error?: string;
   disabled?: boolean;
   isPassword?: boolean;
-  ref?: RefObject<TextInput | null>;
-  nextInputRef?: RefObject<TextInput | null>;
+  ref?: RefObject<TextInputInstance | null>;
+  nextInputRef?: RefObject<TextInputInstance | null>;
 }
 
 export const StaticTextInput = ({
@@ -34,7 +42,7 @@ export const StaticTextInput = ({
 }: StaticTextInputProps): ReactElement => {
   appTextStyles.useVariants({ variant: 'bodyDefault' });
   const isIos = Platform.OS === 'ios';
-  const fallbackInputRef = useRef<TextInput>(null);
+  const fallbackInputRef = useRef<TextInputInstance>(null);
   const inputRef = ref ?? fallbackInputRef;
 
   const [isFocused, setIsFocused] = useState(false);

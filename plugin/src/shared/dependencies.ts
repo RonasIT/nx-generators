@@ -43,9 +43,9 @@ export const dependencies = {
     'js-cookie': '^3.0.8',
   },
   'rn-styles': {
-    'react-native-unistyles': '^3.2.5',
+    'react-native-unistyles': '^3.9.1',
     'react-native-edge-to-edge': '^1.8.1',
-    'react-native-nitro-modules': '0.35.10',
+    'react-native-nitro-modules': '0.37.2',
   },
   'ui-kit': {
     'expo-constants': '~58.0.16',
@@ -67,7 +67,7 @@ export const dependencies = {
   },
   sentry: {
     expo: {
-      '@sentry/react-native': '~8.28.1',
+      '@sentry/react-native': '~8.38.0',
     },
     next: {
       '@sentry/nextjs': '^10.73.0',

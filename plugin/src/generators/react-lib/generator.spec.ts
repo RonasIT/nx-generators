@@ -58,7 +58,6 @@ describe('reactLibGenerator', () => {
   const AutoCompleteMock = require('enquirer').AutoComplete;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
     jest.spyOn(tree, 'write');
     tree.write(

@@ -21,8 +21,6 @@ describe('runI18nNextGenerator', () => {
 
       return {};
     });
-
-    jest.clearAllMocks();
   });
 
   it('should run the i18n-next generator and update files correctly', async () => {

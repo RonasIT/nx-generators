@@ -30,12 +30,10 @@ describe('formGenerator', () => {
   let autoCompleteRunMock: jest.Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
     const { AutoComplete } = require('enquirer');
 
     // Add dummy library project to the tree
-    writeJsonMock.mockClear();
     writeJsonMock.mockImplementation((tree, path, json) => {
       tree.write(path, JSON.stringify(json, null, 2));
     });

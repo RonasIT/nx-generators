@@ -20,7 +20,6 @@ describe('repoConfigGenerator', () => {
   let tree: devkit.Tree;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
     readJsonMock.mockImplementation((targetTree: devkit.Tree, filePath: string) =>
       JSON.parse(targetTree.read(filePath, 'utf-8') as string),

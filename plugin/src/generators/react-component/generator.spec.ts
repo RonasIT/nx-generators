@@ -19,7 +19,6 @@ describe('reactComponentGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.clearAllMocks();
 
     existsSyncMock.mockReturnValue(true);
     (sharedUtils.getNxLibsPaths as jest.Mock).mockImplementation(() => ['libs/shared/ui']);

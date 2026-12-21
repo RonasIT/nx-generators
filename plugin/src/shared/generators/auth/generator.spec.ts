@@ -55,7 +55,6 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     );
 
     tree = createTreeWithEmptyWorkspace();
-    addDependenciesMock.mockClear();
   });
 
   afterAll(() => {

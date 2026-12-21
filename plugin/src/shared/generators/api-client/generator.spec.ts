@@ -40,7 +40,6 @@ describe('runApiClientGenerator', () => {
     });
 
     tree.delete = jest.fn();
-    jest.clearAllMocks();
   });
 
   it('should generate the react-lib and delete index.ts', async () => {

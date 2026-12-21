@@ -25,8 +25,6 @@ describe('runNavigationUtilsGenerator', () => {
 
     // Create dummy index.ts file that should be deleted
     tree.write(indexFilePath, 'export {};');
-
-    jest.clearAllMocks();
   });
 
   it('should run react-lib generation and generate common files', async () => {

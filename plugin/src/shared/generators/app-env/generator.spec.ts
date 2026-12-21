@@ -20,8 +20,6 @@ describe('runAppEnvGenerator', () => {
 
       return {};
     });
-
-    jest.clearAllMocks();
   });
 
   it('should generate app-env lib and generate custom files', async () => {

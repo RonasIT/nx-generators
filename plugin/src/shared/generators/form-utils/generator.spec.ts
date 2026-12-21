@@ -24,8 +24,6 @@ describe('runFormUtilsGenerator', () => {
 
     // Create dummy index.ts file that will be deleted by generator
     tree.write(indexFilePath, 'export {};');
-
-    jest.clearAllMocks();
   });
 
   it('should run the form utils generator and update files correctly', async () => {

@@ -14,7 +14,7 @@ import { devDependencies, eslintDependencies } from '../../shared/dependencies';
 import { oxlintConfigPath, runNxAddCommand } from '../../shared/utils';
 import config from './config';
 
-const graphCommand = 'npx nx graph --file=.nx/project-graph.json';
+const graphCommand = 'nx graph --file=.nx/project-graph.json';
 const obsoleteConfig =
   /^(?:eslint\.config\.[cm]?[jt]s|\.eslintrc(?:\.[cm]?js|\.json|\.ya?ml)?|\.eslint\.ronasit\.cjs|\.prettierrc(?:\.[cm]?[jt]s|\.json|\.ya?ml|\.toml)?|prettier\.config\.[cm]?[jt]s)$/;
 const obsoleteExtensions = new Set(['dbaeumer.vscode-eslint', 'esbenp.prettier-vscode']);
@@ -53,9 +53,9 @@ export function oxlintGenerator(tree: Tree): () => void {
   const updatedPackage = readJson(tree, 'package.json');
   updatedPackage.scripts = {
     ...updatedPackage.scripts,
-    lint: `npx tsc && ${graphCommand} && npx oxlint .`,
+    lint: `tsc && ${graphCommand} && oxlint .`,
     format: [
-      'npx oxfmt --write .',
+      'oxfmt --write .',
       'npm run lint -- --fix',
       ...(updatedPackage.scripts?.['lint:css'] ? ['npm run lint:css'] : []),
     ].join(' && '),
@@ -135,8 +135,8 @@ export function oxlintGenerator(tree: Tree): () => void {
 
   const preCommit = tree.read('.husky/pre-commit', 'utf-8');
 
-  if (preCommit?.includes('npx lint-staged') && !preCommit.includes(graphCommand)) {
-    tree.write('.husky/pre-commit', preCommit.replace('npx lint-staged', `${graphCommand} && npx lint-staged`));
+  if (preCommit?.includes('lint-staged') && !preCommit.includes(graphCommand)) {
+    tree.write('.husky/pre-commit', preCommit.replace(/(?:npx\s+)?lint-staged/, `${graphCommand} && lint-staged`));
   }
 
   const dependenciesToRemove = [

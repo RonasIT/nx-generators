@@ -48,7 +48,7 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
 
   writeJson(tree, 'package.json', packageJson);
 
-  tree.write('.husky/pre-commit', 'npx lint-staged\n');
+  tree.write('.husky/pre-commit', 'lint-staged\n');
 
   // Update tsconfig.base.json
   const tsconfigJson = readJson(tree, 'tsconfig.base.json');

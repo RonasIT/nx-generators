@@ -33,7 +33,6 @@ describe('libTagsGenerator', () => {
 
   beforeEach(() => {
     tree = { exists: jest.fn().mockReturnValue(false) };
-    jest.clearAllMocks();
   });
 
   it('should stop if there are unstaged changes and user declines confirmation', async () => {

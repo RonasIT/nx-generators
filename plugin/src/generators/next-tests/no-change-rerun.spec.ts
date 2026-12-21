@@ -47,8 +47,6 @@ describe('next-tests no-change rerun', () => {
     log = jest.spyOn(output, 'log').mockImplementation(() => undefined);
   });
 
-  afterEach(() => jest.restoreAllMocks());
-
   it('preserves existing files and lists skipped files on a no-change rerun', async () => {
     addMantineKit();
     await nextTestsGenerator(tree, { directory: 'web' });

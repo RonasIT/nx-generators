@@ -40,8 +40,6 @@ describe('next-tests with stale project discovery', () => {
     jest.spyOn(output, 'warn').mockImplementation(() => undefined);
   });
 
-  afterEach(() => jest.restoreAllMocks());
-
   it('supports app and UI-kit projects missing from the Nx project map', async () => {
     addApp();
     addMantineKit();

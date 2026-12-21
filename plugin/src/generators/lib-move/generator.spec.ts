@@ -29,7 +29,7 @@ describe('libMoveGenerator', () => {
     (utils.selectProject as jest.Mock).mockResolvedValue(selectedProject);
     (utils.askQuestion as jest.Mock).mockResolvedValue(answer);
 
-    execSyncMock = jest.spyOn(require('child_process'), 'execSync').mockImplementation(() => ({})) as jest.Mock;
+    execSyncMock = jest.spyOn(require('node:child_process'), 'execSync').mockImplementation(() => ({})) as jest.Mock;
   });
 
   const runGenerator = async (): Promise<() => void> =>

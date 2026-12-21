@@ -1,6 +1,6 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const { mergeConfig } = require('@expo/metro/metro-config');
-const path = require('path');
+const path = require('node:path');
 
 const appRoot = __dirname;
 const monorepoRoot = path.resolve(appRoot, '../..');

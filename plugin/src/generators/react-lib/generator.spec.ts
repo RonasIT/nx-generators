@@ -1,6 +1,6 @@
 /// <reference types="jest" />
-import { execSync } from 'child_process';
-import * as path from 'path';
+import { execSync } from 'node:child_process';
+import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
@@ -9,7 +9,7 @@ import { assertFirstLine, mockGenerateFiles } from '../../shared/tests-utils';
 import { addNxScopeTag, selectProject, confirm, askQuestion } from '../../shared/utils';
 import { reactLibGenerator } from './generator';
 
-jest.mock('child_process', () => ({
+jest.mock('node:child_process', () => ({
   execSync: jest.fn(),
 }));
 

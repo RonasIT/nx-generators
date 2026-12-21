@@ -5,8 +5,8 @@ import config from './config';
 import codeChecksGenerator from './generator';
 import { CodeChecksGeneratorSchema } from './schema';
 
-jest.mock('child_process', () => ({
-  ...jest.requireActual('child_process'),
+jest.mock('node:child_process', () => ({
+  ...jest.requireActual('node:child_process'),
   execSync: jest.fn(),
 }));
 

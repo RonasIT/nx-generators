@@ -1,5 +1,5 @@
-import { execSync } from 'child_process';
-import * as path from 'path';
+import { execSync } from 'node:child_process';
+import * as path from 'node:path';
 import { formatFiles, generateFiles, GeneratorCallback, getProjects, Tree } from '@nx/devkit';
 import { isBoolean } from 'lodash';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';

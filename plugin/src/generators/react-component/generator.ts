@@ -1,5 +1,5 @@
-import { existsSync } from 'fs';
-import * as path from 'path';
+import { existsSync } from 'node:fs';
+import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
 import { appendFileContent, formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';

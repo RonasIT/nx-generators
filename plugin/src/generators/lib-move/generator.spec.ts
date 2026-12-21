@@ -24,7 +24,6 @@ describe('libMoveGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.clearAllMocks();
 
     (utils.getLibraryDetailsByName as jest.Mock).mockResolvedValue(libraryDetails);
     (utils.selectProject as jest.Mock).mockResolvedValue(selectedProject);

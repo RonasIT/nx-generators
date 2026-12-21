@@ -30,7 +30,6 @@ describe('formGenerator', () => {
   let autoCompleteRunMock: jest.Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
     const { AutoComplete } = require('enquirer');
 

@@ -59,7 +59,6 @@ describe('nextAppGenerator with file content checks', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
     jest.spyOn(tree, 'write');
     jest.spyOn(tree, 'delete');

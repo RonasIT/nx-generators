@@ -44,8 +44,6 @@ describe('runUiKitGenerator', () => {
 
       return {};
     });
-
-    jest.clearAllMocks();
   });
 
   it('should generate lib, delete files, create files from templates, and add dependencies', async () => {

@@ -38,7 +38,6 @@ describe('sentryGenerator', () => {
   const templatesDir = path.join(__dirname, 'files');
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
   });
 

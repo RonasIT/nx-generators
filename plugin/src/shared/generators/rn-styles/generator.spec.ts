@@ -34,8 +34,6 @@ describe('runRNStylesGenerator', () => {
 
       return {};
     });
-
-    jest.clearAllMocks();
   });
 
   it('should generate lib, delete old index, create files, and match first lines', async () => {

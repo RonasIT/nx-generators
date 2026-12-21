@@ -24,7 +24,6 @@ describe('libRemoveGenerator', () => {
   let tree: Tree;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
 
     // Add a dummy library project to the workspace

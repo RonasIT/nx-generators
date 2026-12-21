@@ -31,8 +31,6 @@ describe('libRenameGenerator', () => {
   const importPath = 'libs/app/scope/type/';
 
   beforeEach(() => {
-    jest.clearAllMocks();
-
     tree = createTreeWithEmptyWorkspace();
 
     // Add dummy library project to workspace

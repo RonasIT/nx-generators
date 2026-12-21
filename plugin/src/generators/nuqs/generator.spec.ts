@@ -60,7 +60,6 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 `;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     tree = createTreeWithEmptyWorkspace();
   });
 

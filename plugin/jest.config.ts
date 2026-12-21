@@ -4,6 +4,7 @@ const config: Config = {
   displayName: 'nx-generators',
   preset: 'ts-jest',
   testEnvironment: 'node',
+  clearMocks: true,
   setupFiles: ['<rootDir>/src/shared/tests-utils/setup-nx-utils-mock.ts'],
   globals: {
     'ts-jest': {

@@ -20,7 +20,6 @@ describe('expoAppGenerator integration with file content checks', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.clearAllMocks();
 
     tree.write(
       'eslint.constraints.json',

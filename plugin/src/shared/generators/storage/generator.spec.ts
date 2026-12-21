@@ -19,8 +19,6 @@ describe('runStorageGenerator', () => {
 
       return {};
     });
-
-    jest.clearAllMocks();
   });
 
   it('should call execSync to generate react-lib', async () => {

@@ -1,7 +1,8 @@
 import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { formatFiles, generateFiles, GeneratorCallback, getProjects, Tree } from '@nx/devkit';
-import { isBoolean } from 'lodash';
+import { isBoolean, isEqual } from 'lodash';
+import { Node, Project, SyntaxKind } from 'ts-morph';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
 import { configureTestWorkspace } from '../../shared/generators/next-tests/workspace';
 import {
@@ -20,6 +21,65 @@ import {
   validateLibraryType,
 } from '../../shared/utils';
 import { ReactLibGeneratorSchema } from './schema';
+
+function isEslintEntryWithoutRules(entry: Node): boolean {
+  const object = entry.asKind(SyntaxKind.ObjectLiteralExpression);
+
+  if (!object) {
+    return false;
+  }
+
+  const propertyNames = object
+    .getProperties()
+    .map((property) => property.asKind(SyntaxKind.PropertyAssignment)?.getName());
+
+  const rules = object
+    .getProperty('rules')
+    ?.asKind(SyntaxKind.PropertyAssignment)
+    ?.getInitializer()
+    ?.asKind(SyntaxKind.ObjectLiteralExpression);
+
+  return isEqual(propertyNames.sort(), ['files', 'rules']) && rules?.getProperties().length === 0;
+}
+
+function removeEslintEntriesWithoutRules(tree: Tree, configPath: string): void {
+  const project = new Project({ useInMemoryFileSystem: true });
+  const file = project.createSourceFile('eslint.config.js', tree.read(configPath, 'utf-8') ?? '');
+  const entries = file
+    .getDescendantsOfKind(SyntaxKind.BinaryExpression)
+    .find((expression) => expression.getLeft().getText() === 'module.exports')
+    ?.getRight()
+    .asKind(SyntaxKind.ArrayLiteralExpression);
+
+  entries
+    ?.getElements()
+    .filter(isEslintEntryWithoutRules)
+    .forEach((entry) => entries.removeElement(entry));
+
+  tree.write(configPath, file.getFullText());
+}
+
+function removeEmptyBabelPlugins(tree: Tree, configPath: string): void {
+  const config = JSON.parse(tree.read(configPath, 'utf-8') ?? '{}');
+
+  if (Array.isArray(config.plugins) && config.plugins.length === 0) {
+    delete config.plugins;
+    tree.write(configPath, `${JSON.stringify(config, null, 2)}\n`);
+  }
+}
+
+function removeEmptyConfigEntries(tree: Tree, libPath: string): void {
+  const eslintConfigPath = `${libPath}/eslint.config.cjs`;
+  const babelConfigPath = `${libPath}/.babelrc`;
+
+  if (tree.exists(eslintConfigPath)) {
+    removeEslintEntriesWithoutRules(tree, eslintConfigPath);
+  }
+
+  if (tree.exists(babelConfigPath)) {
+    removeEmptyBabelPlugins(tree, babelConfigPath);
+  }
+}
 
 async function generateReactLib(
   tree: Tree,
@@ -66,6 +126,8 @@ async function generateReactLib(
   if (options.dryRun) {
     return;
   }
+
+  removeEmptyConfigEntries(tree, libPath);
 
   const substitutions = {
     ...options,

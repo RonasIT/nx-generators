@@ -87,6 +87,45 @@ describe('reactLibGenerator', () => {
     jest.spyOn(require('../../shared/utils'), 'addNxScopeTag');
   });
 
+  it('should remove the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
+    const libPath = 'libs/myapp/myscope/ui/mylib';
+    (execSync as jest.Mock).mockImplementationOnce(() => {
+      tree.write(
+        `${libPath}/eslint.config.cjs`,
+        [
+          "const baseConfig = require('../../../../../eslint.config.cjs');",
+          '',
+          'module.exports = [',
+          '  ...baseConfig,',
+          '  {',
+          "    files: ['**/*.ts', '**/*.tsx'],",
+          '    // Override or add rules here',
+          '    rules: {},',
+          '  },',
+          '  {',
+          "    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],",
+          '    // Override or add rules here',
+          '    rules: {},',
+          '  },',
+          '  {',
+          "    files: ['**/*.js'],",
+          "    rules: { 'no-console': 'error' },",
+          '  },',
+          '];',
+          '',
+        ].join('\n'),
+      );
+      tree.write(`${libPath}/.babelrc`, JSON.stringify({ presets: ['@nx/react/babel'], plugins: [] }));
+    });
+
+    await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type: 'ui', name: 'mylib', withComponent: false });
+
+    const eslintConfig = tree.read(`${libPath}/eslint.config.cjs`, 'utf-8');
+    expect(eslintConfig).not.toContain('rules: {}');
+    expect(eslintConfig).toContain("rules: { 'no-console': 'error' }");
+    expect(JSON.parse(tree.read(`${libPath}/.babelrc`, 'utf-8') ?? '')).toEqual({ presets: ['@nx/react/babel'] });
+  });
+
   it('should generate library with minimal options and no component', async () => {
     (selectProject as jest.Mock).mockResolvedValue({ name: 'myapp' });
     (askQuestion as jest.Mock).mockResolvedValue('myscope');

@@ -30,10 +30,10 @@ export async function runStoreGenerator(tree: Tree, options: StoreGeneratorSchem
   });
 
   // Add dependencies
-  addDependenciesToPackageJson(tree, dependencies['store'], {});
+  addDependenciesToPackageJson(tree, dependencies.store, {});
 
   if (existsSync(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies['store'], {}, appPackagePath);
+    addDependenciesToPackageJson(tree, dependencies.store, {}, appPackagePath);
   }
 
   await formatFiles(tree);

@@ -48,7 +48,7 @@ describe('codeChecksGenerator (integration)', () => {
     expect(pkg['lint-staged']).toEqual(expect.objectContaining(config['lint-staged']));
 
     // Husky pre-commit hook
-    expect(tree.read('.husky/pre-commit', 'utf-8')).toBe('npx lint-staged\n');
+    expect(tree.read('.husky/pre-commit', 'utf-8')).toBe('lint-staged\n');
 
     // Updated tsconfig.base.json
     const tsconfig = readJson(tree, 'tsconfig.base.json');

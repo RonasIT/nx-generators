@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import { names, Tree, output, readJson, writeJson } from '@nx/devkit';
+import { isEqual } from 'lodash';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 
 const constraintsConfigPath = 'eslint.constraints.json';
@@ -171,6 +172,48 @@ export const addGitignoreEntries = (tree: Tree, entries: Array<string>): void =>
   const separator = content && !content.endsWith('\n') ? lineEnding : '';
 
   tree.write(gitignorePath, `${content}${separator}${missingEntries.join(lineEnding)}${lineEnding}`);
+};
+
+const baseCompilerOptions = [
+  'allowJs',
+  'allowSyntheticDefaultImports',
+  'esModuleInterop',
+  'jsx',
+  'module',
+  'moduleResolution',
+  'noEmit',
+  'skipLibCheck',
+  'strict',
+];
+
+export const removeInheritedCompilerOptions = (tree: Tree, tsconfigPath: string): void => {
+  const basePath = 'tsconfig.base.json';
+
+  if (!tree.exists(tsconfigPath) || !tree.exists(basePath)) {
+    return;
+  }
+
+  const tsconfigJson = readJson(tree, tsconfigPath);
+  const baseJson = readJson(tree, basePath);
+  const extendsBase =
+    typeof tsconfigJson.extends === 'string' &&
+    path.posix.join(path.posix.dirname(tsconfigPath), tsconfigJson.extends) === basePath;
+
+  if (!extendsBase || baseJson.extends || !tsconfigJson.compilerOptions || !baseJson.compilerOptions) {
+    return;
+  }
+
+  const { compilerOptions } = tsconfigJson;
+  const inheritedKeys = baseCompilerOptions.filter(
+    (key) => key in compilerOptions && isEqual(compilerOptions[key], baseJson.compilerOptions[key]),
+  );
+
+  if (!inheritedKeys.length) {
+    return;
+  }
+
+  inheritedKeys.forEach((key) => delete compilerOptions[key]);
+  writeJson(tree, tsconfigPath, tsconfigJson);
 };
 
 export const addEslintRulesOverride = (

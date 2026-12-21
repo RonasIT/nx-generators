@@ -9,7 +9,7 @@ import { assertFirstLine, mockGenerateFiles } from '../../shared/tests-utils';
 import { addNxScopeTag, selectProject, confirm, askQuestion } from '../../shared/utils';
 import { reactLibGenerator } from './generator';
 
-jest.mock('child_process', () => ({
+jest.mock('node:child_process', () => ({
   execSync: jest.fn(),
 }));
 

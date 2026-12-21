@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import * as path from 'path';
+import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertFirstLine, execSyncMock, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
 import { runAppEnvGenerator } from './generator';

@@ -14,6 +14,7 @@ import {
   isOxlintWorkspace,
   LibraryType,
   normalizeLibPath,
+  removeInheritedCompilerOptions,
   runWithMinReleaseAgeDisabled,
   selectProject,
   validateLibraryType,
@@ -71,6 +72,8 @@ async function generateReactLib(
     libName,
     name: formatName(options.name, true),
   };
+
+  removeInheritedCompilerOptions(tree, `${libPath}/tsconfig.json`);
 
   generateFiles(tree, path.join(__dirname, 'files/base'), libPath, substitutions);
 

@@ -30,6 +30,7 @@ import {
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
+  removeInheritedCompilerOptions,
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
 } from '../../shared/utils';
@@ -108,6 +109,7 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   delete appTsconfigJson.compilerOptions?.paths;
   delete appTsconfigJson.compilerOptions?.rootDir;
   writeJson(tree, appTsconfigPath, appTsconfigJson);
+  removeInheritedCompilerOptions(tree, appTsconfigPath);
 
   // Add app files
   generateFiles(tree, path.join(__dirname, 'files'), appRoot, {

@@ -62,15 +62,13 @@ describe('oxlintGenerator', () => {
     expect(pkg.eslintConfig).toBeUndefined();
     expect(pkg.prettier).toBeUndefined();
     expect(pkg.scripts).toEqual({
-      lint: 'npx tsc && npx nx graph --file=.nx/project-graph.json && npx oxlint .',
+      lint: 'tsc && nx graph --file=.nx/project-graph.json && oxlint .',
       'lint:css': 'npx stylelint "**/*.{css,scss}" --fix --allow-empty-input',
-      format: 'npx oxfmt --write . && npm run lint -- --fix && npm run lint:css',
+      format: 'oxfmt --write . && npm run lint -- --fix && npm run lint:css',
       build: 'nx build web',
     });
     expect(pkg['lint-staged']).toEqual(config['lint-staged']);
-    expect(tree.read('.husky/pre-commit', 'utf-8')).toBe(
-      'npx nx graph --file=.nx/project-graph.json && npx lint-staged\n',
-    );
+    expect(tree.read('.husky/pre-commit', 'utf-8')).toBe('nx graph --file=.nx/project-graph.json && lint-staged\n');
 
     for (const file of ['eslint.config.cjs', '.eslint.ronasit.cjs', '.prettierrc.js', 'apps/web/eslint.config.mjs']) {
       expect(tree.exists(file)).toBe(false);
@@ -82,6 +80,14 @@ describe('oxlintGenerator', () => {
     expect(tree.exists('.oxlintrc.json')).toBe(false);
     expect(readJson(tree, '.oxfmtrc.json').$schema).toBe('./node_modules/oxfmt/configuration_schema.json');
     expect(tree.exists('.vscode/extensions.json')).toBe(false);
+  });
+
+  it('adds the project graph command to a plain lint-staged pre-commit hook', () => {
+    tree.write('.husky/pre-commit', 'lint-staged\n');
+
+    oxlintGenerator(tree);
+
+    expect(tree.read('.husky/pre-commit', 'utf-8')).toBe('nx graph --file=.nx/project-graph.json && lint-staged\n');
   });
 
   it('removes ESLint and Prettier recommendations while preserving other extension settings', () => {

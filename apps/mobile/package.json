@@ -42,10 +42,10 @@
     "yup": "^1.7.1"
   },
   "scripts": {
-    "start": "cross-env EXPO_PUBLIC_APP_ENV=development npx expo start",
-    "start:prod": "cross-env EXPO_PUBLIC_APP_ENV=production npx expo start",
-    "android": "npx expo run:android",
-    "ios": "npx expo run:ios",
+    "start": "cross-env EXPO_PUBLIC_APP_ENV=development expo start",
+    "start:prod": "cross-env EXPO_PUBLIC_APP_ENV=production expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "build:dev": "eas build --no-wait --profile=development",
     "build:internal": "eas build --no-wait --profile=internal",
     "build:debug": "eas build --no-wait --profile=debug",

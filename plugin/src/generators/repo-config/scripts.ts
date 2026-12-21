@@ -1,3 +1,3 @@
 export default {
-  'deps:sync': 'npx syncpack fix',
+  'deps:sync': 'syncpack fix',
 };

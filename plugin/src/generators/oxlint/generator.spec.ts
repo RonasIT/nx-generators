@@ -10,7 +10,6 @@ describe('oxlintGenerator', () => {
   let tree: Tree;
 
   beforeEach(() => {
-    jest.mocked(runNxAddCommand).mockClear();
     tree = createTreeWithEmptyWorkspace();
     writeJson(tree, 'package.json', {
       scripts: {

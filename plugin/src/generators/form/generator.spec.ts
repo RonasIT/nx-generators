@@ -34,7 +34,6 @@ describe('formGenerator', () => {
     const { AutoComplete } = require('enquirer');
 
     // Add dummy library project to the tree
-    writeJsonMock.mockClear();
     writeJsonMock.mockImplementation((tree, path, json) => {
       tree.write(path, JSON.stringify(json, null, 2));
     });

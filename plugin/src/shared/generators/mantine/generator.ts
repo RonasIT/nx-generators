@@ -28,7 +28,7 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
     );
   }
 
-  addDependenciesToPackageJson(tree, dependencies['mantine'], devDependencies['mantine']);
+  addDependenciesToPackageJson(tree, dependencies.mantine, devDependencies.mantine);
 
   const providersPath = `${appRoot}/app/[locale]/providers.tsx`;
   const layoutPath = `${appRoot}/app/[locale]/layout.tsx`;

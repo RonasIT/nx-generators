@@ -100,7 +100,7 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
   updateStore(libRoot, workspaceRoot);
 
   // Add dependencies to root package.json
-  addDependenciesToPackageJson(tree, dependencies['auth'], devDependencies['auth']);
+  addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth);
 
   if (options.type === BaseGeneratorType.NEXT_APP) {
     addDependenciesToPackageJson(tree, dependencies['next-auth'], devDependencies['next-auth']);
@@ -108,7 +108,7 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
 
   // Add dependencies to app package.json
   if (existsSync(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies['auth'], devDependencies['auth'], appPackagePath);
+    addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth, appPackagePath);
 
     if (options.type === BaseGeneratorType.NEXT_APP) {
       addDependenciesToPackageJson(tree, dependencies['next-auth'], devDependencies['next-auth'], appPackagePath);

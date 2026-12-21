@@ -13,7 +13,7 @@ export async function runNuqsGenerator(tree: Tree, options: NuqsGeneratorSchema)
     );
   }
 
-  addDependenciesToPackageJson(tree, dependencies['nuqs'], {});
+  addDependenciesToPackageJson(tree, dependencies.nuqs, {});
 
   const providersPath = `${appRoot}/app/[locale]/providers.tsx`;
 

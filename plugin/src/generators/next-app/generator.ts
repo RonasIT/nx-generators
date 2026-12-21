@@ -1,6 +1,6 @@
-import { execSync } from 'child_process';
-import { existsSync } from 'fs';
-import * as path from 'path';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import * as path from 'node:path';
 import {
   GeneratorCallback,
   addDependenciesToPackageJson,

@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import * as path from 'path';
+import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { dependencies } from '../../dependencies';

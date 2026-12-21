@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
 import { tsquery } from '@phenomnomnominal/tsquery';
 import { BinaryExpression, isSourceFile, Node } from 'typescript';

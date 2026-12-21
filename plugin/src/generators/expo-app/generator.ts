@@ -1,6 +1,6 @@
-import { execSync } from 'child_process';
-import { existsSync, rmSync } from 'fs';
-import * as path from 'path';
+import { execSync } from 'node:child_process';
+import { existsSync, rmSync } from 'node:fs';
+import * as path from 'node:path';
 import {
   addDependenciesToPackageJson,
   formatFiles,

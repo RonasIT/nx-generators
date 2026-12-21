@@ -1,6 +1,6 @@
 /// <reference types="jest" />
-import * as child_process from 'child_process';
-import * as fs from 'fs';
+import * as child_process from 'node:child_process';
+import * as fs from 'node:fs';
 import * as devkit from '@nx/devkit';
 import { mockGenerateFiles } from './utils';
 

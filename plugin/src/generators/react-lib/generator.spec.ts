@@ -1,6 +1,6 @@
 /// <reference types="jest" />
-import { execSync } from 'child_process';
-import * as path from 'path';
+import { execSync } from 'node:child_process';
+import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';

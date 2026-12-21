@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import { names, Tree, output, readJson, writeJson } from '@nx/devkit';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 

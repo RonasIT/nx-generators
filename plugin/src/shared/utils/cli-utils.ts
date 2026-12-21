@@ -1,6 +1,6 @@
-import * as fs from 'fs';
-import * as path from 'path';
-import * as readline from 'readline';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as readline from 'node:readline';
 import { getProjects, ProjectType, Tree } from '@nx/devkit';
 import { compact } from 'lodash';
 import { constants } from './constants';

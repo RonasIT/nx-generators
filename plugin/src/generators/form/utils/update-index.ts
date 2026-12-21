@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync } from 'node:fs';
 import { Tree } from '@nx/devkit';
 import { appendFileContent } from '../../../shared/utils';
 

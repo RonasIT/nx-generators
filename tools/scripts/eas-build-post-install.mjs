@@ -5,8 +5,8 @@
  * It will create a symlink from the project's node_modules to the workspace's node_modules.
  */
 
-import { symlink, existsSync } from 'fs';
-import { join } from 'path';
+import { symlink, existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 const [workspaceRoot, projectRoot] = process.argv.slice(2);
 

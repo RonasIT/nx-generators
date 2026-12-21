@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
 import { formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';

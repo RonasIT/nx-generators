@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import { Tree, formatFiles, installPackagesTask, generateFiles, joinPathFragments } from '@nx/devkit';
 
 export default async function (tree: Tree) {

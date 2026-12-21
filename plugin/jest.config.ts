@@ -5,6 +5,7 @@ const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   clearMocks: true,
+  restoreMocks: true,
   setupFiles: ['<rootDir>/src/shared/tests-utils/setup-nx-utils-mock.ts'],
   globals: {
     'ts-jest': {

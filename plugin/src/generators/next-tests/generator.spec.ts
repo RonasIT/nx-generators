@@ -37,8 +37,6 @@ describe('next-tests', () => {
     jest.spyOn(output, 'warn').mockImplementation(() => undefined);
   });
 
-  afterEach(() => jest.restoreAllMocks());
-
   it('resolves the actual Nx project and creates all three setups without baselines', async () => {
     addMantineKit();
     writeJson(tree, 'package.json', {

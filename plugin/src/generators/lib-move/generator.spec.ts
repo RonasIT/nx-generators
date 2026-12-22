@@ -1,10 +1,13 @@
 /// <reference types="jest" />
-import * as child_process from 'node:child_process';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { moveGenerator } from '@nx/workspace';
 import * as utils from '../../shared/utils';
+import { libTagsGenerator } from '../lib-tags/generator';
 import { libMoveGenerator } from './generator';
 
+jest.mock('@nx/workspace', () => ({ moveGenerator: jest.fn() }));
+jest.mock('../lib-tags/generator', () => ({ libTagsGenerator: jest.fn() }));
 jest.mock('../../shared/utils', () => ({
   ...jest.requireActual('../../shared/utils'),
   getLibraryDetailsByName: jest.fn(),
@@ -14,7 +17,6 @@ jest.mock('../../shared/utils', () => ({
 
 describe('libMoveGenerator', () => {
   let tree: Tree;
-  let execSyncMock: jest.SpiedFunction<typeof child_process.execSync>;
 
   const libraryDetails = {
     name: 'profile-shared-utils',
@@ -29,35 +31,37 @@ describe('libMoveGenerator', () => {
     jest.mocked(utils.getLibraryDetailsByName).mockResolvedValue(libraryDetails);
     jest.mocked(utils.selectProject).mockResolvedValue(selectedProject);
     jest.mocked(utils.askQuestion).mockResolvedValue(answer);
-
-    execSyncMock = jest.spyOn(child_process, 'execSync').mockImplementation(() => Buffer.from(''));
   });
 
-  const runGenerator = async (): Promise<() => void> =>
+  const runGenerator = (): ReturnType<typeof libMoveGenerator> =>
     libMoveGenerator(tree, { srcLibName: libraryDetails.name, type: 'ui' });
 
-  it('should call nx mv with correct args', async () => {
+  it('should move the library with correct options', async () => {
     await runGenerator();
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        [
-          'npx nx g mv',
-          `--projectName=${libraryDetails.name}`,
-          '--newProjectName=mobile-account-ui-account',
-          '--destination=libs/mobile/account/ui/account',
-          '--importPath=@proj/mobile/account/ui/account',
-        ].join(' '),
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(moveGenerator).toHaveBeenCalledWith(tree, {
+      projectName: libraryDetails.name,
+      newProjectName: 'mobile-account-ui-account',
+      destination: 'libs/mobile/account/ui/account',
+      importPath: '@proj/mobile/account/ui/account',
+      updateImportPath: true,
+    });
   });
 
-  it('should run lib-tags after move', async () => {
-    const postMoveCallback = await runGenerator();
+  it('should check the tags after the move', async () => {
+    await runGenerator();
 
-    postMoveCallback();
+    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });
 
-    expect(execSyncMock).toHaveBeenCalledWith('npx nx g lib-tags --skipRepoCheck', { stdio: 'inherit' });
+    const [moveOrder] = jest.mocked(moveGenerator).mock.invocationCallOrder;
+    const [libTagsOrder] = jest.mocked(libTagsGenerator).mock.invocationCallOrder;
+    expect(moveOrder).toBeLessThan(libTagsOrder);
+  });
+
+  it('should return the callback of the move', async () => {
+    const install = jest.fn();
+    jest.mocked(moveGenerator).mockResolvedValue(install);
+
+    expect(await runGenerator()).toBe(install);
   });
 });

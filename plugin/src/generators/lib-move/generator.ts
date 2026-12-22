@@ -1,5 +1,5 @@
-import { execSync } from 'node:child_process';
-import { Tree } from '@nx/devkit';
+import { GeneratorCallback, Tree } from '@nx/devkit';
+import { moveGenerator } from '@nx/workspace';
 import {
   askQuestion,
   constants,
@@ -10,9 +10,10 @@ import {
   selectProject,
   validateLibraryType,
 } from '../../shared/utils';
+import { libTagsGenerator } from '../lib-tags/generator';
 import { LibMoveGeneratorSchema } from './schema';
 
-export async function libMoveGenerator(tree: Tree, options: LibMoveGeneratorSchema): Promise<() => void> {
+export async function libMoveGenerator(tree: Tree, options: LibMoveGeneratorSchema): Promise<GeneratorCallback | void> {
   const { AutoComplete } = require('enquirer');
 
   const { name: srcLibraryName, path: srcLibraryPath } = await getLibraryDetailsByName(tree, options.srcLibName);
@@ -48,14 +49,17 @@ export async function libMoveGenerator(tree: Tree, options: LibMoveGeneratorSche
   const fullLibraryPath = `${getImportPathPrefix(tree)}/${newLibImportPath}`;
   const fullLibraryName = newLibImportPath.split('/').join('-');
 
-  execSync(
-    `npx nx g mv --projectName=${srcLibraryName} --newProjectName=${fullLibraryName} --destination=${newLibPath} --importPath=${fullLibraryPath}`,
-    { stdio: 'inherit' },
-  );
+  const installPackages = await moveGenerator(tree, {
+    projectName: srcLibraryName,
+    newProjectName: fullLibraryName,
+    destination: newLibPath,
+    importPath: fullLibraryPath,
+    updateImportPath: true,
+  });
 
-  return (): void => {
-    execSync('npx nx g lib-tags --skipRepoCheck', { stdio: 'inherit' });
-  };
+  await libTagsGenerator(tree, { skipRepoCheck: true });
+
+  return installPackages;
 }
 
 export default libMoveGenerator;

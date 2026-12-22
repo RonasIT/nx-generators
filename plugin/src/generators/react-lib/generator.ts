@@ -70,9 +70,20 @@ function removeEmptyBabelPlugins(tree: Tree, configPath: string): void {
   }
 }
 
+function removeEmptyTargets(tree: Tree, configPath: string): void {
+  const config = JSON.parse(tree.read(configPath, 'utf-8') ?? '{}');
+
+  if (isEqual(config.targets, {})) {
+    delete config.targets;
+    delete config['// targets'];
+    tree.write(configPath, `${JSON.stringify(config, null, 2)}\n`);
+  }
+}
+
 function removeEmptyConfigEntries(tree: Tree, libPath: string): void {
   const eslintConfigPath = `${libPath}/eslint.config.cjs`;
   const babelConfigPath = `${libPath}/.babelrc`;
+  const projectConfigPath = `${libPath}/project.json`;
 
   if (tree.exists(eslintConfigPath)) {
     removeEslintEntriesWithoutRules(tree, eslintConfigPath);
@@ -80,6 +91,10 @@ function removeEmptyConfigEntries(tree: Tree, libPath: string): void {
 
   if (tree.exists(babelConfigPath)) {
     removeEmptyBabelPlugins(tree, babelConfigPath);
+  }
+
+  if (tree.exists(projectConfigPath)) {
+    removeEmptyTargets(tree, projectConfigPath);
   }
 }
 

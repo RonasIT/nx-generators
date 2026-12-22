@@ -216,6 +216,27 @@ export const removeInheritedCompilerOptions = (tree: Tree, tsconfigPath: string)
   writeJson(tree, tsconfigPath, tsconfigJson);
 };
 
+export const removeEmptyInclude = (tree: Tree, tsconfigPath: string): void => {
+  const basePath = 'tsconfig.base.json';
+
+  if (!tree.exists(tsconfigPath) || !tree.exists(basePath)) {
+    return;
+  }
+
+  const { include, ...tsconfigJson } = readJson(tree, tsconfigPath);
+  const baseJson = readJson(tree, basePath);
+  const extendsBase =
+    typeof tsconfigJson.extends === 'string' &&
+    path.posix.join(path.posix.dirname(tsconfigPath), tsconfigJson.extends) === basePath;
+
+  // An empty include still overrides the one inherited from the base config
+  if (!extendsBase || baseJson.extends || baseJson.include || !tsconfigJson.files || !isEqual(include, [])) {
+    return;
+  }
+
+  writeJson(tree, tsconfigPath, tsconfigJson);
+};
+
 const jestConfigFiles = ['jest.config.ts', 'jest.config.cts'];
 
 export const removeMissingJestConfigExcludes = (tree: Tree, tsconfigPath: string): void => {

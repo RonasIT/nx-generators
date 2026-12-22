@@ -30,6 +30,7 @@ import {
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
+  removeEmptyInclude,
   removeInheritedCompilerOptions,
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
@@ -116,6 +117,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   writeJson(tree, appPackagePath, appPackageJson);
 
   removeInheritedCompilerOptions(tree, `${appRoot}/tsconfig.json`);
+  removeEmptyInclude(tree, `${appRoot}/tsconfig.json`);
 
   // Remove dependencies with version "*" from @nx/expo template and not required
   const dependenciesToRemove = Object.keys(appPackageJson.dependencies || {}).filter((dependency) =>

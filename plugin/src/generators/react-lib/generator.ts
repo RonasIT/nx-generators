@@ -90,13 +90,13 @@ async function generateReactLib(
 ): Promise<GeneratorCallback | undefined> {
   const { AutoComplete } = require('enquirer');
 
-  options.app = options.app || (await selectProject(tree, 'application', 'Select the application: ')).name;
+  options.app ||= (await selectProject(tree, 'application', 'Select the application: ')).name;
 
   const isSharedLib = options.app === constants.sharedValue;
 
-  options.scope =
-    options.scope ||
-    (isSharedLib ? '' : await askQuestion(`Enter the scope (e.g: profile) or '${constants.sharedValue}': `));
+  options.scope ||= isSharedLib
+    ? ''
+    : await askQuestion(`Enter the scope (e.g: profile) or '${constants.sharedValue}': `);
   options.type = options.type
     ? validateLibraryType(options.type)
     : await new AutoComplete({
@@ -106,7 +106,7 @@ async function generateReactLib(
         choices: Object.values(LibraryType),
       }).run();
 
-  options.name = options.name || (await askQuestion('Enter the name of the library (e.g: settings): '));
+  options.name ||= await askQuestion('Enter the name of the library (e.g: settings): ');
 
   if (
     [LibraryType.FEATURES, LibraryType.UI].includes(options.type as LibraryType) &&

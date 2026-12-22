@@ -54,10 +54,7 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
   const tsconfigJson = readJson(tree, 'tsconfig.base.json');
   tsconfigJson.compilerOptions = { ...tsconfigJson.compilerOptions, ...config.tsconfig };
 
-  if (!tsconfigJson.compilerOptions.ignoreDeprecations) {
-    tsconfigJson.compilerOptions.ignoreDeprecations = '6.0';
-  }
-
+  tsconfigJson.compilerOptions.ignoreDeprecations ||= '6.0';
   tsconfigJson.exclude = [...config.tsConfigExclude];
   writeJson(tree, 'tsconfig.base.json', tsconfigJson);
 

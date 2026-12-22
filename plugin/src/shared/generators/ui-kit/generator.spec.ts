@@ -2,17 +2,19 @@
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import {
   addDependenciesMock,
   assertFirstLine,
-  execSyncMock,
   existsSyncMock,
   formatFilesMock,
   generateFilesMock,
   readJsonMock,
 } from '../../tests-utils';
 import { runUiKitGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runUiKitGenerator', () => {
   let tree: devkit.Tree;
@@ -51,16 +53,21 @@ describe('runUiKitGenerator', () => {
     await runUiKitGenerator(tree, options);
 
     // Verify ui-kit lib generation
-    expect(execSyncMock).toHaveBeenCalledWith(
-      'npx nx g react-lib --app=myapp --scope=shared --type=ui --name=ui-kit --withComponent=false',
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: 'myapp',
+      scope: 'shared',
+      type: 'ui',
+      name: 'ui-kit',
+      withComponent: false,
+    });
 
     // Verify toast-service lib generation
-    expect(execSyncMock).toHaveBeenCalledWith(
-      'npx nx g react-lib --app=myapp --scope=shared --type=utils --name=toast-service',
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: 'myapp',
+      scope: 'shared',
+      type: 'utils',
+      name: 'toast-service',
+    });
 
     expect(tree.delete).toHaveBeenCalledWith('libs/myapp/shared/ui/ui-kit/src/index.ts');
     expect(tree.delete).toHaveBeenCalledWith('apps/myapp/app/index.tsx');

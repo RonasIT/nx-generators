@@ -1,7 +1,7 @@
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { appendFileContent, getImportPathPrefix } from '../../utils';
 
@@ -21,17 +21,16 @@ export async function runUiKitGenerator(
   const uiKitIndexPath = `${uiKitRoot}/index.ts`;
 
   // Generate ui-kit lib
-  execSync(
-    `npx nx g react-lib --app=${options.directory} --scope=shared --type=ui --name=ui-kit --withComponent=false`,
-    {
-      stdio: 'inherit',
-    },
-  );
+  await reactLibGenerator(tree, {
+    app: options.directory,
+    scope: 'shared',
+    type: 'ui',
+    name: 'ui-kit',
+    withComponent: false,
+  });
 
   // Generate toast-service lib
-  execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=utils --name=toast-service`, {
-    stdio: 'inherit',
-  });
+  await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'utils', name: 'toast-service' });
 
   // Remove unnecessary files
   tree.delete(uiKitIndexPath);

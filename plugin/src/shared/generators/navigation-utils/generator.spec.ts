@@ -2,7 +2,8 @@
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertFirstLine, execSyncMock, generateFilesMock } from '../../tests-utils';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
+import { assertFirstLine, generateFilesMock } from '../../tests-utils';
 import * as utils from '../../utils';
 import { runNavigationUtilsGenerator } from './generator';
 
@@ -12,6 +13,8 @@ jest.mock('../../utils', () => ({
 }));
 
 const appendFileContentMock = jest.mocked(utils.appendFileContent);
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runNavigationUtilsGenerator', () => {
   let tree: devkit.Tree;
@@ -27,13 +30,22 @@ describe('runNavigationUtilsGenerator', () => {
     tree.write(indexFilePath, 'export {};');
   });
 
+  it('should return the callback that installs the packages of the library', async () => {
+    const install = jest.fn();
+    jest.mocked(reactLibGenerator).mockResolvedValue(install);
+
+    expect(await runNavigationUtilsGenerator(tree, { appDirectory })).toBe(install);
+  });
+
   it('should run react-lib generation and generate common files', async () => {
     await runNavigationUtilsGenerator(tree, { appDirectory });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g react-lib --app=${appDirectory} --scope=shared --type=utils --name=navigation`,
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: appDirectory,
+      scope: 'shared',
+      type: 'utils',
+      name: 'navigation',
+    });
 
     expect(generateFilesMock).toHaveBeenCalledWith(tree, path.join(__dirname, `/${navigationLibFiles}`), libsPath, {});
     expect(appendFileContentMock).not.toHaveBeenCalled();

@@ -1,8 +1,11 @@
 /// <reference types="jest" />
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertFirstLine, execSyncMock, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
+import { assertFirstLine, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
 import { runAppEnvGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runAppEnvGenerator', () => {
   let tree: ReturnType<typeof createTreeWithEmptyWorkspace>;
@@ -32,11 +35,13 @@ describe('runAppEnvGenerator', () => {
 
     await runAppEnvGenerator(tree, options);
 
-    // Check execSync called with expected nx generate command
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g react-lib --app=${appName} --scope=shared --type=utils --name=app-env`,
-      { stdio: 'inherit' },
-    );
+    // Check the library is generated
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: appName,
+      scope: 'shared',
+      type: 'utils',
+      name: 'app-env',
+    });
 
     // Check generateFiles called with correct arguments
     expect(generateFilesMock).toHaveBeenCalledWith(

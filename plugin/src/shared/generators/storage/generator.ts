@@ -1,6 +1,6 @@
-import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { formatName, formatAppIdentifier, getImportPathPrefix } from '../../utils';
 
 export async function runStorageGenerator(tree: Tree, options: { name: string; directory: string }): Promise<void> {
@@ -8,9 +8,7 @@ export async function runStorageGenerator(tree: Tree, options: { name: string; d
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
   // Generate shared libs
-  execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=data-access --name=storage`, {
-    stdio: 'inherit',
-  });
+  await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'storage' });
 
   // Remove unnecessary files and files that will be replaced
   tree.delete(`${libRoot}/shared/data-access/storage/src/index.ts`);

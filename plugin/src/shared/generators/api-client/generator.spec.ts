@@ -1,17 +1,19 @@
 /// <reference types="jest" />
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
 import {
   addDependenciesMock,
   assertFirstLine,
-  execSyncMock,
   existsSyncMock,
   formatFilesMock,
   generateFilesMock,
 } from '../../tests-utils';
 import { runApiClientGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runApiClientGenerator', () => {
   let tree: any;
@@ -52,10 +54,12 @@ describe('runApiClientGenerator', () => {
 
     await runApiClientGenerator(tree, { name: appName, directory: appName, type: BaseGeneratorType.EXPO_APP });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g react-lib --app=${appName} --scope=shared --type=data-access --name=api-client`,
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: appName,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'api-client',
+    });
 
     expect(generateFilesMock).toHaveBeenCalledWith(
       tree,

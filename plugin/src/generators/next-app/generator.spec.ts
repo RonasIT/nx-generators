@@ -15,8 +15,10 @@ import {
   readJsonMock,
   writeJsonMock,
 } from '../../shared/tests-utils';
+import { libTagsGenerator } from '../lib-tags/generator';
 import { nextTestsGenerator } from '../next-tests/generator';
 import * as nuqsGenerator from '../nuqs';
+import { sentryGenerator } from '../sentry/generator';
 import { nextAppGenerator } from './generator';
 
 jest.mock('../../shared/generators', () => {
@@ -25,6 +27,7 @@ jest.mock('../../shared/generators', () => {
   return {
     ...actual,
     runApiClientGenerator: jest.fn(),
+    runAuthGenerator: jest.fn(),
     runI18nNextGenerator: jest.fn(),
     runNavigationUtilsGenerator: jest.fn(),
     runStoreGenerator: jest.fn(),
@@ -42,6 +45,8 @@ jest.mock('../nuqs', () => {
   };
 });
 
+jest.mock('../lib-tags/generator', () => ({ libTagsGenerator: jest.fn() }));
+jest.mock('../sentry/generator', () => ({ sentryGenerator: jest.fn() }));
 jest.mock('../next-tests/generator', () => ({ nextTestsGenerator: jest.fn() }));
 
 describe('nextAppGenerator with file content checks', () => {
@@ -130,22 +135,26 @@ describe('nextAppGenerator with file content checks', () => {
     });
   });
 
-  it('should run auth generator in post install when withAuth is true', async () => {
+  it('should run auth generator before mantine when withAuth is true', async () => {
     existsSyncMock.mockReturnValue(true);
 
-    const post = await nextAppGenerator(tree, {
+    await nextAppGenerator(tree, {
       ...optionsBase,
       withStore: true,
       withApiClient: true,
       withAuth: true,
+      withMantine: true,
     });
-    post?.();
 
     expect(confirmMock).not.toHaveBeenCalled();
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g auth --directory=${optionsBase.directory} --type=${BaseGeneratorType.NEXT_APP}`,
-      { stdio: 'inherit' },
-    );
+    expect(sharedGenerators.runAuthGenerator).toHaveBeenCalledWith(tree, {
+      directory: optionsBase.directory,
+      type: BaseGeneratorType.NEXT_APP,
+    });
+
+    const [authOrder] = jest.mocked(sharedGenerators.runAuthGenerator).mock.invocationCallOrder;
+    const [mantineOrder] = jest.mocked(sharedGenerators.runMantineGenerator).mock.invocationCallOrder;
+    expect(authOrder).toBeLessThan(mantineOrder);
   });
 
   it('should delete files and update tsconfig include', async () => {
@@ -195,16 +204,20 @@ describe('nextAppGenerator with file content checks', () => {
     post?.();
 
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
-    expect(execSyncMock).toHaveBeenCalledWith('npx nx g lib-tags --skipRepoCheck', { stdio: 'inherit' });
     expect(execSyncMock).toHaveBeenLastCalledWith('npx eslint ./ --fix', { stdio: 'inherit' });
+  });
 
-    const optionsWithSentry = { ...optionsBase, withSentry: true };
-    const postWithSentry = await nextAppGenerator(tree, optionsWithSentry);
-    postWithSentry?.();
+  it('should set up Sentry and check the tags before the files are written', async () => {
+    existsSyncMock.mockReturnValue(true);
 
-    expect(execSyncMock).toHaveBeenCalledWith(expect.stringContaining('npx nx g sentry'), {
-      stdio: 'inherit',
-    });
+    await nextAppGenerator(tree, { ...optionsBase, withSentry: true });
+
+    expect(sentryGenerator).toHaveBeenCalledWith(tree, { directory: `apps/${optionsBase.directory}` });
+    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });
+
+    const [sentryOrder] = jest.mocked(sentryGenerator).mock.invocationCallOrder;
+    const [libTagsOrder] = jest.mocked(libTagsGenerator).mock.invocationCallOrder;
+    expect(sentryOrder).toBeLessThan(libTagsOrder);
   });
 
   it('should lint and format in Oxlint workspaces', async () => {

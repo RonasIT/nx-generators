@@ -4,10 +4,13 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
 import { assertFirstLine, addDependenciesMock, existsSyncMock } from '../../tests-utils';
 import runAuthGenerator from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => {
   let tempDir: string;
@@ -26,14 +29,8 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-gen-test-'));
 
     fs.mkdirSync(path.join(tempDir, appsRoot), { recursive: true });
-    fs.mkdirSync(path.join(tempDir, storePath), { recursive: true });
     fs.mkdirSync(path.join(tempDir, apiPath), { recursive: true });
     fs.mkdirSync(path.join(tempDir, authPath), { recursive: true });
-
-    fs.writeFileSync(
-      path.join(tempDir, `${storePath}/store.ts`),
-      `export const rootReducer = {}; export const middlewares = [];`,
-    );
 
     fs.writeFileSync(
       path.join(tempDir, 'package.json'),
@@ -53,8 +50,11 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
         },
       }),
     );
+  });
 
+  beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
+    tree.write(`${storePath}/store.ts`, `export const rootReducer = {}; export const middlewares = [];`);
   });
 
   afterAll(() => {
@@ -89,6 +89,24 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     );
   });
 
+  it('should add the auth reducers and middlewares to the store', async () => {
+    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir);
+
+    const store = tree.read(`${storePath}/store.ts`, 'utf-8');
+
+    expect(store).toContain(`from '${projAlias}/${appName}/shared/data-access/auth/src'`);
+    expect(store).toContain('[authReducerPath]: authReducer');
+    expect(store).toContain('authListenerMiddleware.middleware');
+  });
+
+  it('should fail when the store library is missing', async () => {
+    tree.delete(`${storePath}/store.ts`);
+
+    await expect(
+      runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir),
+    ).rejects.toThrow('Could not find Store library.');
+  });
+
   it('should generate Next-specific libs/files and add root + app dependencies', async () => {
     existsSyncMock.mockImplementation((filePath) => {
       return String(filePath) === `${appsRoot}/package.json`;
@@ -97,6 +115,16 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.NEXT_APP }, tempDir);
 
     assertFirstLine(path.join(__dirname, 'common-files'), libsRoot, tree, { placeholders: { appName } });
+
+    for (const name of ['api', 'auth', 'cookie']) {
+      expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+        app: appName,
+        scope: 'shared',
+        type: 'data-access',
+        name,
+      });
+    }
+
     assertFirstLine(path.join(__dirname, 'next-libs-files'), libsRoot, tree, { placeholders: { appName } });
     assertFirstLine(path.join(__dirname, 'next-app-files'), appsRoot, tree, {
       placeholders: { appName, libPath: `${projAlias}/${appName}` },

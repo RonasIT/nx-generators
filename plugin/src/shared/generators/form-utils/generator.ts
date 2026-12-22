@@ -1,14 +1,17 @@
-import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 
 export async function runFormUtilsGenerator(tree: Tree, options: { directory: string }): Promise<() => void> {
   const libRoot = `libs/${options.directory}`;
 
   // Generate shared libs
-  execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=utils --name=form`, {
-    stdio: 'inherit',
+  const installLibPackages = await reactLibGenerator(tree, {
+    app: options.directory,
+    scope: 'shared',
+    type: 'utils',
+    name: 'form',
   });
 
   // Remove unnecessary files and files that will be replaced
@@ -23,6 +26,7 @@ export async function runFormUtilsGenerator(tree: Tree, options: { directory: st
   addDependenciesToPackageJson(tree, dependencies.form, {});
 
   return (): void => {
+    installLibPackages?.();
     installPackagesTask(tree);
   };
 }

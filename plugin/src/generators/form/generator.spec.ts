@@ -8,6 +8,7 @@ import {
   formatFilesMock,
   assertFirstLine,
   existsSyncMock,
+  installPackagesTaskMock,
 } from '../../shared/tests-utils';
 import formGenerator from './generator';
 import * as formUtils from './utils';
@@ -65,7 +66,11 @@ describe('formGenerator', () => {
 
   it('should generate files with matching first lines', async () => {
     const options = { name: 'user', placeOfUse: 'MyComponent' };
-    await formGenerator(tree, options);
+    const callback = await formGenerator(tree, options);
+    existsSyncMock.mockReturnValue(false);
+    callback();
+
+    expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
 
     const templatesPath = path.join(__dirname, 'files');
 

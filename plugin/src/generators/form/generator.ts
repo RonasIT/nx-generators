@@ -1,11 +1,11 @@
 import * as path from 'node:path';
-import { formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { formatFiles, generateFiles, GeneratorCallback, installPackagesTask, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
-import { formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';
+import { formatName, getNxLibsPaths, LibraryType, runWithMinReleaseAgeDisabled } from '../../shared/utils';
 import { FormGeneratorSchema } from './schema';
 import { addFormUsage, getAppName, getFormUtilsDirectory, updateIndex } from './utils';
 
-export async function formGenerator(tree: Tree, options: FormGeneratorSchema): Promise<void> {
+export async function formGenerator(tree: Tree, options: FormGeneratorSchema): Promise<GeneratorCallback> {
   // Get input data
   const { AutoComplete } = require('enquirer');
   const availableLibsPaths = getNxLibsPaths([LibraryType.FEATURES, LibraryType.UI]);
@@ -46,6 +46,8 @@ export async function formGenerator(tree: Tree, options: FormGeneratorSchema): P
   }
 
   await formatFiles(tree);
+
+  return () => runWithMinReleaseAgeDisabled(() => installPackagesTask(tree));
 }
 
 export default formGenerator;

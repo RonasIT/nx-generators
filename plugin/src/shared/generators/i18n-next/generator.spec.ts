@@ -2,8 +2,11 @@
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertFirstLine, execSyncMock, formatFilesMock, readJsonMock } from '../../tests-utils';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
+import { assertFirstLine, formatFilesMock, readJsonMock } from '../../tests-utils';
 import { runI18nNextGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runI18nNextGenerator', () => {
   let tree: devkit.Tree;
@@ -31,10 +34,13 @@ describe('runI18nNextGenerator', () => {
 
     await runI18nNextGenerator(tree, options);
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      'npx nx g react-lib --app=myapp --scope=shared --type=utils --name=i18n --withComponent=false',
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: 'myapp',
+      scope: 'shared',
+      type: 'utils',
+      name: 'i18n',
+      withComponent: false,
+    });
 
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
 

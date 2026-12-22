@@ -3,6 +3,5 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/<%= directory %>",
   "projectType": "application",
-  "tags": ["app:<%= directory %>", "type:app"],
-  "targets": {}
+  "tags": ["app:<%= directory %>", "type:app"]
 }

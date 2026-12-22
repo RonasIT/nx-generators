@@ -29,6 +29,10 @@ jest.mock('node:fs', () => {
 jest.mock('@nx/devkit', () => ({
   readJson: jest.fn(),
   writeJson: jest.fn(),
+  updateJson: jest.fn((tree, path, updater) => {
+    const { readJson, writeJson } = jest.requireMock('@nx/devkit');
+    writeJson(tree, path, updater(readJson(tree, path)));
+  }),
   generateFiles: jest.fn((tree, src, dest, vars) => {
     mockGenerateFiles(tree, src, dest, vars);
   }),

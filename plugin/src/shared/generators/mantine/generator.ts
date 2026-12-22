@@ -7,8 +7,7 @@ import {
   Tree,
   output,
   generateFiles,
-  readJson,
-  writeJson,
+  updateJson,
 } from '@nx/devkit';
 import { generateMantineUiKit } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
@@ -91,13 +90,14 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
     appendFileContent(uiKitIndexPath, formUiKitIndexContent, tree);
   }
 
-  const tsConfig = readJson(tree, 'tsconfig.base.json');
-  const paths = tsConfig.compilerOptions.paths;
+  updateJson(tree, 'tsconfig.base.json', (tsConfig) => {
+    const paths = tsConfig.compilerOptions.paths;
 
-  paths[`${stylesLibPath}/variables`] = [`libs/${options.directory}/shared/ui/styles/_variables.scss`];
-  paths[`${stylesLibPath}/global`] = [`libs/${options.directory}/shared/ui/styles/global.scss`];
+    paths[`${stylesLibPath}/variables`] = [`libs/${options.directory}/shared/ui/styles/_variables.scss`];
+    paths[`${stylesLibPath}/global`] = [`libs/${options.directory}/shared/ui/styles/global.scss`];
 
-  writeJson(tree, 'tsconfig.base.json', tsConfig);
+    return tsConfig;
+  });
 
   // TypeScript's `noUncheckedSideEffectImports` (default since TS 6.0) only matches the ambient `*.scss`
   // wildcard module against specifiers literally ending in `.scss`, so the extensionless path alias used

@@ -18,6 +18,7 @@ import {
   removeAssetTypings,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
+  removeJsPatterns,
   removeMissingJestConfigExcludes,
   runWithMinReleaseAgeDisabled,
   selectProject,
@@ -153,6 +154,7 @@ async function generateReactLib(
     name: formatName(options.name, true),
   };
 
+  removeJsPatterns(tree, libPath);
   removeInheritedCompilerOptions(tree, `${libPath}/tsconfig.json`);
   removeEmptyInclude(tree, `${libPath}/tsconfig.json`);
   removeMissingJestConfigExcludes(tree, `${libPath}/tsconfig.lib.json`);

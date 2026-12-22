@@ -1,6 +1,11 @@
 import { readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { removeEmptyInclude, removeInheritedCompilerOptions, removeMissingJestConfigExcludes } from './config-utils';
+import {
+  removeAssetTypings,
+  removeEmptyInclude,
+  removeInheritedCompilerOptions,
+  removeMissingJestConfigExcludes,
+} from './config-utils';
 
 describe('removeInheritedCompilerOptions', () => {
   let tree: Tree;
@@ -146,6 +151,46 @@ describe('removeMissingJestConfigExcludes', () => {
 
   it('ignores a missing config', () => {
     removeMissingJestConfigExcludes(tree, tsconfigPath);
+
+    expect(tree.exists(tsconfigPath)).toBe(false);
+  });
+});
+
+describe('removeAssetTypings', () => {
+  const tsconfigPath = 'libs/a/tsconfig.lib.json';
+  let tree: Tree;
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+  });
+
+  it('removes the style and image typings and keeps the rest', () => {
+    writeJson(tree, tsconfigPath, {
+      compilerOptions: {
+        outDir: '../../dist/out-tsc',
+        types: ['node', '@nx/react/typings/cssmodule.d.ts', '@nx/react/typings/image.d.ts'],
+      },
+      include: ['src/**/*.ts'],
+    });
+
+    removeAssetTypings(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual({
+      compilerOptions: { outDir: '../../dist/out-tsc', types: ['node'] },
+      include: ['src/**/*.ts'],
+    });
+  });
+
+  it('leaves a config without types untouched', () => {
+    writeJson(tree, tsconfigPath, { include: ['src/**/*.ts'] });
+
+    removeAssetTypings(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual({ include: ['src/**/*.ts'] });
+  });
+
+  it('ignores a missing config', () => {
+    removeAssetTypings(tree, tsconfigPath);
 
     expect(tree.exists(tsconfigPath)).toBe(false);
   });

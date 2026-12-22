@@ -6,7 +6,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
 import { configureTestWorkspace } from '../../shared/generators/next-tests/workspace';
 import { assertFirstLine, mockGenerateFiles } from '../../shared/tests-utils';
-import { addNxScopeTag, selectProject, confirm, askQuestion } from '../../shared/utils';
+import { addNxScopeTag, selectProject, confirm, askQuestion, removeAssetTypings } from '../../shared/utils';
 import { reactLibGenerator } from './generator';
 
 jest.mock('node:child_process', () => ({
@@ -85,6 +85,7 @@ describe('reactLibGenerator', () => {
       return {};
     });
     jest.spyOn(require('../../shared/utils'), 'addNxScopeTag');
+    jest.spyOn(require('../../shared/utils'), 'removeAssetTypings');
   });
 
   it('should remove the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
@@ -126,6 +127,21 @@ describe('reactLibGenerator', () => {
     expect(eslintConfig).not.toContain('rules: {}');
     expect(eslintConfig).toContain("rules: { 'no-console': 'error' }");
     expect(JSON.parse(tree.read(`${libPath}/.babelrc`, 'utf-8') ?? '')).toEqual({ presets: ['@nx/react/babel'] });
+  });
+
+  it.each([
+    ['data-access', true],
+    ['utils', true],
+    ['features', false],
+    ['ui', false],
+  ])('should remove asset typings only from libraries without UI (%s: %s)', async (type, isRemoved) => {
+    await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent: false });
+
+    if (isRemoved) {
+      expect(removeAssetTypings).toHaveBeenCalledWith(tree, `libs/myapp/myscope/${type}/mylib/tsconfig.lib.json`);
+    } else {
+      expect(removeAssetTypings).not.toHaveBeenCalled();
+    }
   });
 
   it('should generate library with minimal options and no component', async () => {

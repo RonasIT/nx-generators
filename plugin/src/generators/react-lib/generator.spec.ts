@@ -144,6 +144,29 @@ describe('reactLibGenerator', () => {
     }
   });
 
+  it.each([
+    ['removes empty targets with their comment', {}, { name: 'mylib', tags: ['type:ui'] }],
+    [
+      'keeps targets that are set',
+      { build: { cache: true } },
+      { name: 'mylib', tags: ['type:ui'], '// targets': 'comment', targets: { build: { cache: true } } },
+    ],
+  ])('%s in the project.json that @nx/react:library adds', async (_, targets, expected) => {
+    const projectConfigPath = 'libs/myapp/myscope/ui/mylib/project.json';
+    jest.mocked(execSync).mockImplementationOnce(() => {
+      tree.write(
+        projectConfigPath,
+        JSON.stringify({ name: 'mylib', tags: ['type:ui'], '// targets': 'comment', targets }),
+      );
+
+      return Buffer.from('');
+    });
+
+    await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type: 'ui', name: 'mylib', withComponent: false });
+
+    expect(JSON.parse(tree.read(projectConfigPath, 'utf-8') ?? '')).toEqual(expected);
+  });
+
   it('should generate library with minimal options and no component', async () => {
     jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
     jest.mocked(askQuestion).mockResolvedValue('myscope');

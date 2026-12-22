@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { readJson, Tree, writeJson } from '@nx/devkit';
+import { readJson, readNxJson, Tree, updateNxJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { devDependencies } from '../../shared/dependencies';
 import { runNxAddCommand } from '../../shared/utils';
@@ -28,7 +28,7 @@ describe('oxlintGenerator', () => {
       eslintConfig: {},
       prettier: {},
     });
-    writeJson(tree, 'nx.json', {
+    updateNxJson(tree, {
       plugins: [
         '@nx/eslint/plugin',
         { plugin: '@nx/next/plugin' },
@@ -127,16 +127,16 @@ describe('oxlintGenerator', () => {
     expect(readJson(tree, 'apps/web/project.json').targets).toEqual({
       build: { executor: '@nx/next:build' },
     });
-    const nx = readJson(tree, 'nx.json');
-    expect(nx.plugins).toEqual([
+    const nx = readNxJson(tree);
+    expect(nx?.plugins).toEqual([
       { plugin: '@nx/next/plugin' },
       { plugin: '@nx/oxlint', options: { targetName: 'lint' } },
     ]);
-    expect(nx.targetDefaults).toEqual({
+    expect(nx?.targetDefaults).toEqual({
       build: { cache: true },
       lint: { cache: false },
       '@nx/oxlint:lint': { cache: false },
     });
-    expect(nx.generators['@nx/react'].library.linter).toBe('none');
+    expect(nx?.generators?.['@nx/react'].library.linter).toBe('none');
   });
 });

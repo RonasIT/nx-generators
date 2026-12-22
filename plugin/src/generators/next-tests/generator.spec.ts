@@ -1,5 +1,14 @@
 /// <reference types="jest" />
-import { addProjectConfiguration, getProjects, output, readJson, Tree, writeJson } from '@nx/devkit';
+import {
+  addProjectConfiguration,
+  getProjects,
+  output,
+  readJson,
+  readNxJson,
+  Tree,
+  updateNxJson,
+  writeJson,
+} from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { nextTestsGenerator } from './generator';
 
@@ -67,7 +76,7 @@ describe('next-tests', () => {
         playwright: '1.60.0',
       }),
     );
-    expect(readJson(tree, 'nx.json').plugins).toEqual([
+    expect(readNxJson(tree)?.plugins).toEqual([
       '@nx/vitest',
       { plugin: '@nx/playwright/plugin', options: { ciTargetName: '' } },
     ]);
@@ -139,7 +148,7 @@ describe('next-tests', () => {
     ];
     const eslint = "module.exports = [{ rules: { 'react-native/no-raw-text': 'error' } }];\n";
 
-    writeJson(tree, 'nx.json', { plugins });
+    updateNxJson(tree, { plugins });
     tree.write('eslint.config.cjs', eslint);
     tree.write('.eslint.ronasit.cjs', eslint);
 
@@ -154,7 +163,7 @@ describe('next-tests', () => {
 
     expect(install).toBeUndefined();
     expect(tree.read(setupPath)).toEqual(setup);
-    expect(readJson(tree, 'nx.json').plugins).toEqual(plugins);
+    expect(readNxJson(tree)?.plugins).toEqual(plugins);
     expect(getProjects(tree).get('web-e2e')?.targets).toEqual({ 'browser-e2e': { cache: false } });
     expect(getProjects(tree).get(uiName)?.targets?.['unit-test']?.cache).toBe(false);
     expect(tree.read('eslint.config.cjs', 'utf-8')).toBe(eslint);
@@ -169,7 +178,7 @@ describe('next-tests', () => {
       { plugin: '@nx/vitest', include: ['libs/**'], options: { testTargetName: 'screenshots' } },
       { plugin: '@nx/playwright/plugin', exclude: ['apps/web-e2e/**'] },
     ];
-    writeJson(tree, 'nx.json', { plugins });
+    updateNxJson(tree, { plugins });
 
     await nextTestsGenerator(tree, { directory: 'web' });
 
@@ -177,7 +186,7 @@ describe('next-tests', () => {
     expect(tree.exists(`${uiRoot}/vite.config.mts`)).toBe(true);
     expect(getProjects(tree).get(uiName)?.targets?.screenshots).toEqual({ cache: false });
     expect(tree.exists(`${e2eRoot}/playwright.config.mts`)).toBe(false);
-    expect(readJson(tree, 'nx.json').plugins).toEqual(plugins);
+    expect(readNxJson(tree)?.plugins).toEqual(plugins);
     expect(output.warn).toHaveBeenCalledWith({ title: expect.stringContaining(`${appRoot}/vite.config.mts`) });
     expect(output.warn).toHaveBeenCalledWith({
       title: expect.stringContaining(`${e2eRoot}/playwright.config.mts`),
@@ -221,12 +230,12 @@ describe('next-tests', () => {
     expect(tree.exists(`${appRoot}/vite.config.mts`)).toBe(false);
     expect(tree.exists(`${e2eRoot}/playwright.config.mts`)).toBe(false);
     expect(readJson(tree, 'package.json').devDependencies).toEqual({ nx: '23.0.1' });
-    expect(readJson(tree, 'nx.json').plugins ?? []).toEqual([]);
+    expect(readNxJson(tree)?.plugins ?? []).toEqual([]);
     expect(tree.exists('vitest.config.mts')).toBe(false);
   });
 
   it.each(['e2e', 'browser-e2e'])('checks the configured E2E target rather than the default (%s)', async (target) => {
-    writeJson(tree, 'nx.json', {
+    updateNxJson(tree, {
       plugins: [{ plugin: '@nx/playwright/plugin', options: { targetName: 'browser-e2e' } }],
     });
     writeJson(tree, `${appRoot}/project.json`, {

@@ -4,8 +4,9 @@ import {
   NxJsonConfiguration,
   output,
   readJson,
+  readNxJson,
   Tree,
-  writeJson,
+  updateNxJson,
 } from '@nx/devkit';
 import { findMatchingConfigFiles } from '@nx/devkit/internal';
 import { devDependencies } from '../../dependencies';
@@ -47,7 +48,7 @@ function pluginName(suite: TestSuite): string {
 }
 
 export function getTestTarget(tree: Tree, suite: TestSuite, config: string): string {
-  const nx = readJson<NxJsonConfiguration>(tree, 'nx.json');
+  const nx = readNxJson(tree) ?? {};
   const plugin = pluginName(suite);
   const registration = findPlugin(nx, plugin, config);
 
@@ -68,7 +69,7 @@ export function configureTestWorkspace(tree: Tree, suites: Array<TestSuite>): Ge
   }
 
   const declared = declaredVersions(tree);
-  const nx = readJson<NxJsonConfiguration>(tree, 'nx.json');
+  const nx = readNxJson(tree) ?? {};
   const additions: Record<string, string> = {};
   const registrations = new Map<string, PluginEntry>();
   const nxVersion = declared.nx;
@@ -124,7 +125,7 @@ export function configureTestWorkspace(tree: Tree, suites: Array<TestSuite>): Ge
 
   if (registrations.size) {
     nx.plugins = [...(nx.plugins ?? []), ...registrations.values()];
-    writeJson(tree, 'nx.json', nx);
+    updateNxJson(tree, nx);
   }
 
   if (unique.some((suite) => suite !== 'e2e')) {

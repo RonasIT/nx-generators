@@ -27,10 +27,14 @@ describe('runApiClientGenerator', () => {
       fileMap[filePath.replace(/\\/g, '/')] = content;
     });
 
-    tree.read = jest.fn((filePath: string) => {
-      const normalized = filePath.replace(/\\/g, '/');
+    tree.read = jest.fn((filePath: string, encoding?: BufferEncoding) => {
+      const content = fileMap[filePath.replace(/\\/g, '/')];
 
-      return fileMap[normalized] ? Buffer.from(fileMap[normalized]) : null;
+      if (!content) {
+        return null;
+      }
+
+      return encoding ? content : Buffer.from(content);
     });
 
     tree.exists = jest.fn((filePath: string) => {

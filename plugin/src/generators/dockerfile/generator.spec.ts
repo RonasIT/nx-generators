@@ -27,10 +27,10 @@ describe('dockerfile generator (integration)', () => {
     const callback = await generator(tree);
 
     // File was deleted
-    expect(tree.read('Dockerfile')?.toString()).not.toContain(dummyDockerfileText);
+    expect(tree.read('Dockerfile', 'utf-8')).not.toContain(dummyDockerfileText);
 
     // Generated content matches template
-    expect(tree.read('Dockerfile')?.toString()).toBe(dockerfileTemplate);
+    expect(tree.read('Dockerfile', 'utf-8')).toBe(dockerfileTemplate);
 
     // Other expected files from template dir
     const expectedFiles = fs.readdirSync(templateDir).map((f) => f.replace('.template', ''));
@@ -40,7 +40,7 @@ describe('dockerfile generator (integration)', () => {
     }
 
     // Gitignore should not be cleared
-    expect(tree.read('.gitignore')?.toString()).toContain(existingGitignoreText);
+    expect(tree.read('.gitignore', 'utf-8')).toContain(existingGitignoreText);
 
     // Install callback
     expect(typeof callback).toBe('function');

@@ -79,8 +79,8 @@ describe('entityApiGenerator', () => {
     expect(tree.exists(apiFilePath)).toBe(true);
 
     // Get first lines of generated files
-    const modelFirstLine = tree.read(modelFilePath)?.toString().split('\n')[0];
-    const apiFirstLine = tree.read(apiFilePath)?.toString().split('\n')[0];
+    const modelFirstLine = tree.read(modelFilePath, 'utf-8')?.split('\n')[0];
+    const apiFirstLine = tree.read(apiFilePath, 'utf-8')?.split('\n')[0];
 
     // Get first lines from template files
     const templateModelFirstLine = fs
@@ -92,7 +92,7 @@ describe('entityApiGenerator', () => {
     expect(apiFirstLine).toBe(templateApiFirstLine);
 
     // check that index.ts now contains export for the entity
-    const indexContent = tree.read('libs/mobile/shared/data-access/api/src/lib/index.ts')?.toString();
+    const indexContent = tree.read('libs/mobile/shared/data-access/api/src/lib/index.ts', 'utf-8');
     expect(indexContent).toContain(`export * from './user';`);
   });
 });

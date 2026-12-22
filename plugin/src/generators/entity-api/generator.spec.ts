@@ -43,10 +43,10 @@ jest.mock('ts-morph', () => {
   };
 
   return {
-    Project: jest.fn().mockImplementation(() => ({
+    Project: jest.fn().mockReturnValue({
       addSourceFileAtPath: jest.fn(() => storeMock),
       saveSync: jest.fn(),
-    })),
+    }),
     StructureKind: { PropertyAssignment: 'PropertyAssignment' },
     SyntaxKind: {
       ObjectLiteralExpression: 'ObjectLiteralExpression',

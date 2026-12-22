@@ -21,7 +21,7 @@ describe('reactComponentGenerator', () => {
     tree = createTreeWithEmptyWorkspace();
 
     existsSyncMock.mockReturnValue(true);
-    jest.mocked(sharedUtils.getNxLibsPaths).mockImplementation(() => ['libs/shared/ui']);
+    jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(['libs/shared/ui']);
   });
 
   it('should generate component files and update component index when subcomponent = true', async () => {

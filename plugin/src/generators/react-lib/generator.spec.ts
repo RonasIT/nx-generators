@@ -14,9 +14,9 @@ jest.mock('node:child_process', () => ({
 }));
 
 jest.mock('enquirer', () => ({
-  AutoComplete: jest.fn().mockImplementation(() => ({
+  AutoComplete: jest.fn().mockReturnValue({
     run: jest.fn(),
-  })),
+  }),
 }));
 
 jest.mock('../../shared/generators/next-tests/workspace', () => ({ configureTestWorkspace: jest.fn() }));
@@ -131,7 +131,7 @@ describe('reactLibGenerator', () => {
   it('should generate library with minimal options and no component', async () => {
     jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
     jest.mocked(askQuestion).mockResolvedValue('myscope');
-    jest.mocked(AutoCompleteMock).mockImplementation(() => ({ run: jest.fn().mockResolvedValue('ui') }));
+    jest.mocked(AutoCompleteMock).mockReturnValue({ run: jest.fn().mockResolvedValue('ui') });
     jest.mocked(confirm).mockResolvedValue(false);
 
     const options = {
@@ -170,7 +170,7 @@ describe('reactLibGenerator', () => {
 
       return Promise.resolve('');
     });
-    jest.mocked(AutoCompleteMock).mockImplementation(() => ({ run: jest.fn().mockResolvedValue('features') }));
+    jest.mocked(AutoCompleteMock).mockReturnValue({ run: jest.fn().mockResolvedValue('features') });
     jest
       .mocked(confirm)
       .mockResolvedValueOnce(true) // withComponent

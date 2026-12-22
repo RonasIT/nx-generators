@@ -57,7 +57,7 @@ describe('formGenerator', () => {
 
     existsSyncMock.mockReturnValue(true);
     autoCompleteRunMock = jest.fn().mockResolvedValue(utilsLibFormsRoot);
-    jest.mocked(AutoComplete).mockImplementation(() => ({ run: autoCompleteRunMock }));
+    jest.mocked(AutoComplete).mockReturnValue({ run: autoCompleteRunMock });
 
     jest.mocked(formUtils.addFormUsage).mockResolvedValue(undefined);
     jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(utilsLibFormsRoot);

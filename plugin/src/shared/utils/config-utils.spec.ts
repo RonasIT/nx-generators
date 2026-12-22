@@ -1,6 +1,6 @@
 import { readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { removeInheritedCompilerOptions } from './config-utils';
+import { removeInheritedCompilerOptions, removeMissingJestConfigExcludes } from './config-utils';
 
 describe('removeInheritedCompilerOptions', () => {
   let tree: Tree;
@@ -53,5 +53,51 @@ describe('removeInheritedCompilerOptions', () => {
     removeInheritedCompilerOptions(tree, 'libs/a/tsconfig.json');
 
     expect(readJson(tree, 'libs/a/tsconfig.json').compilerOptions).toEqual({ strict: true });
+  });
+});
+
+describe('removeMissingJestConfigExcludes', () => {
+  const tsconfigPath = 'libs/a/tsconfig.lib.json';
+  let tree: Tree;
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+  });
+
+  it('removes Jest configs the project does not have and keeps the rest', () => {
+    writeJson(tree, tsconfigPath, {
+      exclude: ['node_modules', 'jest.config.ts', 'jest.config.cts', 'src/**/*.spec.ts'],
+      include: ['src/**/*.ts'],
+    });
+
+    removeMissingJestConfigExcludes(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual({
+      exclude: ['node_modules', 'src/**/*.spec.ts'],
+      include: ['src/**/*.ts'],
+    });
+  });
+
+  it('keeps a Jest config the project has', () => {
+    tree.write('libs/a/jest.config.cts', '');
+    writeJson(tree, tsconfigPath, { exclude: ['jest.config.ts', 'jest.config.cts'] });
+
+    removeMissingJestConfigExcludes(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath).exclude).toEqual(['jest.config.cts']);
+  });
+
+  it('leaves a config without excludes untouched', () => {
+    writeJson(tree, tsconfigPath, { include: ['src/**/*.ts'] });
+
+    removeMissingJestConfigExcludes(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual({ include: ['src/**/*.ts'] });
+  });
+
+  it('ignores a missing config', () => {
+    removeMissingJestConfigExcludes(tree, tsconfigPath);
+
+    expect(tree.exists(tsconfigPath)).toBe(false);
   });
 });

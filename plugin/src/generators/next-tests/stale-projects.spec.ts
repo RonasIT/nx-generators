@@ -35,7 +35,7 @@ describe('next-tests with stale project discovery', () => {
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
     writeJson(tree, 'package.json', { devDependencies: { nx: '23.0.1' } });
-    (getProjects as jest.Mock).mockImplementation(() => new Map());
+    jest.mocked(getProjects).mockImplementation(() => new Map());
     jest.mocked(readCachedProjectGraph).mockReturnValue({ nodes: {}, dependencies: {} });
     jest.spyOn(output, 'warn').mockImplementation(() => undefined);
   });

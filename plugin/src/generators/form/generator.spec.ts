@@ -57,10 +57,10 @@ describe('formGenerator', () => {
 
     existsSyncMock.mockReturnValue(true);
     autoCompleteRunMock = jest.fn().mockResolvedValue(utilsLibFormsRoot);
-    (AutoComplete as jest.Mock).mockImplementation(() => ({ run: autoCompleteRunMock }));
+    jest.mocked(AutoComplete).mockImplementation(() => ({ run: autoCompleteRunMock }));
 
-    (formUtils.addFormUsage as jest.Mock).mockResolvedValue(undefined);
-    (formUtils.getFormUtilsDirectory as jest.Mock).mockResolvedValue(utilsLibFormsRoot);
+    jest.mocked(formUtils.addFormUsage).mockResolvedValue(undefined);
+    jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(utilsLibFormsRoot);
   });
 
   it('should generate files with matching first lines', async () => {
@@ -83,7 +83,7 @@ describe('formGenerator', () => {
   it('should write the resolved form utils path into the generated import', async () => {
     const formUtilsImportPath = '@ronas-it/shared/utils/form';
 
-    (formUtils.getFormUtilsDirectory as jest.Mock).mockResolvedValue(formUtilsImportPath);
+    jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(formUtilsImportPath);
     await formGenerator(tree, { name: 'user', placeOfUse: '' });
 
     const generatedForm = tree.read(`${targetPath}/user.ts`)?.toString();

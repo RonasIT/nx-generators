@@ -90,8 +90,8 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   });
 
   it('should generate Next-specific libs/files and add root + app dependencies', async () => {
-    existsSyncMock.mockImplementation((filePath: string) => {
-      return filePath === `${appsRoot}/package.json`;
+    existsSyncMock.mockImplementation((filePath) => {
+      return String(filePath) === `${appsRoot}/package.json`;
     });
 
     await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.NEXT_APP }, tempDir);

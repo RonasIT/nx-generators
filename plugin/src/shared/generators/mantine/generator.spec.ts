@@ -92,7 +92,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should throw if the target application is not a Next.js app', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('expo');
+    jest.mocked(getAppFrameworkName).mockReturnValue('expo');
 
     await expect(runMantineGenerator(tree, { directory })).rejects.toThrow(
       `The Mantine generator can only be used in a Next.js application, but "${directory}" is not one.`,
@@ -100,7 +100,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should add the mantine dependencies to package.json', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(providersPath, providersWithStore);
     tree.write(layoutPath, layoutWithoutProviders);
 
@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should wrap the existing redux Provider with MantineProvider when providers.tsx already exists', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(providersPath, providersWithStore);
     tree.write(layoutPath, layoutWithoutProviders);
 
@@ -131,7 +131,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should skip and log a message when MantineProvider is already set up in providers.tsx', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
 
     const alreadySetUp = providersWithStore.replace(
       "import { Provider } from 'react-redux';",
@@ -150,7 +150,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should wrap the body content of layout.tsx with MantineProvider when providers.tsx does not exist', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory });
@@ -167,7 +167,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should skip wrapping the body again when layout.tsx already has the MantineProvider', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithMantineProvider);
 
     await runMantineGenerator(tree, { directory });
@@ -182,13 +182,13 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should throw a helpful error if layout.tsx is missing and providers.tsx does not exist', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
 
     await expect(runMantineGenerator(tree, { directory })).rejects.toThrow(`Could not find ${layoutPath}`);
   });
 
   it('should configure layout.tsx with mantineHtmlProps, ColorSchemeScript and style imports', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory });
@@ -202,7 +202,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should declare the global styles alias as an ambient module in index.d.ts', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
     tree.write(`${appRoot}/index.d.ts`, `declare module '*.svg';\n`);
 
@@ -215,7 +215,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should create index.d.ts with the global styles declaration when it does not already exist', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory });
@@ -226,7 +226,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should not duplicate the global styles declaration when the generator runs again', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory });
@@ -239,7 +239,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should generate root, styles and ui-kit files', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory });
@@ -256,7 +256,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should not generate ui-kit-form files when withFormComponents is false', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory, withFormComponents: false });
@@ -265,7 +265,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should generate ui-kit-form files and append their exports to index.ts when withFormComponents is true', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory, withFormComponents: true });
@@ -288,7 +288,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should generate the ui-kit library via react-lib and register styles paths in tsconfig.base.json', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runMantineGenerator(tree, { directory });
@@ -310,7 +310,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should return a callback that installs packages', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     const callback = await runMantineGenerator(tree, { directory });

@@ -31,9 +31,7 @@ export async function repoConfigGenerator(tree: Tree, options: RepoConfigGenerat
       ? currentPackageName
       : getRootPackageName(scope);
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete('README.md');
-  tree.delete('AGENTS.md');
+  // Remove unnecessary files
   tree.delete('packages');
   // Nx template CI workflow is not used in generated workspaces
   tree.delete('.github/workflows/ci.yml');

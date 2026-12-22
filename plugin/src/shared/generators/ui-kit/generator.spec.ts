@@ -62,9 +62,6 @@ describe('runUiKitGenerator', () => {
       { stdio: 'inherit' },
     );
 
-    expect(tree.delete).toHaveBeenCalledWith('libs/myapp/shared/ui/ui-kit/src/index.ts');
-    expect(tree.delete).toHaveBeenCalledWith('apps/myapp/app/index.tsx');
-    expect(tree.delete).toHaveBeenCalledWith('i18n/myapp/shared/en.json');
     expect(tree.delete).toHaveBeenCalledWith('libs/myapp/shared/utils/toast-service/src/index.ts');
 
     expect(generateFilesMock).toHaveBeenCalledTimes(5);

@@ -95,7 +95,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Remove unnecessary files and files that will be replaced
+  // Remove unnecessary files
   tree.delete(`${appRoot}/src`);
   tree.delete(`${appRoot}/index.js`);
   tree.delete(`${appRoot}/webpack.config.js`);
@@ -103,8 +103,6 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   tree.delete(`${appRoot}/eslint.config.cjs`);
   tree.delete(`${appRoot}/eslint.config.mjs`);
   tree.delete(`${appRoot}/app.json`);
-  tree.delete(`${appRoot}/eas.json`);
-  tree.delete(`${appRoot}/metro.config.js`);
   tree.delete(`${appRoot}/jest.config.ts`);
 
   // Update app package.json

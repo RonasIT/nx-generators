@@ -262,6 +262,29 @@ export const removeMissingJestConfigExcludes = (tree: Tree, tsconfigPath: string
   writeJson(tree, tsconfigPath, { ...tsconfigJson, exclude });
 };
 
+const assetTypings = ['@nx/react/typings/cssmodule.d.ts', '@nx/react/typings/image.d.ts'];
+
+export const removeAssetTypings = (tree: Tree, tsconfigPath: string): void => {
+  if (!tree.exists(tsconfigPath)) {
+    return;
+  }
+
+  const tsconfigJson = readJson(tree, tsconfigPath);
+  const currentTypes = tsconfigJson.compilerOptions?.types;
+
+  if (!Array.isArray(currentTypes)) {
+    return;
+  }
+
+  const types = currentTypes.filter((entry: string) => !assetTypings.includes(entry));
+
+  if (types.length === currentTypes.length) {
+    return;
+  }
+
+  writeJson(tree, tsconfigPath, { ...tsconfigJson, compilerOptions: { ...tsconfigJson.compilerOptions, types } });
+};
+
 const isJsPattern = (entry: string): boolean => /\*\.(?:(?:spec|test)\.)?jsx?$/.test(entry);
 
 export const removeJsPatterns = (tree: Tree, projectRoot: string): void => {

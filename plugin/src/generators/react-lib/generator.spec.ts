@@ -6,7 +6,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
 import { configureTestWorkspace } from '../../shared/generators/next-tests/workspace';
 import { assertFirstLine, mockGenerateFiles } from '../../shared/tests-utils';
-import { addNxScopeTag, selectProject, confirm, askQuestion } from '../../shared/utils';
+import { addNxScopeTag, selectProject, confirm, askQuestion, removeAssetTypings } from '../../shared/utils';
 import { reactLibGenerator } from './generator';
 
 jest.mock('node:child_process', () => ({
@@ -85,6 +85,7 @@ describe('reactLibGenerator', () => {
       return {};
     });
     jest.spyOn(require('../../shared/utils'), 'addNxScopeTag');
+    jest.spyOn(require('../../shared/utils'), 'removeAssetTypings');
   });
 
   it('should remove the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
@@ -126,6 +127,44 @@ describe('reactLibGenerator', () => {
     expect(eslintConfig).not.toContain('rules: {}');
     expect(eslintConfig).toContain("rules: { 'no-console': 'error' }");
     expect(JSON.parse(tree.read(`${libPath}/.babelrc`, 'utf-8') ?? '')).toEqual({ presets: ['@nx/react/babel'] });
+  });
+
+  it.each([
+    ['data-access', true],
+    ['utils', true],
+    ['features', false],
+    ['ui', false],
+  ])('should remove asset typings only from libraries without UI (%s: %s)', async (type, isRemoved) => {
+    await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent: false });
+
+    if (isRemoved) {
+      expect(removeAssetTypings).toHaveBeenCalledWith(tree, `libs/myapp/myscope/${type}/mylib/tsconfig.lib.json`);
+    } else {
+      expect(removeAssetTypings).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each([
+    ['removes empty targets with their comment', {}, { name: 'mylib', tags: ['type:ui'] }],
+    [
+      'keeps targets that are set',
+      { build: { cache: true } },
+      { name: 'mylib', tags: ['type:ui'], '// targets': 'comment', targets: { build: { cache: true } } },
+    ],
+  ])('%s in the project.json that @nx/react:library adds', async (_, targets, expected) => {
+    const projectConfigPath = 'libs/myapp/myscope/ui/mylib/project.json';
+    jest.mocked(execSync).mockImplementationOnce(() => {
+      tree.write(
+        projectConfigPath,
+        JSON.stringify({ name: 'mylib', tags: ['type:ui'], '// targets': 'comment', targets }),
+      );
+
+      return Buffer.from('');
+    });
+
+    await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type: 'ui', name: 'mylib', withComponent: false });
+
+    expect(JSON.parse(tree.read(projectConfigPath, 'utf-8') ?? '')).toEqual(expected);
   });
 
   it('should generate library with minimal options and no component', async () => {

@@ -65,7 +65,10 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
 
   // Update .prettierignore
   const prettierignoreContent =
-    tree.read('.prettierignore')?.toString() + '\n/output' + '\n.yalc' + '\n\n**/android\n**/ios\n**/node_modules\n';
+    (tree.read('.prettierignore', 'utf-8') ?? '') +
+    '\n/output' +
+    '\n.yalc' +
+    '\n\n**/android\n**/ios\n**/node_modules\n';
   tree.write('.prettierignore', prettierignoreContent);
 
   // Add files

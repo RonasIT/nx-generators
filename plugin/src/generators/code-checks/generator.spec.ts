@@ -105,4 +105,12 @@ describe('codeChecksGenerator (integration)', () => {
     const tsconfig = readJson(tree, 'tsconfig.base.json');
     expect(tsconfig.compilerOptions.ignoreDeprecations).toBe('5.0');
   });
+
+  it('should create .prettierignore with only the ignored paths when the workspace has none', async () => {
+    tree.delete('.prettierignore');
+
+    await codeChecksGenerator(tree, { name: 'my-app' });
+
+    expect(tree.read('.prettierignore', 'utf-8')).toBe('\n/output\n.yalc\n\n**/android\n**/ios\n**/node_modules\n');
+  });
 });

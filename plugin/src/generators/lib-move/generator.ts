@@ -20,13 +20,13 @@ export async function libMoveGenerator(tree: Tree, options: LibMoveGeneratorSche
   const libPathSegments = srcLibraryPath.split('/');
   const defaultLibraryName = libPathSegments.pop();
 
-  options.app = options.app || (await selectProject(tree, 'application', 'Select the application: ')).name;
+  options.app ||= (await selectProject(tree, 'application', 'Select the application: ')).name;
 
   const isSharedLib = options.app === constants.sharedValue;
 
-  options.scope =
-    options.scope ||
-    (isSharedLib ? '' : await askQuestion(`Enter the scope (e.g: profile) or '${constants.sharedValue}': `));
+  options.scope ||= isSharedLib
+    ? ''
+    : await askQuestion(`Enter the scope (e.g: profile) or '${constants.sharedValue}': `);
   options.type = options.type
     ? validateLibraryType(options.type)
     : await new AutoComplete({

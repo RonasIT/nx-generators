@@ -10,8 +10,7 @@ function isNonInteractive(): boolean {
 }
 
 export async function sentryGenerator(tree: Tree, options: SentryGeneratorSchema): Promise<() => void> {
-  options.directory =
-    options.directory || (await selectProject(tree, 'application', 'Select the application: ', true)).path;
+  options.directory ||= (await selectProject(tree, 'application', 'Select the application: ', true)).path;
 
   if (!options.dsn && isNonInteractive()) {
     options.dsn = sentryDsnPlaceholder;

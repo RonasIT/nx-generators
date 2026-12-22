@@ -3,7 +3,5 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/data-access/api/src",
   "projectType": "library",
-  "tags": ["app:shared", "scope:shared", "type:data-access"],
-  "// targets": "to see all targets run: nx show project shared/data-access/api --web",
-  "targets": {}
+  "tags": ["app:shared", "scope:shared", "type:data-access"]
 }

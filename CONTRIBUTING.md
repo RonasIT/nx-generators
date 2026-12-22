@@ -56,7 +56,7 @@ The `plugin` directory contains the source code for all generators in this packa
    - verifies the Nx project graph includes expected apps and key libraries
    - verifies that `npm run lint` and `npm audit --audit-level=critical` pass in the generated workspace
 
-   The test workspace is kept at `e2e/.workspace/e2e-workspace` for inspection after a run. The same check runs in CI on pull requests to `main` and pushes to it.
+   The test workspace is kept at `e2e/.workspace/e2e-workspace` for inspection after a run. The same check runs in CI on pull requests and pushes to `main`.
 
 5. **Test package preview (Optional)**
    - Change version in `plugin/package.json` to an alpha version, for example: `"0.18.1-alpha.1"`

@@ -44,7 +44,7 @@ describe('runApiClientGenerator', () => {
     });
   });
 
-  it('should generate the react-lib and its files', async () => {
+  it('should generate the react-lib', async () => {
     existsSyncMock.mockReturnValue(true);
     const appLibs = `libs/${appName}`;
 

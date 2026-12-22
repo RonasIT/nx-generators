@@ -216,6 +216,31 @@ export const removeInheritedCompilerOptions = (tree: Tree, tsconfigPath: string)
   writeJson(tree, tsconfigPath, tsconfigJson);
 };
 
+const jestConfigFiles = ['jest.config.ts', 'jest.config.cts'];
+
+export const removeMissingJestConfigExcludes = (tree: Tree, tsconfigPath: string): void => {
+  if (!tree.exists(tsconfigPath)) {
+    return;
+  }
+
+  const tsconfigJson = readJson(tree, tsconfigPath);
+
+  if (!Array.isArray(tsconfigJson.exclude)) {
+    return;
+  }
+
+  const projectRoot = path.posix.dirname(tsconfigPath);
+  const exclude = tsconfigJson.exclude.filter(
+    (entry: string) => !jestConfigFiles.includes(entry) || tree.exists(path.posix.join(projectRoot, entry)),
+  );
+
+  if (exclude.length === tsconfigJson.exclude.length) {
+    return;
+  }
+
+  writeJson(tree, tsconfigPath, { ...tsconfigJson, exclude });
+};
+
 export const addEslintRulesOverride = (
   tree: Tree,
   {

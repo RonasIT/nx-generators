@@ -16,6 +16,7 @@ import {
   LibraryType,
   normalizeLibPath,
   removeInheritedCompilerOptions,
+  removeMissingJestConfigExcludes,
   runWithMinReleaseAgeDisabled,
   selectProject,
   validateLibraryType,
@@ -136,6 +137,7 @@ async function generateReactLib(
   };
 
   removeInheritedCompilerOptions(tree, `${libPath}/tsconfig.json`);
+  removeMissingJestConfigExcludes(tree, `${libPath}/tsconfig.lib.json`);
 
   generateFiles(tree, path.join(__dirname, 'files/base'), libPath, substitutions);
 

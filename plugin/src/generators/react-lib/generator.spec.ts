@@ -6,7 +6,14 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
 import { configureTestWorkspace } from '../../shared/generators/next-tests/workspace';
 import { assertFirstLine, mockGenerateFiles } from '../../shared/tests-utils';
-import { addNxScopeTag, selectProject, confirm, askQuestion, removeAssetTypings } from '../../shared/utils';
+import {
+  addNxScopeTag,
+  selectProject,
+  confirm,
+  askQuestion,
+  removeAssetTypings,
+  removeJsxOption,
+} from '../../shared/utils';
 import { reactLibGenerator } from './generator';
 
 jest.mock('node:child_process', () => ({
@@ -86,6 +93,7 @@ describe('reactLibGenerator', () => {
     });
     jest.spyOn(require('../../shared/utils'), 'addNxScopeTag');
     jest.spyOn(require('../../shared/utils'), 'removeAssetTypings');
+    jest.spyOn(require('../../shared/utils'), 'removeJsxOption');
   });
 
   it('should remove the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
@@ -143,6 +151,25 @@ describe('reactLibGenerator', () => {
       expect(removeAssetTypings).not.toHaveBeenCalled();
     }
   });
+
+  it.each([
+    ['data-access', false, true],
+    ['utils', false, true],
+    ['utils', true, false],
+    ['features', false, false],
+    ['ui', false, false],
+  ])(
+    'should remove the jsx option only from libraries without components (%s, with component: %s: %s)',
+    async (type, withComponent, isRemoved) => {
+      await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent });
+
+      if (isRemoved) {
+        expect(removeJsxOption).toHaveBeenCalledWith(tree, `libs/myapp/myscope/${type}/mylib/tsconfig.json`);
+      } else {
+        expect(removeJsxOption).not.toHaveBeenCalled();
+      }
+    },
+  );
 
   it.each([
     ['removes empty targets with their comment', {}, { name: 'mylib', tags: ['type:ui'] }],

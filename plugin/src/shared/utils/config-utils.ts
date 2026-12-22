@@ -285,6 +285,21 @@ export const removeAssetTypings = (tree: Tree, tsconfigPath: string): void => {
   writeJson(tree, tsconfigPath, { ...tsconfigJson, compilerOptions: { ...tsconfigJson.compilerOptions, types } });
 };
 
+export const removeJsxOption = (tree: Tree, tsconfigPath: string): void => {
+  if (!tree.exists(tsconfigPath)) {
+    return;
+  }
+
+  const tsconfigJson = readJson(tree, tsconfigPath);
+
+  if (!tsconfigJson.compilerOptions?.jsx) {
+    return;
+  }
+
+  delete tsconfigJson.compilerOptions.jsx;
+  writeJson(tree, tsconfigPath, tsconfigJson);
+};
+
 const isJsPattern = (entry: string): boolean => /\*\.(?:(?:spec|test)\.)?jsx?$/.test(entry);
 
 export const removeJsPatterns = (tree: Tree, projectRoot: string): void => {

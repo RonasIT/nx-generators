@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { dependencies } from '../../dependencies';
-import { formatName, formatAppIdentifier, getImportPathPrefix } from '../../utils';
+import { formatName, formatAppIdentifier, getImportPathPrefix, removeJsxOption } from '../../utils';
 
 export async function runRNStylesGenerator(tree: Tree, options: { name: string; directory: string }): Promise<void> {
   const appRoot = `apps/${options.directory}`;
@@ -23,6 +23,8 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
   // Remove unnecessary files and files that will be replaced
   tree.delete(`${libRoot}/shared/ui/styles/src/index.ts`);
   tree.delete(`${appRoot}/.babelrc.js`);
+
+  removeJsxOption(tree, `${libRoot}/shared/ui/styles/tsconfig.json`);
 
   // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {

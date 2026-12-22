@@ -5,6 +5,7 @@ import {
   removeEmptyInclude,
   removeInheritedCompilerOptions,
   removeJsPatterns,
+  removeJsxOption,
   removeMissingJestConfigExcludes,
 } from './config-utils';
 
@@ -192,6 +193,40 @@ describe('removeAssetTypings', () => {
 
   it('ignores a missing config', () => {
     removeAssetTypings(tree, tsconfigPath);
+
+    expect(tree.exists(tsconfigPath)).toBe(false);
+  });
+});
+
+describe('removeJsxOption', () => {
+  const tsconfigPath = 'libs/a/tsconfig.json';
+  let tree: Tree;
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+  });
+
+  it('removes jsx and keeps the other options', () => {
+    writeJson(tree, tsconfigPath, { compilerOptions: { jsx: 'react-jsx', allowJs: false }, files: [] });
+
+    removeJsxOption(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual({ compilerOptions: { allowJs: false }, files: [] });
+  });
+
+  it.each([[{ files: [] }], [{ compilerOptions: { allowJs: false } }]])(
+    'leaves a config without jsx untouched (%j)',
+    (config) => {
+      writeJson(tree, tsconfigPath, config);
+
+      removeJsxOption(tree, tsconfigPath);
+
+      expect(readJson(tree, tsconfigPath)).toEqual(config);
+    },
+  );
+
+  it('ignores a missing config', () => {
+    removeJsxOption(tree, tsconfigPath);
 
     expect(tree.exists(tsconfigPath)).toBe(false);
   });

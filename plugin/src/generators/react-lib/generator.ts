@@ -19,6 +19,7 @@ import {
   removeEmptyInclude,
   removeInheritedCompilerOptions,
   removeJsPatterns,
+  removeJsxOption,
   removeMissingJestConfigExcludes,
   runWithMinReleaseAgeDisabled,
   selectProject,
@@ -100,6 +101,22 @@ function removeEmptyConfigEntries(tree: Tree, libPath: string): void {
   }
 }
 
+function removeUiOptions(
+  tree: Tree,
+  libPath: string,
+  { type, withComponent }: Pick<ReactLibGeneratorSchema, 'type' | 'withComponent'>,
+): void {
+  if (![LibraryType.DATA_ACCESS, LibraryType.UTILS].includes(type as LibraryType)) {
+    return;
+  }
+
+  removeAssetTypings(tree, `${libPath}/tsconfig.lib.json`);
+
+  if (!withComponent) {
+    removeJsxOption(tree, `${libPath}/tsconfig.json`);
+  }
+}
+
 async function generateReactLib(
   tree: Tree,
   options: ReactLibGeneratorSchema,
@@ -159,9 +176,7 @@ async function generateReactLib(
   removeEmptyInclude(tree, `${libPath}/tsconfig.json`);
   removeMissingJestConfigExcludes(tree, `${libPath}/tsconfig.lib.json`);
 
-  if ([LibraryType.DATA_ACCESS, LibraryType.UTILS].includes(options.type as LibraryType)) {
-    removeAssetTypings(tree, `${libPath}/tsconfig.lib.json`);
-  }
+  removeUiOptions(tree, libPath, options);
 
   generateFiles(tree, path.join(__dirname, 'files/base'), libPath, substitutions);
 

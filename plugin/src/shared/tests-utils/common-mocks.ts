@@ -51,12 +51,12 @@ jest.mock('@nx/devkit', () => ({
 
 // Mock enquirer AutoComplete used in some generators
 jest.mock('enquirer', () => ({
-  Confirm: jest.fn().mockImplementation(() => ({
+  Confirm: jest.fn().mockReturnValue({
     run: jest.fn().mockResolvedValue(true), // simulate user confirmed "yes"
-  })),
-  AutoComplete: jest.fn().mockImplementation(() => ({
+  }),
+  AutoComplete: jest.fn().mockReturnValue({
     run: jest.fn().mockResolvedValue('libs/shared/ui'),
-  })),
+  }),
 }));
 
 // Mock cli-utils common functions partially

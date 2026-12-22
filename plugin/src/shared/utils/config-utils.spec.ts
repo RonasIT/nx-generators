@@ -1,6 +1,6 @@
 import { readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { removeInheritedCompilerOptions, removeMissingJestConfigExcludes } from './config-utils';
+import { removeEmptyInclude, removeInheritedCompilerOptions, removeMissingJestConfigExcludes } from './config-utils';
 
 describe('removeInheritedCompilerOptions', () => {
   let tree: Tree;
@@ -53,6 +53,55 @@ describe('removeInheritedCompilerOptions', () => {
     removeInheritedCompilerOptions(tree, 'libs/a/tsconfig.json');
 
     expect(readJson(tree, 'libs/a/tsconfig.json').compilerOptions).toEqual({ strict: true });
+  });
+});
+
+describe('removeEmptyInclude', () => {
+  const tsconfigPath = 'libs/a/tsconfig.json';
+  const tsconfig = { extends: '../../tsconfig.base.json', files: [], references: [{ path: './tsconfig.lib.json' }] };
+  let tree: Tree;
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+    writeJson(tree, 'tsconfig.base.json', { compilerOptions: {} });
+  });
+
+  it('removes an empty include next to files and keeps the rest', () => {
+    writeJson(tree, tsconfigPath, { ...tsconfig, include: [] });
+
+    removeEmptyInclude(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual(tsconfig);
+  });
+
+  it.each([
+    ['include has entries', { ...tsconfig, include: ['src/**/*.ts'] }],
+    ['files is not set', { extends: tsconfig.extends, include: [] }],
+    ['it does not extend tsconfig.base.json', { ...tsconfig, extends: './other.json', include: [] }],
+  ])('leaves the config untouched when %s', (_, config) => {
+    writeJson(tree, tsconfigPath, config);
+
+    removeEmptyInclude(tree, tsconfigPath);
+
+    expect(readJson(tree, tsconfigPath)).toEqual(config);
+  });
+
+  it.each([{ include: ['src'] }, { extends: '@example/config/tsconfig.json' }])(
+    'keeps an empty include that can override an inherited one (%j)',
+    (baseConfig) => {
+      writeJson(tree, 'tsconfig.base.json', baseConfig);
+      writeJson(tree, tsconfigPath, { ...tsconfig, include: [] });
+
+      removeEmptyInclude(tree, tsconfigPath);
+
+      expect(readJson(tree, tsconfigPath).include).toEqual([]);
+    },
+  );
+
+  it('ignores a missing config', () => {
+    removeEmptyInclude(tree, tsconfigPath);
+
+    expect(tree.exists(tsconfigPath)).toBe(false);
   });
 });
 

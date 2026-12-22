@@ -15,6 +15,7 @@ import {
   isOxlintWorkspace,
   LibraryType,
   normalizeLibPath,
+  removeAssetTypings,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
   removeMissingJestConfigExcludes,
@@ -155,6 +156,10 @@ async function generateReactLib(
   removeInheritedCompilerOptions(tree, `${libPath}/tsconfig.json`);
   removeEmptyInclude(tree, `${libPath}/tsconfig.json`);
   removeMissingJestConfigExcludes(tree, `${libPath}/tsconfig.lib.json`);
+
+  if ([LibraryType.DATA_ACCESS, LibraryType.UTILS].includes(options.type as LibraryType)) {
+    removeAssetTypings(tree, `${libPath}/tsconfig.lib.json`);
+  }
 
   generateFiles(tree, path.join(__dirname, 'files/base'), libPath, substitutions);
 

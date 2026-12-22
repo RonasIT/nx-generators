@@ -1,6 +1,11 @@
 import { readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { removeEmptyInclude, removeInheritedCompilerOptions, removeMissingJestConfigExcludes } from './config-utils';
+import {
+  removeEmptyInclude,
+  removeInheritedCompilerOptions,
+  removeMissingJestConfigExcludes,
+  removeUnreadJsPatterns,
+} from './config-utils';
 
 describe('removeInheritedCompilerOptions', () => {
   let tree: Tree;
@@ -148,5 +153,55 @@ describe('removeMissingJestConfigExcludes', () => {
     removeMissingJestConfigExcludes(tree, tsconfigPath);
 
     expect(tree.exists(tsconfigPath)).toBe(false);
+  });
+});
+
+describe('removeUnreadJsPatterns', () => {
+  const projectRoot = 'libs/a';
+  const tsconfigPath = `${projectRoot}/tsconfig.json`;
+  const libTsconfigPath = `${projectRoot}/tsconfig.lib.json`;
+  const libTsconfig = {
+    extends: './tsconfig.json',
+    exclude: ['src/**/*.spec.ts', 'src/**/*.test.tsx', 'src/**/*.spec.js', 'src/**/*.test.jsx'],
+    include: ['src/**/*.js', 'src/**/*.jsx', 'src/**/*.ts', 'src/**/*.tsx'],
+  };
+  let tree: Tree;
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+  });
+
+  it('removes JavaScript patterns when allowJs is off', () => {
+    writeJson(tree, tsconfigPath, { compilerOptions: { allowJs: false } });
+    writeJson(tree, libTsconfigPath, libTsconfig);
+
+    removeUnreadJsPatterns(tree, projectRoot);
+
+    expect(readJson(tree, libTsconfigPath)).toEqual({
+      extends: './tsconfig.json',
+      exclude: ['src/**/*.spec.ts', 'src/**/*.test.tsx'],
+      include: ['src/**/*.ts', 'src/**/*.tsx'],
+    });
+  });
+
+  it.each([
+    ['is on', { allowJs: true }, {}],
+    ['is not set', {}, {}],
+    ['is turned back on for the library', { allowJs: false }, { compilerOptions: { allowJs: true } }],
+  ])('keeps JavaScript patterns when allowJs %s', (_, compilerOptions, libOptions) => {
+    writeJson(tree, tsconfigPath, { compilerOptions });
+    writeJson(tree, libTsconfigPath, { ...libTsconfig, ...libOptions });
+
+    removeUnreadJsPatterns(tree, projectRoot);
+
+    expect(readJson(tree, libTsconfigPath)).toEqual({ ...libTsconfig, ...libOptions });
+  });
+
+  it('ignores a missing config', () => {
+    writeJson(tree, tsconfigPath, { compilerOptions: { allowJs: false } });
+
+    removeUnreadJsPatterns(tree, projectRoot);
+
+    expect(tree.exists(libTsconfigPath)).toBe(false);
   });
 });

@@ -262,6 +262,37 @@ export const removeMissingJestConfigExcludes = (tree: Tree, tsconfigPath: string
   writeJson(tree, tsconfigPath, { ...tsconfigJson, exclude });
 };
 
+const isJsPattern = (entry: string): boolean => /\*\.(?:(?:spec|test)\.)?jsx?$/.test(entry);
+
+export const removeUnreadJsPatterns = (tree: Tree, projectRoot: string): void => {
+  const tsconfigPath = `${projectRoot}/tsconfig.json`;
+  const libTsconfigPath = `${projectRoot}/tsconfig.lib.json`;
+
+  if (!tree.exists(tsconfigPath) || !tree.exists(libTsconfigPath)) {
+    return;
+  }
+
+  const libTsconfigJson = readJson(tree, libTsconfigPath);
+  const allowJs = libTsconfigJson.compilerOptions?.allowJs ?? readJson(tree, tsconfigPath).compilerOptions?.allowJs;
+
+  if (allowJs !== false) {
+    return;
+  }
+
+  const patternKeys = ['include', 'exclude'].filter(
+    (key) => Array.isArray(libTsconfigJson[key]) && libTsconfigJson[key].some(isJsPattern),
+  );
+
+  if (!patternKeys.length) {
+    return;
+  }
+
+  patternKeys.forEach((key) => {
+    libTsconfigJson[key] = libTsconfigJson[key].filter((entry: string) => !isJsPattern(entry));
+  });
+  writeJson(tree, libTsconfigPath, libTsconfigJson);
+};
+
 export const addEslintRulesOverride = (
   tree: Tree,
   {

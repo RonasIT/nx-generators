@@ -11,7 +11,7 @@ import {
   writeJson,
 } from '@nx/devkit';
 import { devDependencies } from '../../shared/dependencies';
-import { addGitignoreEntries, runNxAddCommand } from '../../shared/utils';
+import { addGitignoreEntries, removeDefaultPluginOptions, runNxAddCommand } from '../../shared/utils';
 import config from './config';
 import { CodeChecksGeneratorSchema } from './schema';
 import scripts from './scripts';
@@ -73,6 +73,8 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
 
   // Install necessary dependencies
   addDependenciesToPackageJson(tree, {}, devDependencies['code-checks']);
+
+  removeDefaultPluginOptions(tree);
 
   await formatFiles(tree);
 

@@ -30,6 +30,7 @@ import {
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
+  removeDefaultPluginOptions,
   removeInheritedCompilerOptions,
   removeMissingJestConfigExcludes,
   runNxAddCommand,
@@ -156,6 +157,8 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   addDependenciesToPackageJson(tree, dependencies['next-app'], appDevDependencies);
 
   await nextTestsGenerator(tree, { directory: options.directory });
+
+  removeDefaultPluginOptions(tree);
 
   await formatFiles(tree);
 

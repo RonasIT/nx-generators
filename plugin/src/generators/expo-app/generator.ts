@@ -30,6 +30,7 @@ import {
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
+  removeDefaultPluginOptions,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
   runNxAddCommand,
@@ -148,6 +149,8 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   // Add dependencies
   addDependenciesToPackageJson(tree, dependencies['expo-app'], devDependencies['expo-app']);
   addDependenciesToPackageJson(tree, dependencies['expo-app'], devDependencies['expo-app'], appPackagePath);
+
+  removeDefaultPluginOptions(tree);
 
   await formatFiles(tree);
 

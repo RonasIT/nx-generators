@@ -108,15 +108,15 @@ describe('oxlintGenerator', () => {
   });
 
   it('also removes ESLint and Prettier packages from runtime dependencies without removing unrelated packages', () => {
-    updateJson(tree, 'package.json', (pkg) => {
-      pkg.dependencies = {
+    updateJson(tree, 'package.json', (packageJson) => {
+      packageJson.dependencies = {
         '@nx/eslint': '23.3.1',
         '@nx/eslint-plugin': '23.3.1',
         prettier: '^3.0.0',
         react: '^19.0.0',
       };
 
-      return pkg;
+      return packageJson;
     });
 
     oxlintGenerator(tree);

@@ -111,6 +111,6 @@ describe('codeChecksGenerator (integration)', () => {
 
     await codeChecksGenerator(tree, { name: 'my-app' });
 
-    expect(tree.read('.prettierignore', 'utf-8')).toBe('\n/output\n.yalc\n\n**/android\n**/ios\n**/node_modules\n');
+    expect(tree.read('.prettierignore', 'utf-8')).toBe('/output\n.yalc\n\n**/android\n**/ios\n**/node_modules\n');
   });
 });

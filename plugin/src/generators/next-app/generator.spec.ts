@@ -75,7 +75,7 @@ describe('nextAppGenerator with file content checks', () => {
     );
     readJsonMock.mockImplementation((tree, filePath) => {
       if (filePath.endsWith('eslint.constraints.json')) {
-        const content = tree.read(filePath)?.toString();
+        const content = tree.read(filePath, 'utf-8');
 
         return content ? JSON.parse(content) : [];
       }
@@ -183,7 +183,7 @@ describe('nextAppGenerator with file content checks', () => {
 
     await nextAppGenerator(tree, optionsBase);
 
-    const nextConfig = tree.read(`apps/${optionsBase.directory}/next.config.js`)?.toString();
+    const nextConfig = tree.read(`apps/${optionsBase.directory}/next.config.js`, 'utf-8');
 
     expect(nextConfig).toContain('agentRules: false');
   });

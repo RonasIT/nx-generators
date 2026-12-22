@@ -86,7 +86,7 @@ describe('formGenerator', () => {
     jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(formUtilsImportPath);
     await formGenerator(tree, { name: 'user', placeOfUse: '' });
 
-    const generatedForm = tree.read(`${targetPath}/user.ts`)?.toString();
+    const generatedForm = tree.read(`${targetPath}/user.ts`, 'utf-8');
 
     expect(generatedForm).toContain(`import { BaseFormSchema, FormValues } from '${formUtilsImportPath}';`);
   });
@@ -96,8 +96,8 @@ describe('formGenerator', () => {
 
     await formGenerator(tree, { name: 'XMLSettings', placeOfUse: 'MyComponent' });
 
-    const generatedForm = tree.read(`${targetPath}/xml-settings.ts`)?.toString();
-    const index = tree.read(`${targetPath}/index.ts`)?.toString();
+    const generatedForm = tree.read(`${targetPath}/xml-settings.ts`, 'utf-8');
+    const index = tree.read(`${targetPath}/index.ts`, 'utf-8');
 
     expect(generatedForm).toContain('export class XMLSettingsFormSchema');
     expect(index).toContain(`export * from './xml-settings';`);
@@ -121,7 +121,7 @@ describe('formGenerator', () => {
       'The form already exists',
     );
 
-    expect(tree.read(`${targetPath}/profile-settings.ts`)?.toString()).toBe('dummy content');
+    expect(tree.read(`${targetPath}/profile-settings.ts`, 'utf-8')).toBe('dummy content');
     expect(tree.read(`${targetPath}/index.ts`)).toBeNull();
   });
 });

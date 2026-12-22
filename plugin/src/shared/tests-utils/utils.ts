@@ -70,13 +70,13 @@ export function assertFirstLine(
         );
       }
 
-      const generatedContent = tree.read(targetFile)?.toString();
+      const generatedContent = tree.read(targetFile, 'utf-8');
 
       if (!generatedContent) {
         throw new Error(`Expected generated file not found: ${targetFile}`);
       }
 
-      const actualFirstLine = generatedContent.split('\n')[0].trim();
+      const actualFirstLine = generatedContent.split('\n', 1)[0].trim();
       expect(actualFirstLine).toBe(expectedFirstLine);
     }
   }

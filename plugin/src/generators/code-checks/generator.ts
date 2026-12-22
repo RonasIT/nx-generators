@@ -64,9 +64,12 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
   addGitignoreEntries(tree, config.gitIgnore);
 
   // Update .prettierignore
-  const prettierignoreContent =
-    tree.read('.prettierignore')?.toString() + '\n/output' + '\n.yalc' + '\n\n**/android\n**/ios\n**/node_modules\n';
-  tree.write('.prettierignore', prettierignoreContent);
+  const existingPrettierignore = tree.read('.prettierignore', 'utf-8');
+  const prettierignoreEntries = '/output\n.yalc\n\n**/android\n**/ios\n**/node_modules\n';
+  tree.write(
+    '.prettierignore',
+    existingPrettierignore ? `${existingPrettierignore}\n${prettierignoreEntries}` : prettierignoreEntries,
+  );
 
   // Add files
   generateFiles(tree, path.join(__dirname, 'files'), projectRoot, options);

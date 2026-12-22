@@ -55,7 +55,7 @@ describe('runStoreGenerator', () => {
     // Check that the file was replaced (exists + has expected content)
     expect(tree.exists(indexPath)).toBe(true);
 
-    const content = tree.read(indexPath)?.toString();
+    const content = tree.read(indexPath, 'utf-8');
     const templatePath = path.join(__dirname, 'next-app/lib-files/shared/data-access/store/src/index.ts.template');
     const templateContent = fs.readFileSync(templatePath, 'utf8');
 

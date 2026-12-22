@@ -73,7 +73,7 @@ describe('reactLibGenerator', () => {
     );
     jest.mocked(devkit.readJson).mockImplementation((tree, filePath) => {
       if (filePath.endsWith('eslint.constraints.json')) {
-        const content = tree.read(filePath)?.toString();
+        const content = tree.read(filePath, 'utf-8');
 
         return content ? JSON.parse(content) : [];
       }

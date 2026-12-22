@@ -30,7 +30,6 @@ describe('runUiKitGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.spyOn(tree, 'delete');
 
     tree.write('libs/myapp/shared/ui/ui-kit/src/index.ts', 'export {};');
     tree.write('apps/myapp/app/index.tsx', 'export {};');
@@ -46,7 +45,7 @@ describe('runUiKitGenerator', () => {
     });
   });
 
-  it('should generate lib, delete files, create files from templates, and add dependencies', async () => {
+  it('should generate lib, create files from templates, and add dependencies', async () => {
     existsSyncMock.mockReturnValue(true);
     await runUiKitGenerator(tree, options);
 
@@ -61,8 +60,6 @@ describe('runUiKitGenerator', () => {
       'npx nx g react-lib --app=myapp --scope=shared --type=utils --name=toast-service',
       { stdio: 'inherit' },
     );
-
-    expect(tree.delete).toHaveBeenCalledWith('libs/myapp/shared/utils/toast-service/src/index.ts');
 
     expect(generateFilesMock).toHaveBeenCalledTimes(5);
 

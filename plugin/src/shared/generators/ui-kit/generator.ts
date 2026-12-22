@@ -33,9 +33,6 @@ export async function runUiKitGenerator(
     stdio: 'inherit',
   });
 
-  // Remove unnecessary files
-  tree.delete(`${toastServicePath}/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,

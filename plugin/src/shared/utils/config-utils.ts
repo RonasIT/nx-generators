@@ -264,7 +264,7 @@ export const removeMissingJestConfigExcludes = (tree: Tree, tsconfigPath: string
 
 const isJsPattern = (entry: string): boolean => /\*\.(?:(?:spec|test)\.)?jsx?$/.test(entry);
 
-export const removeUnreadJsPatterns = (tree: Tree, projectRoot: string): void => {
+export const removeJsPatterns = (tree: Tree, projectRoot: string): void => {
   const tsconfigPath = `${projectRoot}/tsconfig.json`;
   const libTsconfigPath = `${projectRoot}/tsconfig.lib.json`;
 

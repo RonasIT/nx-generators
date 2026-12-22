@@ -3,8 +3,8 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   removeEmptyInclude,
   removeInheritedCompilerOptions,
+  removeJsPatterns,
   removeMissingJestConfigExcludes,
-  removeUnreadJsPatterns,
 } from './config-utils';
 
 describe('removeInheritedCompilerOptions', () => {
@@ -156,7 +156,7 @@ describe('removeMissingJestConfigExcludes', () => {
   });
 });
 
-describe('removeUnreadJsPatterns', () => {
+describe('removeJsPatterns', () => {
   const projectRoot = 'libs/a';
   const tsconfigPath = `${projectRoot}/tsconfig.json`;
   const libTsconfigPath = `${projectRoot}/tsconfig.lib.json`;
@@ -175,7 +175,7 @@ describe('removeUnreadJsPatterns', () => {
     writeJson(tree, tsconfigPath, { compilerOptions: { allowJs: false } });
     writeJson(tree, libTsconfigPath, libTsconfig);
 
-    removeUnreadJsPatterns(tree, projectRoot);
+    removeJsPatterns(tree, projectRoot);
 
     expect(readJson(tree, libTsconfigPath)).toEqual({
       extends: './tsconfig.json',
@@ -192,7 +192,7 @@ describe('removeUnreadJsPatterns', () => {
     writeJson(tree, tsconfigPath, { compilerOptions });
     writeJson(tree, libTsconfigPath, { ...libTsconfig, ...libOptions });
 
-    removeUnreadJsPatterns(tree, projectRoot);
+    removeJsPatterns(tree, projectRoot);
 
     expect(readJson(tree, libTsconfigPath)).toEqual({ ...libTsconfig, ...libOptions });
   });
@@ -200,7 +200,7 @@ describe('removeUnreadJsPatterns', () => {
   it('ignores a missing config', () => {
     writeJson(tree, tsconfigPath, { compilerOptions: { allowJs: false } });
 
-    removeUnreadJsPatterns(tree, projectRoot);
+    removeJsPatterns(tree, projectRoot);
 
     expect(tree.exists(libTsconfigPath)).toBe(false);
   });

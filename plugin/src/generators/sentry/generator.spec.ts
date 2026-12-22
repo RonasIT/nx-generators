@@ -62,10 +62,10 @@ describe('sentryGenerator', () => {
   };
 
   it('should select project directory if not provided', async () => {
-    (utils.selectProject as jest.Mock).mockResolvedValue({ path: directory });
-    (utils.getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(utils.selectProject).mockResolvedValue({ name: 'my-app', path: directory });
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
-    (sentryUtils.generateSentryNext as jest.Mock).mockImplementation((tree, _opts, dir) => {
+    jest.mocked(sentryUtils.generateSentryNext).mockImplementation((tree, _opts, dir) => {
       simulateGenerateFiles(tree, path.join(__dirname, 'files'), dir);
     });
 
@@ -84,9 +84,9 @@ describe('sentryGenerator', () => {
   });
 
   it('should call generateSentryNext when framework is next', async () => {
-    (utils.getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
-    (sentryUtils.generateSentryNext as jest.Mock).mockImplementation((tree, _opts, dir) => {
+    jest.mocked(sentryUtils.generateSentryNext).mockImplementation((tree, _opts, dir) => {
       simulateGenerateFiles(tree, path.join(__dirname, 'files'), dir);
     });
 
@@ -99,7 +99,7 @@ describe('sentryGenerator', () => {
   });
 
   it('should call generateSentryNext with empty dsn when dsn is omitted', async () => {
-    (utils.getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
     await sentryGenerator(tree, { directory });
 
@@ -107,7 +107,7 @@ describe('sentryGenerator', () => {
   });
 
   it('should use placeholder dsn in non-interactive mode when dsn is omitted', async () => {
-    (utils.getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
     process.env.NX_NON_INTERACTIVE = 'true';
 
     await sentryGenerator(tree, { directory });
@@ -119,9 +119,9 @@ describe('sentryGenerator', () => {
 
   it('should call generateSentryExpo when framework is expo', async () => {
     const expoDirectory = 'apps/my-expo-app';
-    (utils.getAppFrameworkName as jest.Mock).mockReturnValue('expo');
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('expo');
 
-    (sentryUtils.generateSentryExpo as jest.Mock).mockImplementation((tree, _opts, dir) => {
+    jest.mocked(sentryUtils.generateSentryExpo).mockImplementation((tree, _opts, dir) => {
       simulateGenerateFiles(tree, path.join(__dirname, 'files'), dir);
     });
 
@@ -134,7 +134,7 @@ describe('sentryGenerator', () => {
   });
 
   it('should do nothing if framework is unknown', async () => {
-    (utils.getAppFrameworkName as jest.Mock).mockReturnValue('unknown');
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue(undefined);
 
     await sentryGenerator(tree, { directory: 'apps/unknown' });
 

@@ -24,8 +24,6 @@ jest.mock('./utils', () => {
   };
 });
 
-const asMock = <T extends (...args: Array<any>) => any>(fn: T): jest.MockedFunction<T> => fn as jest.MockedFunction<T>;
-
 describe('libTagsGenerator', () => {
   let tree: any;
   const appName = 'app1';
@@ -37,7 +35,7 @@ describe('libTagsGenerator', () => {
 
   it('should stop if there are unstaged changes and user declines confirmation', async () => {
     execSyncMock.mockReturnValue(' M somefile.ts');
-    asMock(confirm).mockResolvedValue(false);
+    jest.mocked(confirm).mockResolvedValue(false);
 
     await libTagsGenerator(tree, { skipRepoCheck: false });
 
@@ -47,15 +45,15 @@ describe('libTagsGenerator', () => {
 
   it('should proceed if there are no unstaged changes', async () => {
     execSyncMock.mockReturnValue('');
-    asMock(getProjectsMock).mockReturnValue(
+    jest.mocked(getProjectsMock).mockReturnValue(
       new Map([
         [appName, { name: appName, projectType: 'application', root: `apps/${appName}` }],
         [libName, { name: libName, projectType: 'library', root: `libs/${libName}` }],
       ]),
     );
 
-    asMock(utils.checkApplicationTags).mockImplementation(undefined);
-    asMock(utils.checkLibraryTags).mockImplementation(undefined);
+    jest.mocked(utils.checkApplicationTags).mockImplementation(() => undefined);
+    jest.mocked(utils.checkLibraryTags).mockImplementation(() => undefined);
 
     await libTagsGenerator(tree, { skipRepoCheck: false, silent: false });
 
@@ -67,7 +65,7 @@ describe('libTagsGenerator', () => {
 
   it('should set context.log to noop if silent option is true', async () => {
     execSyncMock.mockReturnValue('');
-    asMock(getProjectsMock).mockReturnValue(new Map());
+    jest.mocked(getProjectsMock).mockReturnValue(new Map());
 
     await libTagsGenerator(tree, { skipRepoCheck: true, silent: true });
 

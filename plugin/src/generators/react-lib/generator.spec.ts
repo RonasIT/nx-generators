@@ -71,7 +71,7 @@ describe('reactLibGenerator', () => {
         2,
       ),
     );
-    (devkit.readJson as jest.Mock).mockImplementation((tree, filePath) => {
+    jest.mocked(devkit.readJson).mockImplementation((tree, filePath) => {
       if (filePath.endsWith('eslint.constraints.json')) {
         const content = tree.read(filePath)?.toString();
 
@@ -89,7 +89,7 @@ describe('reactLibGenerator', () => {
 
   it('should remove the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
     const libPath = 'libs/myapp/myscope/ui/mylib';
-    (execSync as jest.Mock).mockImplementationOnce(() => {
+    jest.mocked(execSync).mockImplementationOnce(() => {
       tree.write(
         `${libPath}/eslint.config.cjs`,
         [
@@ -116,6 +116,8 @@ describe('reactLibGenerator', () => {
         ].join('\n'),
       );
       tree.write(`${libPath}/.babelrc`, JSON.stringify({ presets: ['@nx/react/babel'], plugins: [] }));
+
+      return Buffer.from('');
     });
 
     await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type: 'ui', name: 'mylib', withComponent: false });
@@ -127,10 +129,10 @@ describe('reactLibGenerator', () => {
   });
 
   it('should generate library with minimal options and no component', async () => {
-    (selectProject as jest.Mock).mockResolvedValue({ name: 'myapp' });
-    (askQuestion as jest.Mock).mockResolvedValue('myscope');
-    (AutoCompleteMock as jest.Mock).mockImplementation(() => ({ run: jest.fn().mockResolvedValue('ui') }));
-    (confirm as jest.Mock).mockResolvedValue(false);
+    jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
+    jest.mocked(askQuestion).mockResolvedValue('myscope');
+    jest.mocked(AutoCompleteMock).mockImplementation(() => ({ run: jest.fn().mockResolvedValue('ui') }));
+    jest.mocked(confirm).mockResolvedValue(false);
 
     const options = {
       dryRun: false,
@@ -161,15 +163,16 @@ describe('reactLibGenerator', () => {
 
   it('should generate library with component', async () => {
     const libPath = 'libs/myapp/shared/features/mylib';
-    (selectProject as jest.Mock).mockResolvedValue({ name: 'myapp' });
-    (askQuestion as jest.Mock).mockImplementation((question) => {
+    jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
+    jest.mocked(askQuestion).mockImplementation((question) => {
       if (question.includes('scope')) return Promise.resolve('shared');
       if (question.includes('name of the library')) return Promise.resolve('mylib');
 
       return Promise.resolve('');
     });
-    (AutoCompleteMock as jest.Mock).mockImplementation(() => ({ run: jest.fn().mockResolvedValue('features') }));
-    (confirm as jest.Mock)
+    jest.mocked(AutoCompleteMock).mockImplementation(() => ({ run: jest.fn().mockResolvedValue('features') }));
+    jest
+      .mocked(confirm)
       .mockResolvedValueOnce(true) // withComponent
       .mockResolvedValueOnce(false);
 

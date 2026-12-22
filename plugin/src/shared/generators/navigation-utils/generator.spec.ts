@@ -11,7 +11,7 @@ jest.mock('../../utils', () => ({
   appendFileContent: jest.fn(),
 }));
 
-const appendFileContentMock = utils.appendFileContent as jest.Mock;
+const appendFileContentMock = jest.mocked(utils.appendFileContent);
 
 describe('runNavigationUtilsGenerator', () => {
   let tree: devkit.Tree;

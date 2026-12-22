@@ -15,8 +15,6 @@ jest.mock('../../shared/utils', () => {
   };
 });
 
-const asMock = <T extends (...args: Array<any>) => any>(fn: T): jest.MockedFunction<T> => fn as jest.MockedFunction<T>;
-
 const libName = 'my-lib';
 const libPath = `libs/${libName}`;
 
@@ -48,7 +46,7 @@ describe('libRemoveGenerator', () => {
   });
 
   it('should remove a provided library name if user confirms', async () => {
-    asMock(askQuestion).mockResolvedValue('y');
+    jest.mocked(askQuestion).mockResolvedValue('y');
 
     await libRemoveGenerator(tree, { libName });
 
@@ -57,8 +55,8 @@ describe('libRemoveGenerator', () => {
   });
 
   it('should prompt for library name if not provided and removes after confirmation', async () => {
-    asMock(selectProject).mockResolvedValue({ name: libName, path: libPath });
-    asMock(askQuestion).mockResolvedValue('yes');
+    jest.mocked(selectProject).mockResolvedValue({ name: libName, path: libPath });
+    jest.mocked(askQuestion).mockResolvedValue('yes');
 
     await libRemoveGenerator(tree, {});
 
@@ -67,8 +65,8 @@ describe('libRemoveGenerator', () => {
   });
 
   it('should not remove library if user declines', async () => {
-    asMock(selectProject).mockResolvedValue({ name: libName, path: libPath });
-    asMock(askQuestion).mockResolvedValue('n');
+    jest.mocked(selectProject).mockResolvedValue({ name: libName, path: libPath });
+    jest.mocked(askQuestion).mockResolvedValue('n');
 
     await libRemoveGenerator(tree, {});
 
@@ -76,7 +74,7 @@ describe('libRemoveGenerator', () => {
   });
 
   it('should throw an error if no library is selected or provided', async () => {
-    asMock(selectProject).mockResolvedValue({ name: '', path: libPath });
+    jest.mocked(selectProject).mockResolvedValue({ name: '', path: libPath });
 
     await expect(libRemoveGenerator(tree, {})).rejects.toThrow('No library found!');
   });

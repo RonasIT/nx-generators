@@ -2,6 +2,9 @@
 import * as child_process from 'node:child_process';
 import * as fs from 'node:fs';
 import * as devkit from '@nx/devkit';
+import * as cliUtils from '../utils/cli-utils';
+import * as configUtils from '../utils/config-utils';
+import * as nxUtils from '../utils/nx-utils';
 import { mockGenerateFiles } from './utils';
 
 // Mock child_process.execSync globally
@@ -83,20 +86,20 @@ jest.mock('../utils/get-app-framework-name', () => ({
   getAppFrameworkName: jest.fn(),
 }));
 
-export const installPackagesTaskMock = devkit.installPackagesTask as jest.Mock;
-export const execSyncMock = child_process.execSync as jest.Mock;
-export const nxAddCommandMock = require('../utils/nx-utils').runNxAddCommand as jest.Mock;
+export const installPackagesTaskMock = jest.mocked(devkit.installPackagesTask);
+export const execSyncMock = jest.mocked(child_process.execSync);
+export const nxAddCommandMock = jest.mocked(nxUtils.runNxAddCommand);
 
-export const existsSyncMock = fs.existsSync as jest.Mock;
-export const generateFilesMock = devkit.generateFiles as jest.Mock;
-export const formatFilesMock = devkit.formatFiles as jest.Mock;
-export const outputLogMock = devkit.output.log as jest.Mock;
-export const addDependenciesMock = devkit.addDependenciesToPackageJson as jest.Mock;
-export const readJsonMock = devkit.readJson as jest.Mock;
-export const writeJsonMock = devkit.writeJson as jest.Mock;
-export const readProjectConfigurationMock = devkit.readProjectConfiguration as jest.Mock;
-export const getProjectsMock = devkit.getProjects as jest.Mock;
-export const confirmMock = require('../utils/cli-utils').confirm as jest.Mock;
-export const askQuestionMock = require('../utils/cli-utils').askQuestion as jest.Mock;
-export const getLibraryDetailsByNameMock = require('../utils/cli-utils').getLibraryDetailsByName as jest.Mock;
-export const getImportPathPrefixMock = require('../utils/config-utils').getImportPathPrefix as jest.Mock;
+export const existsSyncMock = jest.mocked(fs.existsSync);
+export const generateFilesMock = jest.mocked(devkit.generateFiles);
+export const formatFilesMock = jest.mocked(devkit.formatFiles);
+export const outputLogMock = jest.mocked(devkit.output.log);
+export const addDependenciesMock = jest.mocked(devkit.addDependenciesToPackageJson);
+export const readJsonMock = jest.mocked(devkit.readJson);
+export const writeJsonMock = jest.mocked(devkit.writeJson);
+export const readProjectConfigurationMock = jest.mocked(devkit.readProjectConfiguration);
+export const getProjectsMock = jest.mocked(devkit.getProjects);
+export const confirmMock = jest.mocked(cliUtils.confirm);
+export const askQuestionMock = jest.mocked(cliUtils.askQuestion);
+export const getLibraryDetailsByNameMock = jest.mocked(cliUtils.getLibraryDetailsByName);
+export const getImportPathPrefixMock = jest.mocked(configUtils.getImportPathPrefix);

@@ -15,8 +15,6 @@ jest.mock('../../shared/utils/cli-utils', () => ({
   getImportPathPrefix: jest.fn(() => 'libs'),
 }));
 
-const asMock = <T extends (...args: Array<any>) => any>(fn: T): jest.MockedFunction<T> => fn as jest.MockedFunction<T>;
-
 describe('libRenameGenerator', () => {
   let tree: Tree;
 
@@ -53,12 +51,12 @@ describe('libRenameGenerator', () => {
       ),
     );
 
-    asMock(getImportPathPrefixMock).mockReturnValue('libs');
-    asMock(getLibraryDetailsByNameMock).mockResolvedValue(libraryDetails);
+    jest.mocked(getImportPathPrefixMock).mockReturnValue('libs');
+    jest.mocked(getLibraryDetailsByNameMock).mockResolvedValue(libraryDetails);
   });
 
   it('should rename using provided newLibName without prompting', async () => {
-    asMock(askQuestionMock).mockResolvedValue('should-not-be-used');
+    jest.mocked(askQuestionMock).mockResolvedValue('should-not-be-used');
 
     await libRenameGenerator(tree, {
       currentLibName: libraryDetails.name,
@@ -78,7 +76,7 @@ describe('libRenameGenerator', () => {
   });
 
   it('should prompt for newLibName if not provided', async () => {
-    asMock(askQuestionMock).mockResolvedValue(newLibName);
+    jest.mocked(askQuestionMock).mockResolvedValue(newLibName);
 
     await libRenameGenerator(tree, {
       currentLibName: libraryDetails.name,

@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should throw if the target application is not a Next.js app', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('expo');
+    jest.mocked(getAppFrameworkName).mockReturnValue('expo');
 
     await expect(runNuqsGenerator(tree, { directory })).rejects.toThrow(
       `The nuqs generator can only be used in a Next.js application, but "${directory}" is not one.`,
@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should add the nuqs dependency to package.json', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(providersPath, providersWithStore);
 
     await runNuqsGenerator(tree, { directory });
@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should wrap the existing redux Provider with NuqsAdapter when providers.tsx already exists', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(providersPath, providersWithStore);
 
     await runNuqsGenerator(tree, { directory });
@@ -96,7 +96,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should skip and log a message when NuqsAdapter is already set up', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
 
     const alreadySetUp = providersWithStore.replace(
       "import { Provider } from 'react-redux';",
@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should wrap the body content of layout.tsx with NuqsAdapter when providers.tsx does not exist', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithoutProviders);
 
     await runNuqsGenerator(tree, { directory });
@@ -128,7 +128,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should skip and log a message when layout.tsx already has the NuqsAdapter', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(layoutPath, layoutWithNuqsAdapter);
 
     await runNuqsGenerator(tree, { directory });
@@ -140,13 +140,13 @@ export default function RootLayout({ children }: { children: ReactNode }): React
   });
 
   it('should throw a helpful error if layout.tsx is missing and providers.tsx does not exist', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
 
     await expect(runNuqsGenerator(tree, { directory })).rejects.toThrow(`Could not find ${layoutPath}`);
   });
 
   it('should return a callback that installs packages', async () => {
-    (getAppFrameworkName as jest.Mock).mockReturnValue('next');
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
     tree.write(providersPath, providersWithStore);
 
     const callback = await runNuqsGenerator(tree, { directory });

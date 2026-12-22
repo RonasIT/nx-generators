@@ -1,4 +1,5 @@
 /// <reference types="jest" />
+import * as child_process from 'node:child_process';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import * as utils from '../../shared/utils';
@@ -13,23 +14,23 @@ jest.mock('../../shared/utils', () => ({
 
 describe('libMoveGenerator', () => {
   let tree: Tree;
-  let execSyncMock: jest.Mock;
+  let execSyncMock: jest.SpiedFunction<typeof child_process.execSync>;
 
   const libraryDetails = {
     name: 'profile-shared-utils',
     path: 'libs/profile/shared/utils',
   };
-  const selectedProject = { name: 'mobile' };
+  const selectedProject = { name: 'mobile', path: 'apps/mobile' };
   const answer = 'account';
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
 
-    (utils.getLibraryDetailsByName as jest.Mock).mockResolvedValue(libraryDetails);
-    (utils.selectProject as jest.Mock).mockResolvedValue(selectedProject);
-    (utils.askQuestion as jest.Mock).mockResolvedValue(answer);
+    jest.mocked(utils.getLibraryDetailsByName).mockResolvedValue(libraryDetails);
+    jest.mocked(utils.selectProject).mockResolvedValue(selectedProject);
+    jest.mocked(utils.askQuestion).mockResolvedValue(answer);
 
-    execSyncMock = jest.spyOn(require('node:child_process'), 'execSync').mockImplementation(() => ({})) as jest.Mock;
+    execSyncMock = jest.spyOn(child_process, 'execSync').mockImplementation(() => Buffer.from(''));
   });
 
   const runGenerator = async (): Promise<() => void> =>

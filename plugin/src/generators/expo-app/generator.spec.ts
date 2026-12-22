@@ -50,7 +50,7 @@ describe('expoAppGenerator integration with file content checks', () => {
 
   it('should generate files and validate their first line when app already exists', async () => {
     // Simulate apps/mobile exists
-    existsSyncMock.mockImplementation((filePath: string) => filePath.includes(`apps/${directory}`));
+    existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 
     readProjectConfigurationMock.mockReturnValue({
       name: appName,
@@ -163,7 +163,7 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('should merge app-specific entries into existing .easignore for second app', async () => {
-    existsSyncMock.mockImplementation((filePath: string) => filePath.includes(`apps/${directory}`));
+    existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 
     readProjectConfigurationMock.mockReturnValue({
       name: appName,
@@ -189,7 +189,7 @@ describe('expoAppGenerator integration with file content checks', () => {
 
     // Generate second app
     const secondDirectory = 'tablet';
-    existsSyncMock.mockImplementation((filePath: string) => filePath.includes(`apps/${secondDirectory}`));
+    existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${secondDirectory}`));
 
     readProjectConfigurationMock.mockReturnValue({
       name: 'tabletapp',

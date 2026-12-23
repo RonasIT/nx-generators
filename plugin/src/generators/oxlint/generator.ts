@@ -5,9 +5,11 @@ import {
   addDependenciesToPackageJson,
   installPackagesTask,
   readJson,
+  readNxJson,
   removeDependenciesFromPackageJson,
   Tree,
   updateJson,
+  updateNxJson,
   visitNotIgnoredFiles,
   writeJson,
 } from '@nx/devkit';
@@ -67,15 +69,14 @@ export function oxlintGenerator(tree: Tree): () => void {
     return updatedPackage;
   });
 
-  const nxJson = readJson(tree, 'nx.json');
-  nxJson.plugins = (nxJson.plugins ?? []).filter(
-    (plugin: string | { plugin: string }) =>
-      (typeof plugin === 'string' ? plugin : plugin.plugin) !== '@nx/eslint/plugin',
-  );
+  const nxJson = readNxJson(tree) ?? {};
+  nxJson.plugins =
+    nxJson.plugins?.filter((plugin) => (typeof plugin === 'string' ? plugin : plugin.plugin) !== '@nx/eslint/plugin') ??
+    [];
 
   for (const plugin of nxJson.plugins) {
     if (typeof plugin !== 'string' && plugin.plugin === '@nx/oxlint') {
-      plugin.options = { ...plugin.options, targetName: 'lint' };
+      plugin.options = { ...(plugin.options as object), targetName: 'lint' };
     }
   }
 
@@ -102,7 +103,7 @@ export function oxlintGenerator(tree: Tree): () => void {
     }
   }
 
-  writeJson(tree, 'nx.json', nxJson);
+  updateNxJson(tree, nxJson);
 
   if (!tree.exists(oxlintConfigPath)) {
     const template = readFileSync(path.join(__dirname, `files/${oxlintConfigPath}.template`), 'utf-8');

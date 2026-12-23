@@ -6,9 +6,8 @@ import {
   formatFiles,
   generateFiles,
   installPackagesTask,
-  readJson,
   Tree,
-  writeJson,
+  updateJson,
 } from '@nx/devkit';
 import { devDependencies } from '../../shared/dependencies';
 import { addGitignoreEntries, runNxAddCommand } from '../../shared/utils';
@@ -31,31 +30,34 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
     execSync('git init', { stdio: 'inherit' });
   }
 
-  const packageJson = readJson(tree, 'package.json');
-  packageJson['lint-staged'] = config['lint-staged'];
-  packageJson.scripts = { ...scripts, ...packageJson.scripts };
+  updateJson(tree, 'package.json', (packageJson) => {
+    packageJson['lint-staged'] = config['lint-staged'];
+    packageJson.scripts = { ...scripts, ...packageJson.scripts };
 
-  if (packageJson.scripts.prepare?.includes('husky install')) {
-    packageJson.scripts.prepare = scripts.prepare;
-  }
+    if (packageJson.scripts.prepare?.includes('husky install')) {
+      packageJson.scripts.prepare = scripts.prepare;
+    }
 
-  // NOTE: @nx/eslint installs ESLint 10; remove entries so the pinned 9.x versions are applied.
-  delete packageJson.devDependencies?.eslint;
-  delete packageJson.devDependencies?.['@eslint/js'];
-  delete packageJson.dependencies?.eslint;
-  delete packageJson.dependencies?.['@eslint/js'];
+    // NOTE: @nx/eslint installs ESLint 10; remove entries so the pinned 9.x versions are applied.
+    delete packageJson.devDependencies?.eslint;
+    delete packageJson.devDependencies?.['@eslint/js'];
+    delete packageJson.dependencies?.eslint;
+    delete packageJson.dependencies?.['@eslint/js'];
 
-  writeJson(tree, 'package.json', packageJson);
+    return packageJson;
+  });
 
   tree.write('.husky/pre-commit', 'lint-staged\n');
 
   // Update tsconfig.base.json
-  const tsconfigJson = readJson(tree, 'tsconfig.base.json');
-  tsconfigJson.compilerOptions = { ...tsconfigJson.compilerOptions, ...config.tsconfig };
+  updateJson(tree, 'tsconfig.base.json', (tsconfigJson) => {
+    tsconfigJson.compilerOptions = { ...tsconfigJson.compilerOptions, ...config.tsconfig };
 
-  tsconfigJson.compilerOptions.ignoreDeprecations ||= '6.0';
-  tsconfigJson.exclude = [...config.tsConfigExclude];
-  writeJson(tree, 'tsconfig.base.json', tsconfigJson);
+    tsconfigJson.compilerOptions.ignoreDeprecations ||= '6.0';
+    tsconfigJson.exclude = [...config.tsConfigExclude];
+
+    return tsconfigJson;
+  });
 
   addGitignoreEntries(tree, config.gitIgnore);
 

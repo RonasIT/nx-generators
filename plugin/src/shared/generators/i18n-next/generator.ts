@@ -15,9 +15,6 @@ export async function runI18nNextGenerator(tree: Tree, options: { name: string; 
     },
   );
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete(`${libRoot}/shared/utils/i18n/src/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,

@@ -80,10 +80,6 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete(`${libRoot}/shared/data-access/api/src/index.ts`);
-  tree.delete(`${libRoot}/shared/data-access/auth/src/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, '/common-files'), libRoot, {
     ...options,

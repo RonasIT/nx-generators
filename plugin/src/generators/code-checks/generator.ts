@@ -21,7 +21,6 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
 
   // Delete files
   tree.delete('.prettierrc');
-  tree.delete('tsconfig.json');
 
   // Install eslint plugin
   runNxAddCommand('@nx/eslint');

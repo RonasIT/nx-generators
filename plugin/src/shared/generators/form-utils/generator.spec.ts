@@ -22,7 +22,7 @@ describe('runFormUtilsGenerator', () => {
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
 
-    // Create dummy index.ts file that will be deleted by generator
+    // Create dummy index.ts file that will be overwritten by generator
     tree.write(indexFilePath, 'export {};');
   });
 

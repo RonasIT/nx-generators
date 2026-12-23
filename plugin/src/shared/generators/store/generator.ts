@@ -18,9 +18,6 @@ export async function runStoreGenerator(tree: Tree, options: StoreGeneratorSchem
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete(`${libRoot}/shared/data-access/store/src/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, `${options.baseGeneratorType}/lib-files`), libRoot, {
     ...options,

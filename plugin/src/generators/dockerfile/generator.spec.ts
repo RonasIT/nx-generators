@@ -20,13 +20,13 @@ describe('dockerfile generator (integration)', () => {
     tree.write('.gitignore', existingGitignoreText);
   });
 
-  it('should delete existing Dockerfile and generate new Dockerfile from template', async () => {
+  it('should overwrite existing Dockerfile from template', async () => {
     // Load template content manually for comparison
     const dockerfileTemplate = fs.readFileSync(path.join(templateDir, 'Dockerfile.template'), 'utf-8');
 
     const callback = await generator(tree);
 
-    // File was deleted
+    // Old content was replaced
     expect(tree.read('Dockerfile', 'utf-8')).not.toContain(dummyDockerfileText);
 
     // Generated content matches template

@@ -12,9 +12,6 @@ export async function runStorageGenerator(tree: Tree, options: { name: string; d
     stdio: 'inherit',
   });
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete(`${libRoot}/shared/data-access/storage/src/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, '/lib-files'), libRoot, {
     ...options,

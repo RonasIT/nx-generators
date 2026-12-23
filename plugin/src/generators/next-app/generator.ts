@@ -15,6 +15,7 @@ import { dependencies, devDependencies } from '../../shared/dependencies';
 import { BaseGeneratorType } from '../../shared/enums';
 import {
   runApiClientGenerator,
+  runAuthGenerator,
   runFormUtilsGenerator,
   runI18nNextGenerator,
   runMantineGenerator,
@@ -35,8 +36,10 @@ import {
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
 } from '../../shared/utils';
+import { libTagsGenerator } from '../lib-tags/generator';
 import { nextTestsGenerator } from '../next-tests/generator';
 import { runNuqsGenerator } from '../nuqs';
+import { sentryGenerator } from '../sentry/generator';
 import { NextAppGeneratorSchema } from './schema';
 
 export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSchema): Promise<GeneratorCallback> {
@@ -129,6 +132,11 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
     tree.delete(`${appRoot}/app/[locale]/providers.tsx`);
   }
 
+  // Runs before the generators that edit tsconfig.base.json in the tree: @nx/react:library adds the aliases on disk
+  if (shouldGenerateAuthLibs) {
+    await runAuthGenerator(tree, { directory: options.directory, type: BaseGeneratorType.NEXT_APP });
+  }
+
   if (options.withNuqs) {
     await runNuqsGenerator(tree, { directory: options.directory });
   }
@@ -163,23 +171,16 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
 
   await formatFiles(tree);
 
+  if (options.withSentry) {
+    await sentryGenerator(tree, { directory: appRoot });
+  }
+
+  await libTagsGenerator(tree, { skipRepoCheck: true });
+
   return (): void => {
     runWithMinReleaseAgeDisabled(() => {
       installPackagesTask(tree);
 
-      if (shouldGenerateAuthLibs) {
-        execSync(`npx nx g auth --directory=${options.directory} --type=${BaseGeneratorType.NEXT_APP}`, {
-          stdio: 'inherit',
-        });
-      }
-
-      if (options.withSentry) {
-        execSync(`npx nx g sentry --directory=${appRoot}`, {
-          stdio: 'inherit',
-        });
-      }
-
-      execSync('npx nx g lib-tags --skipRepoCheck', { stdio: 'inherit' });
       execSync(
         isOxlint
           ? 'npx nx graph --file=.nx/project-graph.json && npx oxlint --fix . && npx oxfmt --write .'

@@ -2,11 +2,11 @@
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import {
   addDependenciesMock,
   assertFirstLine,
-  execSyncMock,
   existsSyncMock,
   formatFilesMock,
   generateFilesMock,
@@ -14,6 +14,8 @@ import {
 } from '../../tests-utils';
 import * as configUtils from '../../utils/config-utils';
 import { runRNStylesGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runRNStylesGenerator', () => {
   let tree: devkit.Tree;
@@ -41,10 +43,13 @@ describe('runRNStylesGenerator', () => {
     existsSyncMock.mockReturnValue(true);
     await runRNStylesGenerator(tree, options);
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      'npx nx g react-lib --app=myapp --scope=shared --type=ui --name=styles --withComponent=false',
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: 'myapp',
+      scope: 'shared',
+      type: 'ui',
+      name: 'styles',
+      withComponent: false,
+    });
 
     expect(generateFilesMock).toHaveBeenCalled();
 

@@ -1,5 +1,5 @@
 import { formatFiles, installPackagesTask, Tree } from '@nx/devkit';
-import { getAppFrameworkName, selectProject } from '../../shared/utils';
+import { askQuestion, getAppFrameworkName, selectProject } from '../../shared/utils';
 import { SentryGeneratorSchema } from './schema';
 import { generateSentryNext, generateSentryExpo } from './utils';
 
@@ -14,6 +14,11 @@ export async function sentryGenerator(tree: Tree, options: SentryGeneratorSchema
 
   if (!options.dsn && isNonInteractive()) {
     options.dsn = sentryDsnPlaceholder;
+  }
+
+  // Nx prompts for the missing options only when the generator is run from the command line
+  if (options.dsn === undefined && process.stdout.isTTY && process.env.CI !== 'true') {
+    options.dsn = await askQuestion('What is your Sentry DSN?');
   }
 
   const appFrameworkName = getAppFrameworkName(tree, options.directory);

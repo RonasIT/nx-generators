@@ -3,17 +3,19 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { BaseGeneratorType } from '../../enums';
 import {
   addDependenciesMock,
   assertFirstLine,
-  execSyncMock,
   existsSyncMock,
   formatFilesMock,
   generateFilesMock,
   readJsonMock,
 } from '../../tests-utils';
 import { runStoreGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runStoreGenerator', () => {
   let tree: devkit.Tree;
@@ -34,13 +36,22 @@ describe('runStoreGenerator', () => {
     });
   });
 
-  it('should call execSync to generate react-lib', async () => {
+  it('should return the callback that installs the packages of the library', async () => {
+    const install = jest.fn();
+    jest.mocked(reactLibGenerator).mockResolvedValue(install);
+
+    expect(await runStoreGenerator(tree, optionsNext)).toBe(install);
+  });
+
+  it('should generate the library with react-lib', async () => {
     await runStoreGenerator(tree, optionsNext);
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g react-lib --app=${appDirectory} --scope=shared --type=data-access --name=store`,
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: appDirectory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'store',
+    });
   });
 
   it('should replace index.ts file with content from template', async () => {

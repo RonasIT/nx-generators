@@ -2,15 +2,12 @@
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import {
-  assertFirstLine,
-  addDependenciesMock,
-  execSyncMock,
-  formatFilesMock,
-  installPackagesTaskMock,
-} from '../../tests-utils';
+import { assertFirstLine, addDependenciesMock, formatFilesMock, installPackagesTaskMock } from '../../tests-utils';
 import { runFormUtilsGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runFormUtilsGenerator', () => {
   let tree: devkit.Tree;
@@ -33,11 +30,13 @@ describe('runFormUtilsGenerator', () => {
 
     await runFormUtilsGenerator(tree, options);
 
-    // Verify execSync called with correct nx generate command
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g react-lib --app=${options.directory} --scope=shared --type=utils --name=form`,
-      { stdio: 'inherit' },
-    );
+    // Verify the library is generated
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: options.directory,
+      scope: 'shared',
+      type: 'utils',
+      name: 'form',
+    });
 
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
 

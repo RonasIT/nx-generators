@@ -16,6 +16,7 @@ import { BaseGeneratorType } from '../../shared/enums';
 import {
   runApiClientGenerator,
   runAppEnvGenerator,
+  runAuthGenerator,
   runFormUtilsGenerator,
   runNavigationUtilsGenerator,
   runRNStylesGenerator,
@@ -36,6 +37,8 @@ import {
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
 } from '../../shared/utils';
+import { libTagsGenerator } from '../lib-tags/generator';
+import { sentryGenerator } from '../sentry/generator';
 import { generateEasignore } from './easignore';
 import { ExpoAppGeneratorSchema } from './schema';
 import scripts from './scripts';
@@ -152,24 +155,21 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   await formatFiles(tree);
 
+  if (shouldGenerateAuthLibs) {
+    await runAuthGenerator(tree, { directory: options.directory, type: BaseGeneratorType.EXPO_APP });
+  }
+
+  if (options.withSentry) {
+    await sentryGenerator(tree, { directory: appRoot });
+  }
+
+  await libTagsGenerator(tree, { skipRepoCheck: true });
+
   return (): void => {
     runWithMinReleaseAgeDisabled(() => {
       // NOTE: @nx/expo:app may install older version of Expo SDK before we override to newer version; legacy-peer-deps reconciles the transition.
       execSync('npm install --legacy-peer-deps', { stdio: 'inherit' });
 
-      if (shouldGenerateAuthLibs) {
-        execSync(`npx nx g auth --directory=${options.directory} --type=${BaseGeneratorType.EXPO_APP}`, {
-          stdio: 'inherit',
-        });
-      }
-
-      if (options.withSentry) {
-        execSync(`npx nx g sentry --directory=${appRoot}`, {
-          stdio: 'inherit',
-        });
-      }
-
-      execSync('npx nx g lib-tags --skipRepoCheck', { stdio: 'inherit' });
       execSync('npx expo install --fix', { stdio: 'inherit' });
       // Note: The second run is needed to align the app's package.json too
       execSync('npx expo install --fix', { stdio: 'inherit', cwd: appRoot });

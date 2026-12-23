@@ -1,7 +1,7 @@
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { formatName, formatAppIdentifier, getImportPathPrefix, removeJsxOption } from '../../utils';
 
@@ -11,12 +11,13 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
   // Generate shared libs
-  execSync(
-    `npx nx g react-lib --app=${options.directory} --scope=shared --type=ui --name=styles --withComponent=false`,
-    {
-      stdio: 'inherit',
-    },
-  );
+  await reactLibGenerator(tree, {
+    app: options.directory,
+    scope: 'shared',
+    type: 'ui',
+    name: 'styles',
+    withComponent: false,
+  });
 
   const appPackagePath = `${appRoot}/package.json`;
 

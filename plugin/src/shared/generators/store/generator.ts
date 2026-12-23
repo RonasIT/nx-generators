@@ -1,19 +1,25 @@
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { addDependenciesToPackageJson, formatFiles, generateFiles, GeneratorCallback, Tree } from '@nx/devkit';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { formatName, formatAppIdentifier, getImportPathPrefix } from '../../utils';
 import { StoreGeneratorSchema } from './schema';
 
-export async function runStoreGenerator(tree: Tree, options: StoreGeneratorSchema): Promise<void> {
+export async function runStoreGenerator(
+  tree: Tree,
+  options: StoreGeneratorSchema,
+): Promise<GeneratorCallback | undefined> {
   const appRoot = `apps/${options.directory}`;
   const libRoot = `libs/${options.directory}`;
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
   // Generate shared libs
-  execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=data-access --name=store`, {
-    stdio: 'inherit',
+  const installLibPackages = await reactLibGenerator(tree, {
+    app: options.directory,
+    scope: 'shared',
+    type: 'data-access',
+    name: 'store',
   });
 
   const appPackagePath = `${appRoot}/package.json`;
@@ -34,6 +40,8 @@ export async function runStoreGenerator(tree: Tree, options: StoreGeneratorSchem
   }
 
   await formatFiles(tree);
+
+  return installLibPackages;
 }
 
 export default runStoreGenerator;

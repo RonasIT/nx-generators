@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
+  askQuestionMock,
   assertFirstLine,
   expoAppConfigMinimal,
   expoMetroMinimal,
@@ -115,6 +116,29 @@ describe('sentryGenerator', () => {
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory, dsn: 'INSERT_DSN_HERE' }, directory);
 
     delete process.env.NX_NON_INTERACTIVE;
+  });
+
+  it('should ask for the dsn in a terminal when dsn is omitted', async () => {
+    const { isTTY } = process.stdout;
+    const { CI } = process.env;
+    const dsn = 'https://examplePublicKey@o0.ingest.sentry.io/0';
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
+    askQuestionMock.mockResolvedValue(dsn);
+    process.stdout.isTTY = true;
+    delete process.env.CI;
+
+    try {
+      await sentryGenerator(tree, { directory });
+    } finally {
+      process.stdout.isTTY = isTTY;
+
+      if (CI !== undefined) {
+        process.env.CI = CI;
+      }
+    }
+
+    expect(askQuestionMock).toHaveBeenCalledWith('What is your Sentry DSN?');
+    expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory, dsn }, directory);
   });
 
   it('should call generateSentryExpo when framework is expo', async () => {

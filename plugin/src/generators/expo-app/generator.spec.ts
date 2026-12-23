@@ -2,6 +2,8 @@
 import * as path from 'node:path';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { BaseGeneratorType } from '../../shared/enums';
+import { runAuthGenerator } from '../../shared/generators/auth';
 import {
   readJsonMock,
   readProjectConfigurationMock,
@@ -10,7 +12,15 @@ import {
   existsSyncMock,
   execSyncMock,
 } from '../../shared/tests-utils';
+import { libTagsGenerator } from '../lib-tags/generator';
+import { reactLibGenerator } from '../react-lib/generator';
+import { sentryGenerator } from '../sentry/generator';
 import expoAppGenerator from './generator';
+
+jest.mock('../../shared/generators/auth', () => ({ runAuthGenerator: jest.fn() }));
+jest.mock('../lib-tags/generator', () => ({ libTagsGenerator: jest.fn() }));
+jest.mock('../sentry/generator', () => ({ sentryGenerator: jest.fn() }));
+jest.mock('../react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 const appName = 'myapp';
 const directory = 'mobile';
@@ -241,18 +251,15 @@ describe('expoAppGenerator integration with file content checks', () => {
 
     expect(confirmMock).not.toHaveBeenCalled();
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `npx nx g react-lib --app=${directory} --scope=shared --type=data-access --name=api-client`,
-      ),
-      { stdio: 'inherit' },
-    );
-
-    callback();
-
-    expect(execSyncMock).toHaveBeenCalledWith(`npx nx g auth --directory=${directory} --type=expo-app`, {
-      stdio: 'inherit',
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'api-client',
     });
+
+    expect(runAuthGenerator).toHaveBeenCalledWith(tree, { directory, type: BaseGeneratorType.EXPO_APP });
+    expect(callback).toBeInstanceOf(Function);
   });
 
   it('should call expected sub-generators and CLI commands when all options are true', async () => {
@@ -276,55 +283,66 @@ describe('expoAppGenerator integration with file content checks', () => {
     );
 
     // Verify all shared generators CLI commands were called
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(`npx nx g react-lib --app=${directory} --scope=shared --type=utils --name=app-env`),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'utils',
+      name: 'app-env',
+    });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(`npx nx g react-lib --app=${directory} --scope=shared --type=data-access --name=store`),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'store',
+    });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `npx nx g react-lib --app=${directory} --scope=shared --type=data-access --name=api-client`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'api-client',
+    });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(`npx nx g react-lib --app=${directory} --scope=shared --type=utils --name=form`),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'utils',
+      name: 'form',
+    });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(`npx nx g react-lib --app=${directory} --scope=shared --type=utils --name=navigation`),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'utils',
+      name: 'navigation',
+    });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `npx nx g react-lib --app=${directory} --scope=shared --type=ui --name=styles --withComponent=false`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'ui',
+      name: 'styles',
+      withComponent: false,
+    });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(`npx nx g react-lib --app=${directory} --scope=shared --type=data-access --name=storage`),
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'storage',
+    });
 
     // Callback returned should be a function
     expect(callback).toEqual(expect.any(Function));
 
-    // Run the returned callback to trigger final commands
-    callback();
+    expect(sentryGenerator).toHaveBeenCalledWith(tree, { directory: `apps/${directory}` });
+    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });
 
-    // Check Sentry CLI generation command was called on callback
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(`npx nx g sentry --directory=apps/${directory}`),
-      { stdio: 'inherit' },
-    );
+    const [authOrder] = jest.mocked(runAuthGenerator).mock.invocationCallOrder;
+    const [sentryOrder] = jest.mocked(sentryGenerator).mock.invocationCallOrder;
+    const [libTagsOrder] = jest.mocked(libTagsGenerator).mock.invocationCallOrder;
+    expect(authOrder).toBeLessThan(sentryOrder);
+    expect(sentryOrder).toBeLessThan(libTagsOrder);
   });
 });

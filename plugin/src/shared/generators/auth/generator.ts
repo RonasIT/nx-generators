@@ -1,23 +1,30 @@
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
 import { IndentationText, Project, QuoteKind, StructureKind, SyntaxKind } from 'ts-morph';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
 import { formatAppIdentifier, formatName, getImportPathPrefix, normalizeLibPath, searchAliasPath } from '../../utils';
 import { AuthGeneratorSchema } from './schema';
 
-const updateStore = (libRoot: string, workspaceRoot = process.cwd()): void => {
+const updateStore = (tree: Tree, libRoot: string, workspaceRoot = process.cwd()): void => {
   const project = new Project({
+    useInMemoryFileSystem: true,
     manipulationSettings: {
       indentationText: IndentationText.TwoSpaces,
       quoteKind: QuoteKind.Single,
     },
   });
 
-  const storePath = path.join(workspaceRoot, libRoot, 'shared/data-access/store/src/store.ts');
-  const store = project.addSourceFileAtPath(storePath);
+  const storePath = `${libRoot}/shared/data-access/store/src/store.ts`;
+  const storeContent = tree.read(storePath, 'utf-8');
+
+  if (!storeContent) {
+    throw new Error('Could not find Store library.');
+  }
+
+  const store = project.createSourceFile('store.ts', storeContent);
   const apiAlias = searchAliasPath(
     normalizeLibPath(path.relative(workspaceRoot, path.join(workspaceRoot, libRoot, 'shared/data-access/api/src'))),
     workspaceRoot,
@@ -56,7 +63,7 @@ const updateStore = (libRoot: string, workspaceRoot = process.cwd()): void => {
       useNewLines: true,
     });
 
-  project.saveSync();
+  tree.write(storePath, store.getFullText());
 };
 
 export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema, workspaceRoot = process.cwd()) {
@@ -65,17 +72,15 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
   // Generate shared libs
-  execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=data-access --name=api`, {
-    stdio: 'inherit',
-  });
-  execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=data-access --name=auth`, {
-    stdio: 'inherit',
-  });
+  const installTasks = [
+    await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'api' }),
+    await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'auth' }),
+  ];
 
   if (options.type === BaseGeneratorType.NEXT_APP) {
-    execSync(`npx nx g react-lib --app=${options.directory} --scope=shared --type=data-access --name=cookie`, {
-      stdio: 'inherit',
-    });
+    installTasks.push(
+      await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'cookie' }),
+    );
   }
 
   const appPackagePath = `${appRoot}/package.json`;
@@ -93,7 +98,7 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
     generateFiles(tree, path.join(__dirname, '/next-app-files'), appRoot, { libPath });
   }
 
-  updateStore(libRoot, workspaceRoot);
+  updateStore(tree, libRoot, workspaceRoot);
 
   // Add dependencies to root package.json
   addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth);
@@ -114,6 +119,10 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
   await formatFiles(tree);
 
   return (): void => {
+    for (const install of installTasks) {
+      install?.();
+    }
+
     installPackagesTask(tree);
   };
 }

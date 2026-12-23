@@ -2,8 +2,11 @@
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertFirstLine, execSyncMock, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
+import { reactLibGenerator } from '../../../generators/react-lib/generator';
+import { assertFirstLine, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
 import { runStorageGenerator } from './generator';
+
+jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('runStorageGenerator', () => {
   let tree: devkit.Tree;
@@ -21,13 +24,15 @@ describe('runStorageGenerator', () => {
     });
   });
 
-  it('should call execSync to generate react-lib', async () => {
+  it('should generate the library with react-lib', async () => {
     await runStorageGenerator(tree, options);
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      `npx nx g react-lib --app=${options.directory} --scope=shared --type=data-access --name=storage`,
-      { stdio: 'inherit' },
-    );
+    expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      app: options.directory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'storage',
+    });
   });
 
   it('should generate files with correct parameters and verify generated content', async () => {

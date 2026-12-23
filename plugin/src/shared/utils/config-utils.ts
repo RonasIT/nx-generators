@@ -1,6 +1,6 @@
 import * as path from 'node:path';
-import { names, Tree, output, readJson, writeJson } from '@nx/devkit';
-import { isEqual } from 'lodash';
+import { names, NxJsonConfiguration, Tree, output, readJson, writeJson } from '@nx/devkit';
+import { isEmpty, isEqual, omitBy } from 'lodash';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 
 const constraintsConfigPath = 'eslint.constraints.json';
@@ -314,6 +314,56 @@ export const removeJsPatterns = (tree: Tree, projectRoot: string): void => {
     libTsconfigJson[key] = libTsconfigJson[key].filter((entry: string) => !isJsPattern(entry));
   });
   writeJson(tree, libTsconfigPath, libTsconfigJson);
+};
+
+const defaultPluginOptions: Record<string, Record<string, string>> = {
+  '@nx/eslint/plugin': { targetName: 'lint' },
+  '@nx/expo/plugin': {
+    startTargetName: 'start',
+    buildTargetName: 'build',
+    prebuildTargetName: 'prebuild',
+    serveTargetName: 'serve',
+    installTargetName: 'install',
+    exportTargetName: 'export',
+    submitTargetName: 'submit',
+    runIosTargetName: 'run-ios',
+    runAndroidTargetName: 'run-android',
+    buildDepsTargetName: 'build-deps',
+    watchDepsTargetName: 'watch-deps',
+  },
+  '@nx/next/plugin': {
+    startTargetName: 'start',
+    buildTargetName: 'build',
+    devTargetName: 'dev',
+    serveStaticTargetName: 'serve-static',
+    buildDepsTargetName: 'build-deps',
+    watchDepsTargetName: 'watch-deps',
+  },
+};
+
+export const removeDefaultPluginOptions = (tree: Tree): void => {
+  const nxJson = readJson<NxJsonConfiguration>(tree, 'nx.json');
+
+  const plugins = nxJson.plugins?.map((entry) => {
+    if (typeof entry === 'string' || !entry.options || !defaultPluginOptions[entry.plugin]) {
+      return entry;
+    }
+
+    const { options: currentOptions, ...registration } = entry;
+    const options = omitBy(currentOptions, (value, key) => value === defaultPluginOptions[entry.plugin][key]);
+
+    if (!isEmpty(options)) {
+      return { ...registration, options };
+    }
+
+    return isEqual(registration, { plugin: entry.plugin }) ? entry.plugin : registration;
+  });
+
+  if (isEqual(plugins, nxJson.plugins)) {
+    return;
+  }
+
+  writeJson(tree, 'nx.json', { ...nxJson, plugins });
 };
 
 export const addEslintRulesOverride = (

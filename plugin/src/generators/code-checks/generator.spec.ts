@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { Tree, readJson } from '@nx/devkit';
+import { Tree, readJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';
 import codeChecksGenerator from './generator';
@@ -104,6 +104,14 @@ describe('codeChecksGenerator (integration)', () => {
 
     const tsconfig = readJson(tree, 'tsconfig.base.json');
     expect(tsconfig.compilerOptions.ignoreDeprecations).toBe('5.0');
+  });
+
+  it('should not leave default plugin options in nx.json', async () => {
+    writeJson(tree, 'nx.json', { plugins: [{ plugin: '@nx/eslint/plugin', options: { targetName: 'lint' } }] });
+
+    await codeChecksGenerator(tree, { name: 'my-app' });
+
+    expect(readJson(tree, 'nx.json').plugins).toEqual(['@nx/eslint/plugin']);
   });
 
   it('should create .prettierignore with only the ignored paths when the workspace has none', async () => {

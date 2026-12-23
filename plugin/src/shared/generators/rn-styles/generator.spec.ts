@@ -12,6 +12,7 @@ import {
   generateFilesMock,
   readJsonMock,
 } from '../../tests-utils';
+import * as configUtils from '../../utils/config-utils';
 import { runRNStylesGenerator } from './generator';
 
 describe('runRNStylesGenerator', () => {
@@ -61,6 +62,14 @@ describe('runRNStylesGenerator', () => {
       `apps/${options.directory}/package.json`,
     );
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
+  });
+
+  it('should remove the jsx option from the library, as it has no components', async () => {
+    const removeJsxOption = jest.spyOn(configUtils, 'removeJsxOption');
+
+    await runRNStylesGenerator(tree, options);
+
+    expect(removeJsxOption).toHaveBeenCalledWith(tree, 'libs/myapp/shared/ui/styles/tsconfig.json');
   });
 
   it('should skip app package dependency if package.json missing', async () => {

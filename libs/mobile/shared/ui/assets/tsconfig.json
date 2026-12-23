@@ -1,7 +1,6 @@
 {
   "extends": "../../../../../tsconfig.base.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "noImplicitReturns": true,

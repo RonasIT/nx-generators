@@ -7,6 +7,7 @@ import {
   readJson,
   removeDependenciesFromPackageJson,
   Tree,
+  updateJson,
   visitNotIgnoredFiles,
   writeJson,
 } from '@nx/devkit';
@@ -50,19 +51,21 @@ export function oxlintGenerator(tree: Tree): () => void {
     }
   });
 
-  const updatedPackage = readJson(tree, 'package.json');
-  updatedPackage.scripts = {
-    ...updatedPackage.scripts,
-    lint: `tsc && ${graphCommand} && oxlint .`,
-    format: [
-      'oxfmt --write .',
-      'npm run lint -- --fix',
-      ...(updatedPackage.scripts?.['lint:css'] ? ['npm run lint:css'] : []),
-    ].join(' && '),
-  };
+  updateJson(tree, 'package.json', (updatedPackage) => {
+    updatedPackage.scripts = {
+      ...updatedPackage.scripts,
+      lint: `tsc && ${graphCommand} && oxlint .`,
+      format: [
+        'oxfmt --write .',
+        'npm run lint -- --fix',
+        ...(updatedPackage.scripts?.['lint:css'] ? ['npm run lint:css'] : []),
+      ].join(' && '),
+    };
 
-  updatedPackage['lint-staged'] = config['lint-staged'];
-  writeJson(tree, 'package.json', updatedPackage);
+    updatedPackage['lint-staged'] = config['lint-staged'];
+
+    return updatedPackage;
+  });
 
   const nxJson = readJson(tree, 'nx.json');
   nxJson.plugins = (nxJson.plugins ?? []).filter(

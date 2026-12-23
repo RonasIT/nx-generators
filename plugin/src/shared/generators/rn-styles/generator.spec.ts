@@ -37,7 +37,7 @@ describe('runRNStylesGenerator', () => {
     });
   });
 
-  it('should generate lib, delete old index, create files, and match first lines', async () => {
+  it('should generate lib, create files, and match first lines', async () => {
     existsSyncMock.mockReturnValue(true);
     await runRNStylesGenerator(tree, options);
 

@@ -6,16 +6,14 @@ import path from 'node:path';
 export function assertPathExists(workspace, relativePath, type = 'any') {
   const fullPath = path.join(workspace, relativePath);
 
-  if (!existsSync(fullPath)) {
-    throw new Error(`Expected ${type} to exist: ${relativePath}`);
+  assert.ok(existsSync(fullPath), `Expected ${type} to exist: ${relativePath}`);
+
+  if (type === 'directory') {
+    assert.ok(statSync(fullPath).isDirectory(), `Expected directory: ${relativePath}`);
   }
 
-  if (type === 'directory' && !statSync(fullPath).isDirectory()) {
-    throw new Error(`Expected directory: ${relativePath}`);
-  }
-
-  if (type === 'file' && !statSync(fullPath).isFile()) {
-    throw new Error(`Expected file: ${relativePath}`);
+  if (type === 'file') {
+    assert.ok(statSync(fullPath).isFile(), `Expected file: ${relativePath}`);
   }
 }
 
@@ -23,9 +21,7 @@ export function assertFileContains(workspace, relativePath, substring) {
   assertPathExists(workspace, relativePath, 'file');
   const content = readFileSync(path.join(workspace, relativePath), 'utf8');
 
-  if (!content.includes(substring)) {
-    throw new Error(`Expected ${relativePath} to contain "${substring}"`);
-  }
+  assert.ok(content.includes(substring), `Expected ${relativePath} to contain "${substring}"`);
 }
 
 export function assertRootPackage(workspace, expectedName) {
@@ -34,15 +30,17 @@ export function assertRootPackage(workspace, expectedName) {
   const expectedPackageName = `@${expectedName}/source`;
   const packageJson = JSON.parse(readFileSync(path.join(workspace, 'package.json'), 'utf8'));
 
-  if (packageJson.name !== expectedPackageName) {
-    throw new Error(`Expected root package name "${expectedPackageName}", got "${packageJson.name}"`);
-  }
+  assert.ok(
+    packageJson.name === expectedPackageName,
+    `Expected root package name "${expectedPackageName}", got "${packageJson.name}"`,
+  );
 
   const tsconfig = JSON.parse(readFileSync(path.join(workspace, 'tsconfig.base.json'), 'utf8'));
 
-  if (!tsconfig.compilerOptions?.customConditions?.includes(expectedPackageName)) {
-    throw new Error(`Expected "customConditions" in tsconfig.base.json to include "${expectedPackageName}"`);
-  }
+  assert.ok(
+    tsconfig.compilerOptions?.customConditions?.includes(expectedPackageName),
+    `Expected "customConditions" in tsconfig.base.json to include "${expectedPackageName}"`,
+  );
 }
 
 export function assertFullWorkspaceStructure(workspace) {
@@ -67,9 +65,7 @@ export function assertFullWorkspaceStructure(workspace) {
 
   const packageJson = JSON.parse(readFileSync(path.join(workspace, 'package.json'), 'utf8'));
 
-  if (!packageJson.scripts?.lint) {
-    throw new Error('Expected package.json scripts to include lint');
-  }
+  assert.ok(packageJson.scripts?.lint, 'Expected package.json scripts to include lint');
 
   assertFileContains(workspace, 'apps/web/app/[locale]/providers.tsx', 'NuqsAdapter');
   assertFileContains(workspace, 'apps/web/app/[locale]/providers.tsx', '@mantine/core');
@@ -88,15 +84,14 @@ export function assertExpoAppDependenciesAligned(workspace, appDirectory, packag
     const rootVersion = getDeclaredVersion(rootPackageJson, packageName);
     const appVersion = getDeclaredVersion(appPackageJson, packageName);
 
-    if (!rootVersion || !appVersion) {
-      throw new Error(`Expected "${packageName}" to be declared in both root and ${appDirectory} package.json`);
-    }
-
-    if (rootVersion !== appVersion) {
-      throw new Error(
-        `Expected "${packageName}" versions to match: root has "${rootVersion}", app has "${appVersion}"`,
-      );
-    }
+    assert.ok(
+      rootVersion && appVersion,
+      `Expected "${packageName}" to be declared in both root and ${appDirectory} package.json`,
+    );
+    assert.ok(
+      rootVersion === appVersion,
+      `Expected "${packageName}" versions to match: root has "${rootVersion}", app has "${appVersion}"`,
+    );
   }
 
   const output = execSync(`npm ls ${packageNames.join(' ')} --all --json`, { cwd: workspace, encoding: 'utf8' });
@@ -120,15 +115,14 @@ export function assertExpoAppDependenciesAligned(workspace, appDirectory, packag
   for (const packageName of packageNames) {
     const versions = [...(installedVersions.get(packageName) ?? [])];
 
-    if (versions.length !== 1) {
-      throw new Error(`Expected a single installed version of "${packageName}", got: ${versions.join(', ') || 'none'}`);
-    }
-
-    if (existsSync(path.join(appRoot, 'node_modules', packageName))) {
-      throw new Error(
-        `Expected "${packageName}" to be hoisted to the workspace root, but found a duplicate in apps/${appDirectory}/node_modules`,
-      );
-    }
+    assert.ok(
+      versions.length === 1,
+      `Expected a single installed version of "${packageName}", got: ${versions.join(', ') || 'none'}`,
+    );
+    assert.ok(
+      !existsSync(path.join(appRoot, 'node_modules', packageName)),
+      `Expected "${packageName}" to be hoisted to the workspace root, but found a duplicate in apps/${appDirectory}/node_modules`,
+    );
   }
 
   execSync('npx expo install --check', { cwd: appRoot, stdio: 'inherit' });
@@ -158,9 +152,7 @@ export function assertNxProjects(workspace, expectedProjects) {
   const output = execSync('npx nx show projects', { cwd: workspace, encoding: 'utf8' });
 
   for (const project of expectedProjects) {
-    if (!output.includes(project)) {
-      throw new Error(`Expected nx project "${project}" in:\n${output}`);
-    }
+    assert.ok(output.includes(project), `Expected nx project "${project}" in:\n${output}`);
   }
 }
 
@@ -171,9 +163,7 @@ export function assertLintTargets(workspace, expectedProjects) {
     const output = execSync(`npx nx show project ${project} --json`, { cwd: workspace, encoding: 'utf8' });
     const { targets } = JSON.parse(output);
 
-    if (!targets?.lint) {
-      throw new Error(`Expected nx project "${project}" to have a lint target`);
-    }
+    assert.ok(targets?.lint, `Expected nx project "${project}" to have a lint target`);
   }
 }
 
@@ -290,7 +280,8 @@ export function assertProjectTarget(workspace, project, target, cache) {
   const output = execSync(`npx nx show project ${project} --json`, { cwd: workspace, encoding: 'utf8' });
   const configuration = JSON.parse(output).targets?.[target];
 
-  if (!configuration || (cache !== undefined && configuration.cache !== cache)) {
-    throw new Error(`Expected ${project}:${target}${cache === undefined ? '' : ` with cache: ${cache}`}`);
-  }
+  assert.ok(
+    configuration && (cache === undefined || configuration.cache === cache),
+    `Expected ${project}:${target}${cache === undefined ? '' : ` with cache: ${cache}`}`,
+  );
 }

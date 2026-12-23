@@ -20,10 +20,6 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete(`${libRoot}/shared/ui/styles/src/index.ts`);
-  tree.delete(`${appRoot}/.babelrc.js`);
-
   removeJsxOption(tree, `${libRoot}/shared/ui/styles/tsconfig.json`);
 
   // Add lib files

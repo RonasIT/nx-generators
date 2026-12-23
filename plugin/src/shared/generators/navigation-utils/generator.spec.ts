@@ -23,7 +23,7 @@ describe('runNavigationUtilsGenerator', () => {
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
 
-    // Create dummy index.ts file that should be deleted
+    // Create dummy index.ts file that should be overwritten
     tree.write(indexFilePath, 'export {};');
   });
 

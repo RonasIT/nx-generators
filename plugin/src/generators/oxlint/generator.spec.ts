@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { readJson, readNxJson, Tree, updateNxJson, writeJson } from '@nx/devkit';
+import { readJson, readNxJson, Tree, updateJson, updateNxJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { devDependencies } from '../../shared/dependencies';
 import { runNxAddCommand } from '../../shared/utils';
@@ -108,14 +108,16 @@ describe('oxlintGenerator', () => {
   });
 
   it('also removes ESLint and Prettier packages from runtime dependencies without removing unrelated packages', () => {
-    const pkg = readJson(tree, 'package.json');
-    pkg.dependencies = {
-      '@nx/eslint': '23.3.1',
-      '@nx/eslint-plugin': '23.3.1',
-      prettier: '^3.0.0',
-      react: '^19.0.0',
-    };
-    writeJson(tree, 'package.json', pkg);
+    updateJson(tree, 'package.json', (packageJson) => {
+      packageJson.dependencies = {
+        '@nx/eslint': '23.3.1',
+        '@nx/eslint-plugin': '23.3.1',
+        prettier: '^3.0.0',
+        react: '^19.0.0',
+      };
+
+      return packageJson;
+    });
 
     oxlintGenerator(tree);
 

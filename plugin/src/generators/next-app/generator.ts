@@ -7,9 +7,8 @@ import {
   formatFiles,
   generateFiles,
   installPackagesTask,
-  readJson,
   Tree,
-  writeJson,
+  updateJson,
 } from '@nx/devkit';
 import { isBoolean } from 'lodash';
 import { dependencies, devDependencies } from '../../shared/dependencies';
@@ -30,6 +29,7 @@ import {
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
+  removeDefaultPluginOptions,
   removeInheritedCompilerOptions,
   removeMissingJestConfigExcludes,
   runNxAddCommand,
@@ -100,16 +100,18 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
 
   // Update app tsconfig.json to skip automatic reconfiguration during the first application run
   const appTsconfigPath = `${appRoot}/tsconfig.json`;
-  const appTsconfigJson = readJson(tree, appTsconfigPath);
   const nextTypesInclude = '.next/types/**/*.ts';
 
-  if (!appTsconfigJson.include.includes(nextTypesInclude)) {
-    appTsconfigJson.include.push(nextTypesInclude);
-  }
+  updateJson(tree, appTsconfigPath, (appTsconfigJson) => {
+    if (!appTsconfigJson.include.includes(nextTypesInclude)) {
+      appTsconfigJson.include.push(nextTypesInclude);
+    }
 
-  delete appTsconfigJson.compilerOptions?.paths;
-  delete appTsconfigJson.compilerOptions?.rootDir;
-  writeJson(tree, appTsconfigPath, appTsconfigJson);
+    delete appTsconfigJson.compilerOptions?.paths;
+    delete appTsconfigJson.compilerOptions?.rootDir;
+
+    return appTsconfigJson;
+  });
   removeInheritedCompilerOptions(tree, appTsconfigPath);
   removeMissingJestConfigExcludes(tree, appTsconfigPath);
 
@@ -156,6 +158,8 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   addDependenciesToPackageJson(tree, dependencies['next-app'], appDevDependencies);
 
   await nextTestsGenerator(tree, { directory: options.directory });
+
+  removeDefaultPluginOptions(tree);
 
   await formatFiles(tree);
 

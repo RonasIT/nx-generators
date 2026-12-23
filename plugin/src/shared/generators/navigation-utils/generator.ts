@@ -11,8 +11,6 @@ export async function runNavigationUtilsGenerator(tree: Tree, options: Navigatio
   });
 
   const libRoot = `libs/${appDirectory}`;
-  const libPath = `${libRoot}/shared/utils/navigation/src`;
-  tree.delete(`${libPath}/index.ts`);
 
   generateFiles(tree, path.join(__dirname, 'navigation-lib-files'), libRoot, {});
 }

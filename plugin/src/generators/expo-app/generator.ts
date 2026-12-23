@@ -30,6 +30,7 @@ import {
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
+  removeDefaultPluginOptions,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
   runNxAddCommand,
@@ -95,7 +96,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Remove unnecessary files and files that will be replaced
+  // Remove unnecessary files
   tree.delete(`${appRoot}/src`);
   tree.delete(`${appRoot}/index.js`);
   tree.delete(`${appRoot}/webpack.config.js`);
@@ -103,8 +104,6 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   tree.delete(`${appRoot}/eslint.config.cjs`);
   tree.delete(`${appRoot}/eslint.config.mjs`);
   tree.delete(`${appRoot}/app.json`);
-  tree.delete(`${appRoot}/eas.json`);
-  tree.delete(`${appRoot}/metro.config.js`);
   tree.delete(`${appRoot}/jest.config.ts`);
 
   // Update app package.json
@@ -148,6 +147,8 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   // Add dependencies
   addDependenciesToPackageJson(tree, dependencies['expo-app'], devDependencies['expo-app']);
   addDependenciesToPackageJson(tree, dependencies['expo-app'], devDependencies['expo-app'], appPackagePath);
+
+  removeDefaultPluginOptions(tree);
 
   await formatFiles(tree);
 

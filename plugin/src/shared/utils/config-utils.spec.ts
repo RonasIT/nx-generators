@@ -2,6 +2,7 @@ import { readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   removeAssetTypings,
+  removeDefaultPluginOptions,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
   removeJsPatterns,
@@ -244,5 +245,57 @@ describe('removeJsPatterns', () => {
     removeJsPatterns(tree, projectRoot);
 
     expect(tree.exists(libTsconfigPath)).toBe(false);
+  });
+});
+
+describe('removeDefaultPluginOptions', () => {
+  let tree: Tree;
+
+  const cleanPlugins = (plugins: Array<unknown>): Array<unknown> => {
+    writeJson(tree, 'nx.json', { analytics: false, plugins });
+    removeDefaultPluginOptions(tree);
+
+    return readJson(tree, 'nx.json').plugins;
+  };
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+  });
+
+  it('lists a plugin by name when all its options are defaults', () => {
+    expect(
+      cleanPlugins([
+        { plugin: '@nx/eslint/plugin', options: { targetName: 'lint' } },
+        { plugin: '@nx/next/plugin', options: { startTargetName: 'start', devTargetName: 'dev' } },
+      ]),
+    ).toEqual(['@nx/eslint/plugin', '@nx/next/plugin']);
+    expect(readJson(tree, 'nx.json').analytics).toBe(false);
+  });
+
+  it('keeps the options that differ from the defaults, and the include and exclude patterns', () => {
+    expect(
+      cleanPlugins([
+        { plugin: '@nx/expo/plugin', options: { startTargetName: 'expo:start', buildTargetName: 'build' } },
+        { plugin: '@nx/eslint/plugin', include: ['apps/**'], options: { targetName: 'lint' } },
+      ]),
+    ).toEqual([
+      { plugin: '@nx/expo/plugin', options: { startTargetName: 'expo:start' } },
+      { plugin: '@nx/eslint/plugin', include: ['apps/**'] },
+    ]);
+  });
+
+  it('leaves other plugins and nx.json without plugins untouched', () => {
+    const plugins = [
+      '@nx/vitest',
+      { plugin: '@nx/js/typescript', options: { typecheck: { targetName: 'typecheck' } } },
+      { plugin: '@nx/playwright/plugin', options: { ciTargetName: '' } },
+    ];
+
+    expect(cleanPlugins(plugins)).toEqual(plugins);
+
+    writeJson(tree, 'nx.json', { analytics: false });
+    removeDefaultPluginOptions(tree);
+
+    expect(readJson(tree, 'nx.json')).toEqual({ analytics: false });
   });
 });

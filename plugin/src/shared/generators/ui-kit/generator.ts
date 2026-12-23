@@ -33,12 +33,6 @@ export async function runUiKitGenerator(
     stdio: 'inherit',
   });
 
-  // Remove unnecessary files
-  tree.delete(uiKitIndexPath);
-  tree.delete(`${appLayoutPath}/index.tsx`);
-  tree.delete(`${i18nRoot}/shared/en.json`);
-  tree.delete(`${toastServicePath}/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,

@@ -42,11 +42,9 @@ describe('runApiClientGenerator', () => {
 
       return Object.prototype.hasOwnProperty.call(fileMap, normalized);
     });
-
-    tree.delete = jest.fn();
   });
 
-  it('should generate the react-lib and delete index.ts', async () => {
+  it('should generate the react-lib', async () => {
     existsSyncMock.mockReturnValue(true);
     const appLibs = `libs/${appName}`;
 

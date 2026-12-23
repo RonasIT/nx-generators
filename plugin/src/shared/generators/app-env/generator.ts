@@ -12,9 +12,6 @@ export async function runAppEnvGenerator(tree: Tree, options: { name: string; di
     stdio: 'inherit',
   });
 
-  // Remove unnecessary files and files that will be replaced
-  tree.delete(`${libRoot}/shared/utils/app-env/src/index.ts`);
-
   // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,

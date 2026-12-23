@@ -2,9 +2,9 @@ name: Test
 
 on:
   pull_request:
-    branches: [main, master, development]
+    branches: [main]
   push:
-    branches: [main, master, development]
+    branches: [main]
 
 jobs:
   test:

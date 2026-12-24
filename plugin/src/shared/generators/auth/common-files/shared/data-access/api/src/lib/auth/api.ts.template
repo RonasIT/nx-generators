@@ -44,6 +44,7 @@ export const authApi = createAppApi({
         method: 'GET',
         url: '/auth/refresh',
       }),
+      transformResponse: (response: object) => plainToInstance(RefreshTokenResponse, response),
     }),
     forgotPassword: builder.mutation<void, ForgotPasswordRequest>({
       query: (params) => {

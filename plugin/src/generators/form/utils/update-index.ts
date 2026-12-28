@@ -5,9 +5,5 @@ export function updateIndex(formsPath: string, fileName: string, tree: Tree): vo
   const formsIndexFilePath = `${formsPath}/index.ts`;
   const newIndexContent = `export * from './${fileName}';\n`;
 
-  if (!tree.exists(formsIndexFilePath)) {
-    tree.write(formsIndexFilePath, newIndexContent);
-  } else {
-    appendFileContent(formsIndexFilePath, newIndexContent, tree);
-  }
+  appendFileContent(formsIndexFilePath, newIndexContent, tree);
 }

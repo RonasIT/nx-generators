@@ -38,11 +38,7 @@ export async function reactComponentGenerator(tree: Tree, options: ReactComponen
       appendFileContent(`${libRootPath}/index.ts`, `export * from './components';\n`, tree);
     }
 
-    if (!tree.exists(componentsIndexFilePath)) {
-      tree.write(componentsIndexFilePath, `export * from './${kebabCase(options.name)}';\n`);
-    } else {
-      appendFileContent(componentsIndexFilePath, `export * from './${kebabCase(options.name)}';\n`, tree);
-    }
+    appendFileContent(componentsIndexFilePath, `export * from './${kebabCase(options.name)}';\n`, tree);
   };
 
   if (options.subcomponent) {

@@ -1,15 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as readline from 'node:readline';
 import { getProjects, ProjectType, Tree } from '@nx/devkit';
 import { compact } from 'lodash';
 import { constants } from './constants';
-
-export const createCliReadline = (): readline.Interface =>
-  readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
 
 export const askQuestion = async (question: string, defaultAnswer?: string): Promise<string> => {
   const { Input } = require('enquirer');
@@ -79,14 +72,6 @@ export const searchAliasPath = (input: string, workspaceRoot?: string): string |
   const libs = parseLibsPaths(workspaceRoot);
 
   return Object.keys(libs).find((key) => libs[key][0].includes(input));
-};
-
-export const filterSource = async (input: string, source: Array<string>): Promise<Array<{ value: string }>> => {
-  const filteredData = input
-    ? source.filter((pathname) => pathname.toLowerCase().includes(input.toLowerCase()))
-    : source;
-
-  return filteredData.map((path) => ({ value: path }));
 };
 
 export const updateFileContent = (path: string, updater: (fileContent: string) => string, tree: Tree): void => {

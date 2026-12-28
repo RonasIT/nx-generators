@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
-import { assertFirstLine, formatFilesMock, readJsonMock } from '../../tests-utils';
+import { assertFirstLine, formatFilesMock } from '../../tests-utils';
 import { runI18nNextGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -15,14 +15,6 @@ describe('runI18nNextGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-
-    readJsonMock.mockImplementation((_treeParam, pathParam) => {
-      if (pathParam === 'package.json') {
-        return { name: '@org/myapp' };
-      }
-
-      return {};
-    });
   });
 
   it('generates the i18n library with files from the templates', async () => {

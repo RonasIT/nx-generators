@@ -14,7 +14,7 @@ export function commentMinReleaseAgeInNpmrc(): string | null {
     .map((line) => {
       const trimmed = line.trim();
 
-      if (/^min-release-age\s*=/.test(trimmed) && !trimmed.startsWith('#')) {
+      if (/^min-release-age\s*=/.test(trimmed)) {
         return `# ${line}`;
       }
 

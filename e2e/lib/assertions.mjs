@@ -4,16 +4,16 @@ import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, statSync, write
 import path from 'node:path';
 
 export function assertPathExists(workspace, relativePath, type = 'any') {
-  const fullPath = path.join(workspace, relativePath);
+  const stats = statSync(path.join(workspace, relativePath), { throwIfNoEntry: false });
 
-  assert.ok(existsSync(fullPath), `Expected ${type} to exist: ${relativePath}`);
+  assert.ok(stats, `Expected ${type} to exist: ${relativePath}`);
 
   if (type === 'directory') {
-    assert.ok(statSync(fullPath).isDirectory(), `Expected directory: ${relativePath}`);
+    assert.ok(stats.isDirectory(), `Expected directory: ${relativePath}`);
   }
 
   if (type === 'file') {
-    assert.ok(statSync(fullPath).isFile(), `Expected file: ${relativePath}`);
+    assert.ok(stats.isFile(), `Expected file: ${relativePath}`);
   }
 }
 

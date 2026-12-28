@@ -176,6 +176,25 @@ describe('nextAppGenerator with file content checks', () => {
     );
   });
 
+  it('drops the default forceConsistentCasingInFileNames from the app tsconfig and keeps the other options', async () => {
+    const tsconfigPath = `apps/${optionsBase.directory}/tsconfig.json`;
+
+    existsSyncMock.mockReturnValue(true);
+    readJsonMock.mockImplementation((tree, filePath) => JSON.parse(tree.read(filePath, 'utf-8') ?? '{}'));
+    tree.write(
+      tsconfigPath,
+      JSON.stringify({ compilerOptions: { forceConsistentCasingInFileNames: true, incremental: true }, include: [] }),
+    );
+
+    await nextAppGenerator(tree, optionsBase);
+
+    expect(writeJsonMock).toHaveBeenCalledWith(
+      tree,
+      tsconfigPath,
+      expect.objectContaining({ compilerOptions: { incremental: true } }),
+    );
+  });
+
   it('generates files, adds dependencies, and runs formatFiles', async () => {
     existsSyncMock.mockReturnValue(true);
 

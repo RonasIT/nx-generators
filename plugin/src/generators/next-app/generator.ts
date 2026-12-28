@@ -112,6 +112,7 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
 
     delete appTsconfigJson.compilerOptions?.paths;
     delete appTsconfigJson.compilerOptions?.rootDir;
+    delete appTsconfigJson.compilerOptions?.forceConsistentCasingInFileNames;
 
     return appTsconfigJson;
   });

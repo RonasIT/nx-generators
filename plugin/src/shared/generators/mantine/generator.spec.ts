@@ -152,7 +152,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     expect(tree.exists(providersPath)).toBe(false);
 
-    const layoutContent = tree.read(layoutPath, 'utf-8') as string;
+    const layoutContent = tree.read(layoutPath, 'utf-8');
 
     expect(layoutContent).toMatch(/import \{[^}]*MantineProvider[^}]*\} from '@mantine\/core';/);
     expect(layoutContent).toContain(`import { theme } from '@proj/${directory}/shared/ui/ui-kit';`);
@@ -188,7 +188,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     await runMantineGenerator(tree, { directory });
 
-    const layoutContent = tree.read(layoutPath, 'utf-8') as string;
+    const layoutContent = tree.read(layoutPath, 'utf-8');
 
     expect(layoutContent).toContain('{...mantineHtmlProps}');
     expect(layoutContent).toContain('<ColorSchemeScript />');
@@ -203,7 +203,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     await runMantineGenerator(tree, { directory });
 
-    const indexDtsContent = tree.read(`${appRoot}/index.d.ts`, 'utf-8') as string;
+    const indexDtsContent = tree.read(`${appRoot}/index.d.ts`, 'utf-8');
 
     expect(indexDtsContent).toContain(`declare module '*.svg';`);
     expect(indexDtsContent).toContain(`declare module '@proj/${directory}/shared/ui/styles/global';`);
@@ -215,7 +215,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     await runMantineGenerator(tree, { directory });
 
-    const indexDtsContent = tree.read(`${appRoot}/index.d.ts`, 'utf-8') as string;
+    const indexDtsContent = tree.read(`${appRoot}/index.d.ts`, 'utf-8');
 
     expect(indexDtsContent).toContain(`declare module '@proj/${directory}/shared/ui/styles/global';`);
   });

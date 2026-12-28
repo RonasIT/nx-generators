@@ -22,7 +22,6 @@ node_modules
 .vscode/*
 
 # misc
-/.sass-cache
 /connect.lock
 /coverage
 /libpeerconnection.log

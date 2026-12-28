@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { Tree, formatFiles, installPackagesTask, generateFiles } from '@nx/devkit';
+import { Tree, formatFiles, generateFiles } from '@nx/devkit';
 
 export default async function (tree: Tree) {
   const projectRoot = `.`;
@@ -10,8 +10,4 @@ export default async function (tree: Tree) {
   });
 
   await formatFiles(tree);
-
-  return (): void => {
-    installPackagesTask(tree);
-  };
 }

@@ -60,19 +60,11 @@ export function configureMantine(content: string, globalStylesSpecifier: string)
   addNamedImport('mantineHtmlProps', mantineModuleSpecifier, file);
   addNamedImport('ColorSchemeScript', mantineModuleSpecifier, file);
 
-  const importDeclarations = file.getImportDeclarations();
-  const hasStylesImport = importDeclarations.some(
-    (importDeclaration) => importDeclaration.getModuleSpecifierValue() === mantineStylesSpecifier,
-  );
-  const hasGlobalStylesImport = importDeclarations.some(
-    (importDeclaration) => importDeclaration.getModuleSpecifierValue() === globalStylesSpecifier,
-  );
-
-  if (!hasStylesImport) {
+  if (!file.getImportDeclaration(mantineStylesSpecifier)) {
     file.addImportDeclaration({ moduleSpecifier: mantineStylesSpecifier });
   }
 
-  if (!hasGlobalStylesImport) {
+  if (!file.getImportDeclaration(globalStylesSpecifier)) {
     file.addImportDeclaration({ moduleSpecifier: globalStylesSpecifier });
   }
 

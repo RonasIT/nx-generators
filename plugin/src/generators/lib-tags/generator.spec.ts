@@ -44,7 +44,7 @@ describe('libTagsGenerator', () => {
 
   it('proceeds if there are no unstaged changes', async () => {
     execSyncMock.mockReturnValue('');
-    jest.mocked(getProjectsMock).mockReturnValue(
+    getProjectsMock.mockReturnValue(
       new Map([
         [appName, { name: appName, projectType: 'application', root: `apps/${appName}` }],
         [libName, { name: libName, projectType: 'library', root: `libs/${libName}` }],
@@ -64,7 +64,7 @@ describe('libTagsGenerator', () => {
 
   it('checks the constraints and formats files if silent option is true', async () => {
     execSyncMock.mockReturnValue('');
-    jest.mocked(getProjectsMock).mockReturnValue(new Map());
+    getProjectsMock.mockReturnValue(new Map());
 
     await libTagsGenerator(tree, { skipRepoCheck: true, silent: true });
 

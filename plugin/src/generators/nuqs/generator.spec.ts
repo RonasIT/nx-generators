@@ -116,7 +116,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     expect(tree.exists(providersPath)).toBe(false);
 
-    const layoutContent = tree.read(layoutPath, 'utf-8') as string;
+    const layoutContent = tree.read(layoutPath, 'utf-8');
 
     expect(layoutContent).toContain(`import { NuqsAdapter } from 'nuqs/adapters/next/app';`);
     expect(layoutContent).toMatch(/<body>[\s\S]*<NuqsAdapter>[\s\S]*\{children\}[\s\S]*<\/NuqsAdapter>[\s\S]*<\/body>/);

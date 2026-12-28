@@ -114,7 +114,7 @@ describe('nextAppGenerator with file content checks', () => {
   it('skips api client creation if withApiClient is false', async () => {
     existsSyncMock.mockReturnValue(true);
 
-    await nextAppGenerator(tree, { ...optionsBase, withStore: true, withApiClient: false });
+    await nextAppGenerator(tree, { ...optionsBase, withStore: true });
 
     expect(confirmMock).not.toHaveBeenCalled();
     expect(sharedGenerators.runApiClientGenerator).not.toHaveBeenCalled();

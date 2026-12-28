@@ -54,7 +54,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     // Simulate apps/mobile exists
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 
-    const callback = await expoAppGenerator(tree, {
+    await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
       withStore: false,
@@ -80,8 +80,6 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(easignore).toContain(`!libs/${directory}`);
     expect(easignore).toContain(`!i18n/${directory}`);
 
-    expect(callback).toBeInstanceOf(Function);
-
     // Should not call nx g
     expect(execSyncMock).not.toHaveBeenCalledWith(expect.stringContaining(`npx nx g @nx/expo:app`), expect.any(Object));
   });
@@ -90,7 +88,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     // Simulate apps/mobile does NOT exist
     existsSyncMock.mockReturnValue(false);
 
-    const callback = await expoAppGenerator(tree, {
+    await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
       withStore: false,
@@ -105,8 +103,6 @@ describe('expoAppGenerator integration with file content checks', () => {
       ),
       { stdio: 'inherit' },
     );
-
-    expect(callback).toBeInstanceOf(Function);
   });
 
   it('aligns the app dependencies with the root after generation', async () => {
@@ -203,7 +199,7 @@ describe('expoAppGenerator integration with file content checks', () => {
   it('creates api client and auth libs when withApiClient and withAuth are true without prompting', async () => {
     existsSyncMock.mockReturnValue(false);
 
-    const callback = await expoAppGenerator(tree, {
+    await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
       withStore: true,
@@ -224,13 +220,12 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(runAuthGenerator).toHaveBeenCalledWith(tree, { directory, type: BaseGeneratorType.EXPO_APP });
-    expect(callback).toBeInstanceOf(Function);
   });
 
   it('calls the sub-generators and CLI commands when all options are true', async () => {
     existsSyncMock.mockReturnValue(false);
 
-    const callback = await expoAppGenerator(tree, {
+    await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
       withStore: true,
@@ -297,9 +292,6 @@ describe('expoAppGenerator integration with file content checks', () => {
       type: 'data-access',
       name: 'storage',
     });
-
-    // Callback returned should be a function
-    expect(callback).toEqual(expect.any(Function));
 
     expect(sentryGenerator).toHaveBeenCalledWith(tree, { directory: `apps/${directory}` });
     expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });

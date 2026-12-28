@@ -229,11 +229,11 @@ describe('reactLibGenerator', () => {
   it('generates library with component', async () => {
     const libPath = 'libs/myapp/shared/features/mylib';
     jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
-    jest.mocked(askQuestion).mockImplementation((question) => {
-      if (question.includes('scope')) return Promise.resolve('shared');
-      if (question.includes('name of the library')) return Promise.resolve('mylib');
+    jest.mocked(askQuestion).mockImplementation(async (question) => {
+      if (question.includes('scope')) return 'shared';
+      if (question.includes('name of the library')) return 'mylib';
 
-      return Promise.resolve('');
+      return '';
     });
     jest.mocked(AutoCompleteMock).mockReturnValue({ run: jest.fn().mockResolvedValue('features') });
     jest

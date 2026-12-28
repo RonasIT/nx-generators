@@ -20,12 +20,8 @@ node_modules
 .vscode/*
 
 # misc
-/connect.lock
 /coverage
-/libpeerconnection.log
 yarn-error.log
-testem.log
-/typings
 
 # System Files
 .DS_Store

@@ -33,10 +33,7 @@ describe('codeChecksGenerator (integration)', () => {
     // Deleted legacy config files
     expect(tree.exists('.prettierrc')).toBe(false);
 
-    // Re-created file
-    expect(tree.exists('eslint.config.cjs')).toBe(true);
-
-    // Verify contents of eslint.config.cjs
+    // Verify contents of the re-created eslint.config.cjs
     const eslintConfig = tree.read('eslint.config.cjs', 'utf-8');
     expect(eslintConfig).toContain('module.exports'); // or match actual known content
 

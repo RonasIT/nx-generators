@@ -74,9 +74,6 @@ describe('entityApiGenerator', () => {
     const modelFilePath = `${entityPath}/models/user.ts`;
     const apiFilePath = `${entityPath}/api.ts`;
 
-    expect(tree.exists(modelFilePath)).toBe(true);
-    expect(tree.exists(apiFilePath)).toBe(true);
-
     // Get first lines of generated files
     const modelFirstLine = tree.read(modelFilePath, 'utf-8')?.split('\n')[0];
     const apiFirstLine = tree.read(apiFilePath, 'utf-8')?.split('\n')[0];

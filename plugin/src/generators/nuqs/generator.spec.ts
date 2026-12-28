@@ -77,7 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     await runNuqsGenerator(tree, { directory });
 
-    expect(addDependenciesMock).toHaveBeenCalledWith(expect.anything(), { nuqs: expect.any(String) }, {});
+    expect(addDependenciesMock).toHaveBeenCalledWith(tree, { nuqs: expect.any(String) }, {});
   });
 
   it('should wrap the existing redux Provider with NuqsAdapter when providers.tsx already exists', async () => {

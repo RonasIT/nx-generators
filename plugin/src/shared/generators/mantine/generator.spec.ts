@@ -107,7 +107,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
     await runMantineGenerator(tree, { directory });
 
     expect(addDependenciesMock).toHaveBeenCalledWith(
-      expect.anything(),
+      tree,
       expect.objectContaining({ '@mantine/core': expect.any(String), '@mantine/hooks': expect.any(String) }),
       expect.objectContaining({ postcss: expect.any(String) }),
     );
@@ -296,7 +296,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
     expect(generateMantineUiKit).toHaveBeenCalledWith(tree, directory);
 
     expect(writeJsonMock).toHaveBeenCalledWith(
-      expect.anything(),
+      tree,
       'tsconfig.base.json',
       expect.objectContaining({
         compilerOptions: expect.objectContaining({

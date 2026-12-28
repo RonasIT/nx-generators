@@ -50,7 +50,7 @@ describe('runFormUtilsGenerator', () => {
 
     await runFormUtilsGenerator(tree, options);
 
-    expect(addDependenciesMock).toHaveBeenCalledWith(expect.anything(), dependencies.form, {});
+    expect(addDependenciesMock).toHaveBeenCalledWith(tree, dependencies.form, {});
   });
 
   it('should return a callback that installs packages', async () => {

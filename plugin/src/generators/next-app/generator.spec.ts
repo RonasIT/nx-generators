@@ -127,7 +127,7 @@ describe('nextAppGenerator with file content checks', () => {
     await nextAppGenerator(tree, { ...optionsBase, withStore: true, withApiClient: true });
 
     expect(confirmMock).not.toHaveBeenCalled();
-    expect(sharedGenerators.runApiClientGenerator).toHaveBeenCalledWith(expect.anything(), {
+    expect(sharedGenerators.runApiClientGenerator).toHaveBeenCalledWith(tree, {
       ...optionsBase,
       withStore: true,
       withApiClient: true,
@@ -169,7 +169,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(tree.delete).toHaveBeenCalledWith(`${appRoot}/app/page.tsx`);
 
     expect(writeJsonMock).toHaveBeenCalledWith(
-      expect.anything(),
+      tree,
       `${appRoot}/tsconfig.json`,
       expect.objectContaining({
         include: expect.arrayContaining(['.next/types/**/*.ts']),
@@ -274,16 +274,16 @@ describe('nextAppGenerator with file content checks', () => {
     await nextAppGenerator(tree, options);
 
     // Check that runI18nNextGenerator is called with tree + options
-    expect(sharedGenerators.runI18nNextGenerator).toHaveBeenCalledWith(expect.anything(), options);
+    expect(sharedGenerators.runI18nNextGenerator).toHaveBeenCalledWith(tree, options);
 
     // Check that runNavigationUtilsGenerator is called with correct appDirectory
-    expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalledWith(expect.anything(), {
+    expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalledWith(tree, {
       appDirectory: options.directory,
     });
 
     // Check runStoreGenerator called with extended options (only if withStore)
     expect(sharedGenerators.runStoreGenerator).toHaveBeenCalledWith(
-      expect.anything(),
+      tree,
       expect.objectContaining({
         ...options,
         baseGeneratorType: BaseGeneratorType.NEXT_APP,
@@ -291,19 +291,19 @@ describe('nextAppGenerator with file content checks', () => {
     );
 
     // Confirm runApiClientGenerator called (prompt triggered)
-    expect(sharedGenerators.runApiClientGenerator).toHaveBeenCalledWith(expect.anything(), {
+    expect(sharedGenerators.runApiClientGenerator).toHaveBeenCalledWith(tree, {
       ...options,
       type: BaseGeneratorType.NEXT_APP,
     });
 
     // Confirm runFormUtilsGenerator called (because withFormUtils: true)
-    expect(sharedGenerators.runFormUtilsGenerator).toHaveBeenCalledWith(expect.anything(), options);
+    expect(sharedGenerators.runFormUtilsGenerator).toHaveBeenCalledWith(tree, options);
 
     // Confirm runNuqsGenerator called (because withNuqs: true)
-    expect(nuqsGenerator.runNuqsGenerator).toHaveBeenCalledWith(expect.anything(), { directory: options.directory });
+    expect(nuqsGenerator.runNuqsGenerator).toHaveBeenCalledWith(tree, { directory: options.directory });
 
     // Confirm runMantineGenerator called (because withMantine: true), with form components enabled (because withFormUtils: true)
-    expect(sharedGenerators.runMantineGenerator).toHaveBeenCalledWith(expect.anything(), {
+    expect(sharedGenerators.runMantineGenerator).toHaveBeenCalledWith(tree, {
       directory: options.directory,
       withFormComponents: true,
     });

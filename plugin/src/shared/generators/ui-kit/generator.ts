@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
@@ -77,7 +76,7 @@ export async function runUiKitGenerator(
     addDependenciesToPackageJson(tree, dependencies.form, {});
   }
 
-  if (existsSync(appPackagePath)) {
+  if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies['ui-kit'], {}, appPackagePath);
 
     if (options.withFormUtils) {

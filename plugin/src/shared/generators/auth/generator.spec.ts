@@ -6,7 +6,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { assertFirstLine, addDependenciesMock, existsSyncMock } from '../../tests-utils';
+import { assertFirstLine, addDependenciesMock } from '../../tests-utils';
 import runAuthGenerator from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -107,9 +107,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   });
 
   it('generates Next-specific libs/files and adds root + app dependencies', async () => {
-    existsSyncMock.mockImplementation((filePath) => {
-      return String(filePath) === `${appsRoot}/package.json`;
-    });
+    tree.write(`${appsRoot}/package.json`, '{}');
 
     await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.NEXT_APP }, tempDir);
 

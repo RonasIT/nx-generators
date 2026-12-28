@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, GeneratorCallback, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
@@ -35,7 +34,7 @@ export async function runStoreGenerator(
   // Add dependencies
   addDependenciesToPackageJson(tree, dependencies.store, {});
 
-  if (existsSync(appPackagePath)) {
+  if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies.store, {}, appPackagePath);
   }
 

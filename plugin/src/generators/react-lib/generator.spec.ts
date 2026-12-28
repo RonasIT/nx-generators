@@ -65,7 +65,6 @@ describe('reactLibGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.spyOn(tree, 'write');
     tree.write(
       'eslint.constraints.json',
       JSON.stringify(

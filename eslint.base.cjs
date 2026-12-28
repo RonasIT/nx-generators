@@ -10,7 +10,7 @@ module.exports = [
     },
   },
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js'],
 
     rules: {
       '@nx/enforce-module-boundaries': [
@@ -34,14 +34,6 @@ module.exports = [
   })),
   {
     files: ['**/*.ts', '**/*.tsx'],
-    rules: {},
-  },
-  ...nx.configs['flat/javascript'].map((config) => ({
-    ...config,
-    files: ['**/*.js', '**/*.jsx'],
-  })),
-  {
-    files: ['**/*.js', '**/*.jsx'],
     rules: {},
   },
 ];

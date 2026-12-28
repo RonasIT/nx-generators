@@ -4,7 +4,6 @@ import * as fs from 'node:fs';
 import * as devkit from '@nx/devkit';
 import * as cliUtils from '../utils/cli-utils';
 import * as configUtils from '../utils/config-utils';
-import * as nxUtils from '../utils/nx-utils';
 import { mockGenerateFiles } from './utils';
 
 // Mock child_process.execSync globally
@@ -94,7 +93,6 @@ jest.mock('../utils/get-app-framework-name', () => ({
 
 export const installPackagesTaskMock = jest.mocked(devkit.installPackagesTask);
 export const execSyncMock = jest.mocked(child_process.execSync);
-export const nxAddCommandMock = jest.mocked(nxUtils.runNxAddCommand);
 
 export const existsSyncMock = jest.mocked(fs.existsSync);
 export const generateFilesMock = jest.mocked(devkit.generateFiles);

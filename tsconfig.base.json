@@ -3,7 +3,6 @@
   "compilerOptions": {
     "rootDir": ".",
     "sourceMap": true,
-    "declaration": false,
     "moduleResolution": "bundler",
     "ignoreDeprecations": "6.0",
     "emitDecoratorMetadata": true,

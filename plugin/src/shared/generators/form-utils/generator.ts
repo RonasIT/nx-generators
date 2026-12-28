@@ -26,5 +26,3 @@ export async function runFormUtilsGenerator(tree: Tree, options: { directory: st
     installPackagesTask(tree);
   };
 }
-
-export default runFormUtilsGenerator;

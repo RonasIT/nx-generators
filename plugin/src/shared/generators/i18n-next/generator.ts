@@ -25,5 +25,3 @@ export async function runI18nNextGenerator(tree: Tree, options: { name: string; 
 
   await formatFiles(tree);
 }
-
-export default runI18nNextGenerator;

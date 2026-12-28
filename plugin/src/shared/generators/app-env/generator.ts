@@ -19,5 +19,3 @@ export async function runAppEnvGenerator(tree: Tree, options: { name: string; di
 
   await formatFiles(tree);
 }
-
-export default runAppEnvGenerator;

@@ -19,5 +19,3 @@ export async function runStorageGenerator(tree: Tree, options: { name: string; d
 
   await formatFiles(tree);
 }
-
-export default runStorageGenerator;

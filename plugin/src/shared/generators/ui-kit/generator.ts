@@ -82,5 +82,3 @@ export async function runUiKitGenerator(
 
   await formatFiles(tree);
 }
-
-export default runUiKitGenerator;

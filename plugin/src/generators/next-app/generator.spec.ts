@@ -64,7 +64,6 @@ describe('nextAppGenerator with file content checks', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.spyOn(tree, 'write');
     jest.spyOn(tree, 'delete');
     tree.write(
       'eslint.constraints.json',
@@ -291,15 +290,12 @@ describe('nextAppGenerator with file content checks', () => {
 
     await nextAppGenerator(tree, options);
 
-    // Check that runI18nNextGenerator is called with tree + options
     expect(sharedGenerators.runI18nNextGenerator).toHaveBeenCalledWith(tree, options);
 
-    // Check that runNavigationUtilsGenerator is called with correct appDirectory
     expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalledWith(tree, {
       appDirectory: options.directory,
     });
 
-    // Check runStoreGenerator called with extended options (only if withStore)
     expect(sharedGenerators.runStoreGenerator).toHaveBeenCalledWith(
       tree,
       expect.objectContaining({
@@ -308,22 +304,18 @@ describe('nextAppGenerator with file content checks', () => {
       }),
     );
 
-    // Confirm runApiClientGenerator called (prompt triggered)
     expect(sharedGenerators.runApiClientGenerator).toHaveBeenCalledWith(tree, {
       ...options,
       type: BaseGeneratorType.NEXT_APP,
     });
 
-    // Confirm runFormUtilsGenerator called (because withFormUtils: true)
     expect(sharedGenerators.runFormUtilsGenerator).toHaveBeenCalledWith(tree, options);
 
-    // Confirm runNuqsGenerator called (because withNuqs: true)
     expect(nuqsGenerator.runNuqsGenerator).toHaveBeenCalledWith(tree, { directory: options.directory });
 
-    // Confirm runMantineGenerator called (because withMantine: true), with form components enabled (because withFormUtils: true)
     expect(sharedGenerators.runMantineGenerator).toHaveBeenCalledWith(tree, {
       directory: options.directory,
-      withFormComponents: true,
+      withFormComponents: true, // because withFormUtils: true
     });
     expect(nextTestsGenerator).toHaveBeenCalledWith(tree, { directory: options.directory });
     expect(jest.mocked(nextTestsGenerator).mock.invocationCallOrder[0]).toBeGreaterThan(

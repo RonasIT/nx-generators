@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
-import { assertFirstLine, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
+import { assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
 import { runStorageGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -13,14 +13,6 @@ describe('runStorageGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-
-    readJsonMock.mockImplementation((_tree, path) => {
-      if (path === 'package.json') {
-        return { name: '@org/myapp' };
-      }
-
-      return {};
-    });
   });
 
   it('generates the library with react-lib', async () => {

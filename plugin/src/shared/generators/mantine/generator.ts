@@ -86,8 +86,7 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
 
     const formUiKitIndexContent = tree.read(uiKitIndexPath, 'utf8') || '';
 
-    tree.write(uiKitIndexPath, cachedUiKitIndexContent);
-    appendFileContent(uiKitIndexPath, formUiKitIndexContent, tree);
+    tree.write(uiKitIndexPath, cachedUiKitIndexContent + formUiKitIndexContent);
   }
 
   updateJson(tree, 'tsconfig.base.json', (tsConfig) => {

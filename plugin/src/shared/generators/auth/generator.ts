@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
 import { IndentationText, Project, QuoteKind, StructureKind, SyntaxKind } from 'ts-morph';
@@ -85,7 +84,6 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, '/common-files'), libRoot, {
     ...options,
     formatName,
@@ -108,7 +106,7 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
   }
 
   // Add dependencies to app package.json
-  if (existsSync(appPackagePath)) {
+  if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth, appPackagePath);
 
     if (options.type === BaseGeneratorType.NEXT_APP) {

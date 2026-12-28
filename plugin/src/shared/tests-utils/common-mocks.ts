@@ -33,6 +33,8 @@ jest.mock('@nx/devkit', () => ({
     const { readJson, writeJson } = jest.requireMock('@nx/devkit');
     writeJson(tree, path, updater(readJson(tree, path)));
   }),
+  readNxJson: jest.fn(),
+  updateNxJson: jest.fn(),
   generateFiles: jest.fn((tree, src, dest, vars) => {
     mockGenerateFiles(tree, src, dest, vars);
   }),
@@ -101,7 +103,6 @@ export const outputLogMock = jest.mocked(devkit.output.log);
 export const addDependenciesMock = jest.mocked(devkit.addDependenciesToPackageJson);
 export const readJsonMock = jest.mocked(devkit.readJson);
 export const writeJsonMock = jest.mocked(devkit.writeJson);
-export const readProjectConfigurationMock = jest.mocked(devkit.readProjectConfiguration);
 export const getProjectsMock = jest.mocked(devkit.getProjects);
 export const confirmMock = jest.mocked(cliUtils.confirm);
 export const askQuestionMock = jest.mocked(cliUtils.askQuestion);

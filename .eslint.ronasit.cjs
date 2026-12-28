@@ -21,7 +21,7 @@ module.exports = [
   react.configs.flat.recommended,
   react.configs.flat['jsx-runtime'],
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js'],
 
     plugins: {
       '@typescript-eslint': typescriptEslint,

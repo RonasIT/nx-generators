@@ -1,6 +1,6 @@
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertFirstLine, existsSyncMock } from '../../shared/tests-utils';
+import { assertFirstLine } from '../../shared/tests-utils';
 import * as sharedUtils from '../../shared/utils';
 import { reactComponentGenerator } from './generator';
 
@@ -19,7 +19,6 @@ describe('reactComponentGenerator', () => {
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
 
-    existsSyncMock.mockReturnValue(true);
     jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(['libs/shared/ui']);
   });
 
@@ -41,6 +40,19 @@ describe('reactComponentGenerator', () => {
     const componentsIndex = tree.read(`${componentRoot}/../index.ts`, 'utf-8');
 
     expect(componentsIndex).toContain("export * from './my-component'");
+  });
+
+  it('exports each level once when components are generated one after another in the same tree', async () => {
+    tree.write('libs/shared/ui/index.ts', '');
+
+    await reactComponentGenerator(tree, { name: 'FirstComponent', subcomponent: true });
+    await reactComponentGenerator(tree, { name: 'SecondComponent', subcomponent: true });
+
+    expect(tree.read('libs/shared/ui/index.ts', 'utf-8')).toBe(`export * from './lib';\n`);
+    expect(tree.read('libs/shared/ui/lib/index.ts', 'utf-8')).toBe(`export * from './components';\n`);
+    expect(tree.read('libs/shared/ui/lib/components/index.ts', 'utf-8')).toBe(
+      `export * from './first-component';\nexport * from './second-component';\n`,
+    );
   });
 
   it('generates component files without updating index when subcomponent is false', async () => {

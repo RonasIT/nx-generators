@@ -6,7 +6,6 @@ import { dependencies } from '../../dependencies';
 import {
   addDependenciesMock,
   assertFirstLine,
-  existsSyncMock,
   formatFilesMock,
   generateFilesMock,
   readJsonMock,
@@ -39,7 +38,7 @@ describe('runRNStylesGenerator', () => {
   });
 
   it('generates the library with files from the templates and adds dependencies', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${options.directory}/package.json`, '{}');
     await runRNStylesGenerator(tree, options);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
@@ -77,7 +76,6 @@ describe('runRNStylesGenerator', () => {
   });
 
   it('skips app package dependency if package.json missing', async () => {
-    existsSyncMock.mockReturnValue(false);
     await runRNStylesGenerator(tree, options);
 
     expect(addDependenciesMock).toHaveBeenCalledTimes(1);

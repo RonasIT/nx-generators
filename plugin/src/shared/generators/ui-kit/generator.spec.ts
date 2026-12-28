@@ -6,10 +6,8 @@ import { dependencies } from '../../dependencies';
 import {
   addDependenciesMock,
   assertFirstLine,
-  existsSyncMock,
   formatFilesMock,
   generateFilesMock,
-  readJsonMock,
 } from '../../tests-utils';
 import { runUiKitGenerator } from './generator';
 
@@ -36,18 +34,10 @@ describe('runUiKitGenerator', () => {
     tree.write('apps/myapp/app/index.tsx', 'export {};');
     tree.write('i18n/myapp/shared/en.json', '{}');
     tree.write('libs/myapp/shared/utils/toast-service/src/index.ts', 'export {};');
-
-    readJsonMock.mockImplementation((_tree, path) => {
-      if (path === 'package.json') {
-        return { name: '@org/myapp' };
-      }
-
-      return {};
-    });
   });
 
   it('generates the library, creates files from templates and adds dependencies', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${options.directory}/package.json`, '{}');
     await runUiKitGenerator(tree, options);
 
     // Verify ui-kit lib generation
@@ -122,7 +112,7 @@ describe('runUiKitGenerator', () => {
   });
 
   it('generates form ui kit components and merges their exports when withFormUtils is true', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${options.directory}/package.json`, '{}');
     await runUiKitGenerator(tree, formOptions);
 
     expect(generateFilesMock).toHaveBeenCalledTimes(6);
@@ -158,7 +148,6 @@ describe('runUiKitGenerator', () => {
   });
 
   it('skips app package dependency if package.json missing', async () => {
-    existsSyncMock.mockReturnValue(false);
     await runUiKitGenerator(tree, options);
 
     expect(addDependenciesMock).toHaveBeenCalledTimes(1);

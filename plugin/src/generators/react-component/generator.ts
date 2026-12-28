@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
@@ -20,8 +19,8 @@ export async function reactComponentGenerator(tree: Tree, options: ReactComponen
   const libRootPath = `${libPath}/lib`;
   const componentsPath = `${libRootPath}/components`;
   const componentPath = options.subcomponent ? `${libRootPath}/components/${kebabCase(options.name)}` : libRootPath;
-  const shouldUpdateSrcIndex = !existsSync(libRootPath);
-  const shouldUpdateLibIndex = !existsSync(componentsPath) && options.subcomponent;
+  const shouldUpdateSrcIndex = !tree.exists(libRootPath);
+  const shouldUpdateLibIndex = !tree.exists(componentsPath) && options.subcomponent;
 
   generateFiles(tree, path.join(__dirname, `files`), componentPath, {
     ...options,

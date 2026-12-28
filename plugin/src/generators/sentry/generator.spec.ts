@@ -66,7 +66,7 @@ describe('sentryGenerator', () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
     jest.mocked(sentryUtils.generateSentryNext).mockImplementation((tree, _opts, dir) => {
-      simulateGenerateFiles(tree, path.join(__dirname, 'files'), dir);
+      simulateGenerateFiles(tree, templatesDir, dir);
     });
 
     const callback = await sentryGenerator(tree, { directory: undefined });
@@ -87,7 +87,7 @@ describe('sentryGenerator', () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
     jest.mocked(sentryUtils.generateSentryNext).mockImplementation((tree, _opts, dir) => {
-      simulateGenerateFiles(tree, path.join(__dirname, 'files'), dir);
+      simulateGenerateFiles(tree, templatesDir, dir);
     });
 
     await sentryGenerator(tree, { directory });
@@ -145,7 +145,7 @@ describe('sentryGenerator', () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('expo');
 
     jest.mocked(sentryUtils.generateSentryExpo).mockImplementation((tree, _opts, dir) => {
-      simulateGenerateFiles(tree, path.join(__dirname, 'files'), dir);
+      simulateGenerateFiles(tree, templatesDir, dir);
     });
 
     await sentryGenerator(tree, { directory: expoDirectory });

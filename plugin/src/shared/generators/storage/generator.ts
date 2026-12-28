@@ -10,7 +10,6 @@ export async function runStorageGenerator(tree: Tree, options: { name: string; d
   // Generate shared libs
   await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'storage' });
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, '/lib-files'), libRoot, {
     ...options,
     formatName,

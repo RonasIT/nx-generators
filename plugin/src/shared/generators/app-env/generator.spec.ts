@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
-import { assertFirstLine, formatFilesMock, generateFilesMock, readJsonMock } from '../../tests-utils';
+import { assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
 import { runAppEnvGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -14,14 +14,6 @@ describe('runAppEnvGenerator', () => {
 
     tree.write('libs/myapp/shared/utils/app-env/src/index.ts', 'export {}');
     tree.write('package.json', JSON.stringify({ name: '@proj/workspace' }, null, 2));
-
-    readJsonMock.mockImplementation((_tree, path) => {
-      if (path === 'package.json') {
-        return { name: '@proj/workspace' };
-      }
-
-      return {};
-    });
   });
 
   it('generates the app-env library with files from the templates', async () => {
@@ -42,7 +34,6 @@ describe('runAppEnvGenerator', () => {
       name: 'app-env',
     });
 
-    // Check generateFiles called with correct arguments
     expect(generateFilesMock).toHaveBeenCalledWith(
       tree,
       path.join(__dirname, 'lib-files'),

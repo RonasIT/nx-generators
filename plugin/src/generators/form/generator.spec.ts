@@ -2,7 +2,6 @@ import * as path from 'node:path';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
-  writeJsonMock,
   generateFilesMock,
   formatFilesMock,
   assertFirstLine,
@@ -34,9 +33,6 @@ describe('formGenerator', () => {
     const { AutoComplete } = require('enquirer');
 
     // Add dummy library project to the tree
-    writeJsonMock.mockImplementation((tree, path, json) => {
-      tree.write(path, JSON.stringify(json, null, 2));
-    });
     tree.write(
       'workspace.json',
       JSON.stringify(
@@ -112,6 +108,15 @@ describe('formGenerator', () => {
       'MyComponent',
       'XMLSettingsFormSchema',
     );
+  });
+
+  it('keeps the exports of forms generated earlier in the same tree', async () => {
+    existsSyncMock.mockImplementation((filePath) => String(filePath).endsWith('tsconfig.base.json'));
+
+    await formGenerator(tree, { name: 'login', placeOfUse: '' });
+    await formGenerator(tree, { name: 'signup', placeOfUse: '' });
+
+    expect(tree.read(`${targetPath}/index.ts`, 'utf-8')).toBe(`export * from './login';\nexport * from './signup';\n`);
   });
 
   it('throws if form name is missing', async () => {

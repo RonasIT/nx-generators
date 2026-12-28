@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { appendFileContent, getImportPathPrefix } from '../../utils';
+import { getImportPathPrefix } from '../../utils';
 
 export async function runUiKitGenerator(
   tree: Tree,
@@ -32,7 +31,6 @@ export async function runUiKitGenerator(
   // Generate toast-service lib
   await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'utils', name: 'toast-service' });
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     libPath,
@@ -48,17 +46,14 @@ export async function runUiKitGenerator(
 
     const formUiKitIndexContent = tree.read(uiKitIndexPath, 'utf8') || '';
 
-    tree.write(uiKitIndexPath, cachedUiKitIndexContent);
-    appendFileContent(uiKitIndexPath, formUiKitIndexContent, tree);
+    tree.write(uiKitIndexPath, cachedUiKitIndexContent + formUiKitIndexContent);
   }
 
-  // Add app files
   generateFiles(tree, path.join(__dirname, 'app-files'), appRoot, {
     ...options,
     libPath,
   });
 
-  // Add layout files
   generateFiles(tree, path.join(__dirname, 'layout-files'), appLayoutPath, {
     ...options,
     libPath,
@@ -77,7 +72,7 @@ export async function runUiKitGenerator(
     addDependenciesToPackageJson(tree, dependencies.form, {});
   }
 
-  if (existsSync(appPackagePath)) {
+  if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies['ui-kit'], {}, appPackagePath);
 
     if (options.withFormUtils) {

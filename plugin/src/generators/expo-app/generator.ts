@@ -127,7 +127,6 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   );
   removeDependenciesFromPackageJson(tree, dependenciesToRemove, [], appPackagePath);
 
-  // Add app files
   generateFiles(tree, path.join(__dirname, 'app-files'), appRoot, {
     ...options,
     formatName,

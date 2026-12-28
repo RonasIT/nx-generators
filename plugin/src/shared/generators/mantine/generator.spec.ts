@@ -14,10 +14,6 @@ import {
 import { getAppFrameworkName } from '../../utils';
 import { runMantineGenerator } from './generator';
 
-jest.mock('../../utils/get-app-framework-name', () => ({
-  getAppFrameworkName: jest.fn(),
-}));
-
 jest.mock('../../../generators/react-lib/generator', () => ({ generateMantineUiKit: jest.fn() }));
 
 describe('runMantineGenerator', () => {

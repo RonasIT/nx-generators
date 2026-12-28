@@ -65,7 +65,6 @@ describe('reactLibGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.spyOn(tree, 'write');
     tree.write(
       'eslint.constraints.json',
       JSON.stringify(
@@ -228,18 +227,7 @@ describe('reactLibGenerator', () => {
 
   it('generates library with component', async () => {
     const libPath = 'libs/myapp/shared/features/mylib';
-    jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
-    jest.mocked(askQuestion).mockImplementation((question) => {
-      if (question.includes('scope')) return Promise.resolve('shared');
-      if (question.includes('name of the library')) return Promise.resolve('mylib');
-
-      return Promise.resolve('');
-    });
     jest.mocked(AutoCompleteMock).mockReturnValue({ run: jest.fn().mockResolvedValue('features') });
-    jest
-      .mocked(confirm)
-      .mockResolvedValueOnce(true) // withComponent
-      .mockResolvedValueOnce(false);
 
     await reactLibGenerator(tree, {
       name: 'mylib',
@@ -248,6 +236,7 @@ describe('reactLibGenerator', () => {
       scope: 'shared',
     });
 
+    expect(askQuestion).not.toHaveBeenCalled();
     expect(devkit.generateFiles).toHaveBeenCalledTimes(2);
     expect(devkit.generateFiles).toHaveBeenCalledWith(
       tree,

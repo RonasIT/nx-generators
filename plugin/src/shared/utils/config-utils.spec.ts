@@ -1,4 +1,4 @@
-import { readJson, Tree, writeJson } from '@nx/devkit';
+import { NxJsonConfiguration, readJson, readNxJson, Tree, updateNxJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   removeAssetTypings,
@@ -286,11 +286,11 @@ describe('removeJsPatterns', () => {
 describe('removeDefaultPluginOptions', () => {
   let tree: Tree;
 
-  const cleanPlugins = (plugins: Array<unknown>): Array<unknown> => {
-    writeJson(tree, 'nx.json', { analytics: false, plugins });
+  const cleanPlugins = (plugins: NxJsonConfiguration['plugins']): NxJsonConfiguration['plugins'] => {
+    updateNxJson(tree, { analytics: false, plugins });
     removeDefaultPluginOptions(tree);
 
-    return readJson(tree, 'nx.json').plugins;
+    return readNxJson(tree)?.plugins;
   };
 
   beforeEach(() => {
@@ -304,7 +304,7 @@ describe('removeDefaultPluginOptions', () => {
         { plugin: '@nx/next/plugin', options: { startTargetName: 'start', devTargetName: 'dev' } },
       ]),
     ).toEqual(['@nx/eslint/plugin', '@nx/next/plugin']);
-    expect(readJson(tree, 'nx.json').analytics).toBe(false);
+    expect(readNxJson(tree)?.analytics).toBe(false);
   });
 
   it('keeps the options that differ from the defaults, and the include and exclude patterns', () => {
@@ -328,9 +328,9 @@ describe('removeDefaultPluginOptions', () => {
 
     expect(cleanPlugins(plugins)).toEqual(plugins);
 
-    writeJson(tree, 'nx.json', { analytics: false });
+    updateNxJson(tree, { analytics: false });
     removeDefaultPluginOptions(tree);
 
-    expect(readJson(tree, 'nx.json')).toEqual({ analytics: false });
+    expect(readNxJson(tree)).toEqual({ analytics: false });
   });
 });

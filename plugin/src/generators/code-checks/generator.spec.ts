@@ -1,4 +1,4 @@
-import { Tree, readJson, writeJson } from '@nx/devkit';
+import { Tree, readJson, readNxJson, updateNxJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';
 import codeChecksGenerator from './generator';
@@ -106,11 +106,11 @@ describe('codeChecksGenerator (integration)', () => {
   });
 
   it('removes default plugin options from nx.json', async () => {
-    writeJson(tree, 'nx.json', { plugins: [{ plugin: '@nx/eslint/plugin', options: { targetName: 'lint' } }] });
+    updateNxJson(tree, { plugins: [{ plugin: '@nx/eslint/plugin', options: { targetName: 'lint' } }] });
 
     await codeChecksGenerator(tree, { name: 'my-app' });
 
-    expect(readJson(tree, 'nx.json').plugins).toEqual(['@nx/eslint/plugin']);
+    expect(readNxJson(tree)?.plugins).toEqual(['@nx/eslint/plugin']);
   });
 
   it('creates .prettierignore with only the ignored paths when the workspace has none', async () => {

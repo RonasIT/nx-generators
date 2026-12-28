@@ -16,7 +16,6 @@ export async function runI18nNextGenerator(tree: Tree, options: { name: string; 
     withComponent: false,
   });
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     formatName,

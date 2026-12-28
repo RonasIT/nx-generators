@@ -119,7 +119,6 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   removeInheritedCompilerOptions(tree, appTsconfigPath);
   removeMissingJestConfigExcludes(tree, appTsconfigPath);
 
-  // Add app files
   generateFiles(tree, path.join(__dirname, 'files'), appRoot, {
     ...options,
     formatName,

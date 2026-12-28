@@ -42,7 +42,6 @@ describe('runAppEnvGenerator', () => {
       name: 'app-env',
     });
 
-    // Check generateFiles called with correct arguments
     expect(generateFilesMock).toHaveBeenCalledWith(
       tree,
       path.join(__dirname, 'lib-files'),

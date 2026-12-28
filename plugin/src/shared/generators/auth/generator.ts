@@ -84,7 +84,6 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, '/common-files'), libRoot, {
     ...options,
     formatName,

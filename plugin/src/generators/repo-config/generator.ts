@@ -62,7 +62,6 @@ export async function repoConfigGenerator(tree: Tree, options: RepoConfigGenerat
     }
   }
 
-  // Add project files
   generateFiles(tree, path.join(__dirname, 'files'), projectRoot, {
     name: getProjectName(packageName),
     formatName,

@@ -51,9 +51,6 @@ describe('libTagsGenerator', () => {
       ]),
     );
 
-    jest.mocked(utils.checkApplicationTags).mockImplementation(() => undefined);
-    jest.mocked(utils.checkLibraryTags).mockImplementation(() => undefined);
-
     await libTagsGenerator(tree, { skipRepoCheck: false, silent: false });
 
     expect(verifyConstraintsConfig).toHaveBeenCalledWith(tree);

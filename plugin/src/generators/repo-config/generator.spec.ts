@@ -20,9 +20,7 @@ describe('repoConfigGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    readJsonMock.mockImplementation((targetTree: devkit.Tree, filePath: string) =>
-      JSON.parse(targetTree.read(filePath, 'utf-8') as string),
-    );
+    readJsonMock.mockImplementation(jest.requireActual('@nx/devkit').readJson);
   });
 
   it('updates package.json, generates files, adds dependencies, formats files and returns install callback', async () => {

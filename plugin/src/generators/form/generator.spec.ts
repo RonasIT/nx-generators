@@ -2,7 +2,6 @@ import * as path from 'node:path';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
-  writeJsonMock,
   generateFilesMock,
   formatFilesMock,
   assertFirstLine,
@@ -34,9 +33,6 @@ describe('formGenerator', () => {
     const { AutoComplete } = require('enquirer');
 
     // Add dummy library project to the tree
-    writeJsonMock.mockImplementation((tree, path, json) => {
-      tree.write(path, JSON.stringify(json, null, 2));
-    });
     tree.write(
       'workspace.json',
       JSON.stringify(

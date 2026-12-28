@@ -24,7 +24,6 @@
     "strictNullChecks": true,
     "baseUrl": ".",
     "paths": {
-      "@nx-generators/source": ["src/index.ts"],
       "@ronas-it/mobile/auth/features/login-form": ["libs/mobile/auth/features/login-form/src/index.ts"],
       "@ronas-it/mobile/profile/features/details": ["libs/mobile/profile/features/details/src/index.ts"],
       "@ronas-it/mobile/shared/data-access/auth": ["libs/mobile/shared/data-access/auth/src/index.ts"],
@@ -36,7 +35,6 @@
       "@ronas-it/mobile/shared/ui/ui-kit": ["libs/mobile/shared/ui/ui-kit/src/index.ts"],
       "@ronas-it/mobile/shared/utils/navigation": ["libs/mobile/shared/utils/navigation/src/index.ts"],
       "@ronas-it/mobile/shared/utils/toast-service": ["libs/mobile/shared/utils/toast-service/src/index.ts"],
-      "@ronas-it/nx-generators": ["plugin/src/index.ts"],
       "@ronas-it/web/shared/utils/i18n": ["./libs/web/shared/utils/i18n/src/index.ts"],
       "@ronas-it/web/shared/utils/navigation": ["./libs/web/shared/utils/navigation/src/index.ts"],
       "@ronas-it/web/shared/data-access/store": ["./libs/web/shared/data-access/store/src/index.ts"],

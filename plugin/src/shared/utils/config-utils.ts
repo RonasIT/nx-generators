@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { names, NxJsonConfiguration, Tree, output, readJson, writeJson } from '@nx/devkit';
+import { names, Tree, output, readJson, readNxJson, updateNxJson, writeJson } from '@nx/devkit';
 import { isEmpty, isEqual, omitBy } from 'lodash';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 
@@ -357,7 +357,7 @@ const defaultPluginOptions: Record<string, Record<string, string>> = {
 };
 
 export const removeDefaultPluginOptions = (tree: Tree): void => {
-  const nxJson = readJson<NxJsonConfiguration>(tree, 'nx.json');
+  const nxJson = readNxJson(tree) ?? {};
 
   const plugins = nxJson.plugins?.map((entry) => {
     if (typeof entry === 'string' || !entry.options || !defaultPluginOptions[entry.plugin]) {
@@ -378,7 +378,7 @@ export const removeDefaultPluginOptions = (tree: Tree): void => {
     return;
   }
 
-  writeJson(tree, 'nx.json', { ...nxJson, plugins });
+  updateNxJson(tree, { ...nxJson, plugins });
 };
 
 export const addEslintRulesOverride = (

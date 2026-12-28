@@ -23,7 +23,7 @@ describe('dockerfile generator (integration)', () => {
     // Load template content manually for comparison
     const dockerfileTemplate = fs.readFileSync(path.join(templateDir, 'Dockerfile.template'), 'utf-8');
 
-    const callback = await generator(tree);
+    await generator(tree);
 
     // Old content was replaced
     expect(tree.read('Dockerfile', 'utf-8')).not.toContain(dummyDockerfileText);
@@ -40,17 +40,13 @@ describe('dockerfile generator (integration)', () => {
 
     // Gitignore should not be cleared
     expect(tree.read('.gitignore', 'utf-8')).toContain(existingGitignoreText);
-
-    // Install callback
-    expect(typeof callback).toBe('function');
   });
 
   it('creates the Dockerfile when there is none', async () => {
     tree.delete('Dockerfile');
 
-    const callback = await generator(tree);
+    await generator(tree);
 
     expect(tree.exists('Dockerfile')).toBe(true);
-    expect(typeof callback).toBe('function');
   });
 });

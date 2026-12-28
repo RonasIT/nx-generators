@@ -10,7 +10,6 @@ export async function runAppEnvGenerator(tree: Tree, options: { name: string; di
   // Generate shared libs
   await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'utils', name: 'app-env' });
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     formatName,

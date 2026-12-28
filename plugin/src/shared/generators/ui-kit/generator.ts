@@ -32,7 +32,6 @@ export async function runUiKitGenerator(
   // Generate toast-service lib
   await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'utils', name: 'toast-service' });
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     libPath,
@@ -52,13 +51,11 @@ export async function runUiKitGenerator(
     appendFileContent(uiKitIndexPath, formUiKitIndexContent, tree);
   }
 
-  // Add app files
   generateFiles(tree, path.join(__dirname, 'app-files'), appRoot, {
     ...options,
     libPath,
   });
 
-  // Add layout files
   generateFiles(tree, path.join(__dirname, 'layout-files'), appLayoutPath, {
     ...options,
     libPath,

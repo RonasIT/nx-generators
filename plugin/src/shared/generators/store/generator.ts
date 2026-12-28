@@ -24,7 +24,6 @@ export async function runStoreGenerator(
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, `${options.baseGeneratorType}/lib-files`), libRoot, {
     ...options,
     formatName,

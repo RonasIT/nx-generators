@@ -23,7 +23,6 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
 
   removeJsxOption(tree, `${libRoot}/shared/ui/styles/tsconfig.json`);
 
-  // Add lib files
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     formatName,
@@ -31,7 +30,6 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
     libPath,
   });
 
-  // Add app files
   generateFiles(tree, path.join(__dirname, 'app-files'), appRoot, {
     ...options,
     libPath,

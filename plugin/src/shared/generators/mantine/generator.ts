@@ -115,5 +115,3 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
     installPackagesTask(tree);
   };
 }
-
-export default runMantineGenerator;

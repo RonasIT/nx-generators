@@ -43,5 +43,3 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
 
   await formatFiles(tree);
 }
-
-export default runRNStylesGenerator;

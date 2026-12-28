@@ -36,5 +36,3 @@ export async function runApiClientGenerator(
 
   console.info(`\nPlease set api endpoint in ${libPath}/shared/data-access/api-client/src/configuration.ts`);
 }
-
-export default runApiClientGenerator;

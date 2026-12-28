@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { addDependenciesMock, formatFilesMock, installPackagesTaskMock, outputLogMock } from '../../shared/tests-utils';
 import { getAppFrameworkName } from '../../shared/utils';

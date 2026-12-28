@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { getProjects, output, readCachedProjectGraph, readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { nextTestsGenerator } from './generator';

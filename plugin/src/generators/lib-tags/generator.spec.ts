@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { execSyncMock, formatFilesMock, getProjectsMock } from '../../shared/tests-utils';
 import { confirm, verifyConstraintsConfig } from '../../shared/utils';
 import { libTagsGenerator } from './generator';

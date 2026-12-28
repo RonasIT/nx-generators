@@ -9,7 +9,7 @@ const config: Config = {
   setupFiles: ['<rootDir>/src/shared/tests-utils/setup-nx-utils-mock.ts'],
   globals: {
     'ts-jest': {
-      tsconfig: './tsconfig.spec.json',
+      tsconfig: '<rootDir>/tsconfig.spec.json',
     },
   },
   transform: {

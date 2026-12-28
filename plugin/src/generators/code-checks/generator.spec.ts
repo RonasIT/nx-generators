@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { Tree, readJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';

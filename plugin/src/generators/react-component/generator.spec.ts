@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertFirstLine, existsSyncMock } from '../../shared/tests-utils';

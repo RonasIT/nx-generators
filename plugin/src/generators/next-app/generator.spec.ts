@@ -64,7 +64,6 @@ describe('nextAppGenerator with file content checks', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    jest.spyOn(tree, 'write');
     jest.spyOn(tree, 'delete');
     tree.write(
       'eslint.constraints.json',

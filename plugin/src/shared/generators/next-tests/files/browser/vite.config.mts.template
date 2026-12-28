@@ -20,9 +20,7 @@ export default defineConfig({
       instances: [{ browser: 'chromium', viewport }],
       expect: {
         toMatchScreenshot: {
-          comparatorName: 'pixelmatch',
-          comparatorOptions: { threshold: 0, allowedMismatchedPixels: 0, includeAA: true },
-          screenshotOptions: { animations: 'disabled' },
+          comparatorOptions: { threshold: 0, includeAA: true },
         },
       },
     },

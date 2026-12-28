@@ -10,7 +10,7 @@ export default defineConfig({
   updateSnapshots: process.env.CI ? 'none' : 'missing',
   use: { baseURL: externalBaseURL || localBaseURL, trace: 'on-first-retry' },
   expect: {
-    toHaveScreenshot: { threshold: 0, maxDiffPixels: 0, animations: 'disabled' },
+    toHaveScreenshot: { threshold: 0, maxDiffPixels: 0 },
   },
   webServer: externalBaseURL
     ? undefined

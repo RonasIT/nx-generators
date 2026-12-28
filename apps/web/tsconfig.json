@@ -7,7 +7,6 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "lib": ["dom", "dom.iterable", "esnext"],
-    "forceConsistentCasingInFileNames": true,
     "incremental": true,
     "plugins": [
       {

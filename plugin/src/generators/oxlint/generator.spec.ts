@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { readJson, readNxJson, Tree, updateJson, updateNxJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { devDependencies } from '../../shared/dependencies';

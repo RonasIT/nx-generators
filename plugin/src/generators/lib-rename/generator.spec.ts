@@ -1,4 +1,3 @@
-/// <reference types="jest" />
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {

@@ -26,7 +26,7 @@ describe('runI18nNextGenerator', () => {
     });
   });
 
-  it('should run the i18n-next generator and update files correctly', async () => {
+  it('generates the i18n library with files from the templates', async () => {
     const options = {
       directory: 'myapp',
       name: 'myapp',

@@ -33,7 +33,7 @@ describe('libTagsGenerator', () => {
     tree = { exists: jest.fn().mockReturnValue(false) };
   });
 
-  it('should stop if there are unstaged changes and user declines confirmation', async () => {
+  it('stops if there are unstaged changes and user declines confirmation', async () => {
     execSyncMock.mockReturnValue(' M somefile.ts');
     jest.mocked(confirm).mockResolvedValue(false);
 
@@ -43,7 +43,7 @@ describe('libTagsGenerator', () => {
     expect(verifyConstraintsConfig).not.toHaveBeenCalled();
   });
 
-  it('should proceed if there are no unstaged changes', async () => {
+  it('proceeds if there are no unstaged changes', async () => {
     execSyncMock.mockReturnValue('');
     jest.mocked(getProjectsMock).mockReturnValue(
       new Map([
@@ -63,7 +63,7 @@ describe('libTagsGenerator', () => {
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
-  it('should set context.log to noop if silent option is true', async () => {
+  it('checks the constraints and formats files if silent option is true', async () => {
     execSyncMock.mockReturnValue('');
     jest.mocked(getProjectsMock).mockReturnValue(new Map());
 

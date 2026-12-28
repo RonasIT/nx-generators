@@ -27,7 +27,7 @@ describe('codeChecksGenerator (integration)', () => {
     tree.write('eslint.config.cjs', '');
   });
 
-  it('should modify and generate files as expected', async () => {
+  it('replaces the legacy configs, updates the workspace files and adds the linting configs', async () => {
     const options: CodeChecksGeneratorSchema = { name: 'my-app' };
     const installFn = await codeChecksGenerator(tree, options);
 
@@ -93,7 +93,7 @@ describe('codeChecksGenerator (integration)', () => {
     expect(typeof installFn).toBe('function');
   });
 
-  it('should not override an existing ignoreDeprecations value in tsconfig.base.json', async () => {
+  it('keeps an existing ignoreDeprecations value in tsconfig.base.json', async () => {
     tree.write(
       'tsconfig.base.json',
       JSON.stringify({ compilerOptions: { target: 'esnext', ignoreDeprecations: '5.0' } }, null, 2),
@@ -106,7 +106,7 @@ describe('codeChecksGenerator (integration)', () => {
     expect(tsconfig.compilerOptions.ignoreDeprecations).toBe('5.0');
   });
 
-  it('should not leave default plugin options in nx.json', async () => {
+  it('removes default plugin options from nx.json', async () => {
     writeJson(tree, 'nx.json', { plugins: [{ plugin: '@nx/eslint/plugin', options: { targetName: 'lint' } }] });
 
     await codeChecksGenerator(tree, { name: 'my-app' });
@@ -114,7 +114,7 @@ describe('codeChecksGenerator (integration)', () => {
     expect(readJson(tree, 'nx.json').plugins).toEqual(['@nx/eslint/plugin']);
   });
 
-  it('should create .prettierignore with only the ignored paths when the workspace has none', async () => {
+  it('creates .prettierignore with only the ignored paths when the workspace has none', async () => {
     tree.delete('.prettierignore');
 
     await codeChecksGenerator(tree, { name: 'my-app' });

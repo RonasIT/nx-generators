@@ -93,7 +93,7 @@ describe('nextAppGenerator with file content checks', () => {
     });
   });
 
-  it('should install @nx/next plugin and generate app if app folder does not exist', async () => {
+  it('installs @nx/next plugin and generates app if app folder does not exist', async () => {
     existsSyncMock.mockReturnValue(false);
     confirmMock.mockResolvedValue(true);
 
@@ -112,7 +112,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalled();
   });
 
-  it('should skip api client creation if withApiClient is false', async () => {
+  it('skips api client creation if withApiClient is false', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, { ...optionsBase, withStore: true, withApiClient: false });
@@ -121,7 +121,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sharedGenerators.runApiClientGenerator).not.toHaveBeenCalled();
   });
 
-  it('should create api client when withApiClient is true without prompting', async () => {
+  it('creates api client when withApiClient is true without prompting', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, { ...optionsBase, withStore: true, withApiClient: true });
@@ -135,7 +135,7 @@ describe('nextAppGenerator with file content checks', () => {
     });
   });
 
-  it('should run auth generator before mantine when withAuth is true', async () => {
+  it('runs auth generator before mantine when withAuth is true', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, {
@@ -157,7 +157,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(authOrder).toBeLessThan(mantineOrder);
   });
 
-  it('should delete files and update tsconfig include', async () => {
+  it('deletes files and updates tsconfig include', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, optionsBase);
@@ -177,7 +177,7 @@ describe('nextAppGenerator with file content checks', () => {
     );
   });
 
-  it('should generate files, add dependencies, and run formatFiles', async () => {
+  it('generates files, adds dependencies, and runs formatFiles', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, optionsBase);
@@ -187,7 +187,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
-  it('should disable Next.js managed agent files in generated next.config.js', async () => {
+  it('disables Next.js managed agent files in generated next.config.js', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, optionsBase);
@@ -197,7 +197,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(nextConfig).toContain('agentRules: false');
   });
 
-  it('should run post install tasks correctly', async () => {
+  it('installs packages and runs ESLint in the callback', async () => {
     existsSyncMock.mockReturnValue(true);
 
     const post = await nextAppGenerator(tree, optionsBase);
@@ -207,7 +207,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(execSyncMock).toHaveBeenLastCalledWith('npx eslint ./ --fix', { stdio: 'inherit' });
   });
 
-  it('should set up Sentry and check the tags before the files are written', async () => {
+  it('sets up Sentry and checks the tags before the files are written', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, { ...optionsBase, withSentry: true });
@@ -220,7 +220,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sentryOrder).toBeLessThan(libTagsOrder);
   });
 
-  it('should lint and format in Oxlint workspaces', async () => {
+  it('lints and formats with Oxlint and Oxfmt in Oxlint workspaces', async () => {
     existsSyncMock.mockReturnValue(true);
     tree.write('oxlint.config.mts', 'export default {};');
 
@@ -233,7 +233,7 @@ describe('nextAppGenerator with file content checks', () => {
     );
   });
 
-  it('should generate files and validate their first line against templates', async () => {
+  it('generates files whose first lines match the templates', async () => {
     await nextAppGenerator(tree, {
       name: optionsBase.name,
       directory: optionsBase.directory,
@@ -256,7 +256,7 @@ describe('nextAppGenerator with file content checks', () => {
     });
   });
 
-  it('should call all shared generators with correct arguments when all features enabled', async () => {
+  it('calls all shared generators when all features are enabled', async () => {
     existsSyncMock.mockReturnValue(false);
     confirmMock.mockResolvedValue(true); // for api client prompt
 
@@ -313,7 +313,7 @@ describe('nextAppGenerator with file content checks', () => {
     );
   });
 
-  it('should not run nuqs generator when withNuqs is false', async () => {
+  it('does not run nuqs generator when withNuqs is false', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, optionsBase);
@@ -321,7 +321,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(nuqsGenerator.runNuqsGenerator).not.toHaveBeenCalled();
   });
 
-  it('should not run mantine generator when withMantine is false', async () => {
+  it('does not run mantine generator when withMantine is false', async () => {
     existsSyncMock.mockReturnValue(true);
 
     await nextAppGenerator(tree, optionsBase);
@@ -329,7 +329,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sharedGenerators.runMantineGenerator).not.toHaveBeenCalled();
   });
 
-  it('should disable no-raw-text rule for the generated app and its libs', async () => {
+  it('disables no-raw-text rule for the generated app and its libs', async () => {
     existsSyncMock.mockReturnValue(true);
     tree.write('.eslint.ronasit.cjs', 'module.exports = [{}];\n');
 

@@ -45,7 +45,7 @@ describe('libRemoveGenerator', () => {
     );
   });
 
-  it('should remove a provided library name if user confirms', async () => {
+  it('removes the provided library if user confirms', async () => {
     jest.mocked(askQuestion).mockResolvedValue('y');
 
     await libRemoveGenerator(tree, { libName });
@@ -54,7 +54,7 @@ describe('libRemoveGenerator', () => {
     expect(execSyncMock).toHaveBeenCalledWith(`npx nx g rm --project=${libName}`, { stdio: 'inherit' });
   });
 
-  it('should prompt for library name if not provided and removes after confirmation', async () => {
+  it('prompts for library name if not provided and removes it after confirmation', async () => {
     jest.mocked(selectProject).mockResolvedValue({ name: libName, path: libPath });
     jest.mocked(askQuestion).mockResolvedValue('yes');
 
@@ -64,7 +64,7 @@ describe('libRemoveGenerator', () => {
     expect(execSyncMock).toHaveBeenCalledWith(`npx nx g rm --project=${libName}`, { stdio: 'inherit' });
   });
 
-  it('should not remove library if user declines', async () => {
+  it('keeps the library if user declines', async () => {
     jest.mocked(selectProject).mockResolvedValue({ name: libName, path: libPath });
     jest.mocked(askQuestion).mockResolvedValue('n');
 
@@ -73,7 +73,7 @@ describe('libRemoveGenerator', () => {
     expect(execSyncMock).not.toHaveBeenCalled();
   });
 
-  it('should throw an error if no library is selected or provided', async () => {
+  it('throws an error if no library is selected or provided', async () => {
     jest.mocked(selectProject).mockResolvedValue({ name: '', path: libPath });
 
     await expect(libRemoveGenerator(tree, {})).rejects.toThrow('No library found!');

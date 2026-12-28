@@ -20,7 +20,7 @@ describe('dockerfile generator (integration)', () => {
     tree.write('.gitignore', existingGitignoreText);
   });
 
-  it('should overwrite existing Dockerfile from template', async () => {
+  it('overwrites existing Dockerfile from template', async () => {
     // Load template content manually for comparison
     const dockerfileTemplate = fs.readFileSync(path.join(templateDir, 'Dockerfile.template'), 'utf-8');
 
@@ -46,7 +46,7 @@ describe('dockerfile generator (integration)', () => {
     expect(typeof callback).toBe('function');
   });
 
-  it('should work when no existing Dockerfile is present', async () => {
+  it('creates the Dockerfile when there is none', async () => {
     tree.delete('Dockerfile');
 
     const callback = await generator(tree);

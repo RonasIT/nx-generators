@@ -46,7 +46,7 @@ describe('runApiClientGenerator', () => {
     });
   });
 
-  it('should generate the react-lib', async () => {
+  it('generates the api-client library and adds its dependencies', async () => {
     existsSyncMock.mockReturnValue(true);
     const appLibs = `libs/${appName}`;
 
@@ -82,7 +82,7 @@ describe('runApiClientGenerator', () => {
     });
   });
 
-  it('should not add app package.json dependencies if package.json does not exist', async () => {
+  it('does not add app package.json dependencies if package.json does not exist', async () => {
     existsSyncMock.mockReturnValue(false);
 
     await runApiClientGenerator(tree, { name: 'test', directory: appName, type: BaseGeneratorType.EXPO_APP });

@@ -39,7 +39,7 @@ describe('runRNStylesGenerator', () => {
     });
   });
 
-  it('should generate lib, create files, and match first lines', async () => {
+  it('generates the library with files from the templates and adds dependencies', async () => {
     existsSyncMock.mockReturnValue(true);
     await runRNStylesGenerator(tree, options);
 
@@ -69,7 +69,7 @@ describe('runRNStylesGenerator', () => {
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
-  it('should remove the jsx option from the library, as it has no components', async () => {
+  it('removes the jsx option from the library, as it has no components', async () => {
     const removeJsxOption = jest.spyOn(configUtils, 'removeJsxOption');
 
     await runRNStylesGenerator(tree, options);
@@ -77,7 +77,7 @@ describe('runRNStylesGenerator', () => {
     expect(removeJsxOption).toHaveBeenCalledWith(tree, 'libs/myapp/shared/ui/styles/tsconfig.json');
   });
 
-  it('should skip app package dependency if package.json missing', async () => {
+  it('skips app package dependency if package.json missing', async () => {
     existsSyncMock.mockReturnValue(false);
     await runRNStylesGenerator(tree, options);
 

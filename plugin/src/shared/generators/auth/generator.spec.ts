@@ -77,7 +77,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     }
   });
 
-  it('should generate shared libs (Expo) and add auth dependencies', async () => {
+  it('generates shared libs (Expo) and adds auth dependencies', async () => {
     await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir);
 
     assertFirstLine(path.join(__dirname, 'common-files'), libsRoot, tree, { placeholders: { appName } });
@@ -89,7 +89,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     );
   });
 
-  it('should add the auth reducers and middlewares to the store', async () => {
+  it('adds the auth reducers and middlewares to the store', async () => {
     await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir);
 
     const store = tree.read(`${storePath}/store.ts`, 'utf-8');
@@ -99,7 +99,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     expect(store).toContain('authListenerMiddleware.middleware');
   });
 
-  it('should fail when the store library is missing', async () => {
+  it('fails when the store library is missing', async () => {
     tree.delete(`${storePath}/store.ts`);
 
     await expect(
@@ -107,7 +107,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
     ).rejects.toThrow('Could not find Store library.');
   });
 
-  it('should generate Next-specific libs/files and add root + app dependencies', async () => {
+  it('generates Next-specific libs/files and adds root + app dependencies', async () => {
     existsSyncMock.mockImplementation((filePath) => {
       return String(filePath) === `${appsRoot}/package.json`;
     });

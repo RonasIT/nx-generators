@@ -55,8 +55,6 @@ describe('libRenameGenerator', () => {
   });
 
   it('renames using provided newLibName without prompting', async () => {
-    jest.mocked(askQuestionMock).mockResolvedValue('should-not-be-used');
-
     await libRenameGenerator(tree, {
       currentLibName: libraryDetails.name,
       newLibName,

@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { appendFileContent, getImportPathPrefix } from '../../utils';
+import { getImportPathPrefix } from '../../utils';
 
 export async function runUiKitGenerator(
   tree: Tree,
@@ -46,8 +46,7 @@ export async function runUiKitGenerator(
 
     const formUiKitIndexContent = tree.read(uiKitIndexPath, 'utf8') || '';
 
-    tree.write(uiKitIndexPath, cachedUiKitIndexContent);
-    appendFileContent(uiKitIndexPath, formUiKitIndexContent, tree);
+    tree.write(uiKitIndexPath, cachedUiKitIndexContent + formUiKitIndexContent);
   }
 
   generateFiles(tree, path.join(__dirname, 'app-files'), appRoot, {

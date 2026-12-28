@@ -55,7 +55,7 @@ describe('libRenameGenerator', () => {
     jest.mocked(getLibraryDetailsByNameMock).mockResolvedValue(libraryDetails);
   });
 
-  it('should rename using provided newLibName without prompting', async () => {
+  it('renames using provided newLibName without prompting', async () => {
     jest.mocked(askQuestionMock).mockResolvedValue('should-not-be-used');
 
     await libRenameGenerator(tree, {
@@ -75,7 +75,7 @@ describe('libRenameGenerator', () => {
     expect(askQuestionMock).not.toHaveBeenCalled();
   });
 
-  it('should prompt for newLibName if not provided', async () => {
+  it('prompts for newLibName if not provided', async () => {
     jest.mocked(askQuestionMock).mockResolvedValue(newLibName);
 
     await libRenameGenerator(tree, {

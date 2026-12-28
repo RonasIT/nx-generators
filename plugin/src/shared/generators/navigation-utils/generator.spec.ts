@@ -30,14 +30,14 @@ describe('runNavigationUtilsGenerator', () => {
     tree.write(indexFilePath, 'export {};');
   });
 
-  it('should return the callback that installs the packages of the library', async () => {
+  it('returns the callback that installs the packages of the library', async () => {
     const install = jest.fn();
     jest.mocked(reactLibGenerator).mockResolvedValue(install);
 
     expect(await runNavigationUtilsGenerator(tree, { appDirectory })).toBe(install);
   });
 
-  it('should run react-lib generation and generate common files', async () => {
+  it('generates the library with react-lib and adds the common files', async () => {
     await runNavigationUtilsGenerator(tree, { appDirectory });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
@@ -51,7 +51,7 @@ describe('runNavigationUtilsGenerator', () => {
     expect(appendFileContentMock).not.toHaveBeenCalled();
   });
 
-  it('should validate first lines of generated files against templates', async () => {
+  it('generates files that match the templates', async () => {
     await runNavigationUtilsGenerator(tree, { appDirectory });
 
     assertFirstLine(path.join(__dirname, navigationLibFiles), libsPath, tree);

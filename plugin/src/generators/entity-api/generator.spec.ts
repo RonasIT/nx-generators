@@ -65,7 +65,7 @@ describe('entityApiGenerator', () => {
     tree = createTreeWithEmptyWorkspace();
   });
 
-  it('should generate entity files and update redux store', async () => {
+  it('generates the entity files and exports them from the API library', async () => {
     await entityApiGenerator(tree, {
       name: 'user',
       baseEndpoint: '/users',

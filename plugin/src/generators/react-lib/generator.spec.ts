@@ -96,7 +96,7 @@ describe('reactLibGenerator', () => {
     jest.spyOn(require('../../shared/utils'), 'removeJsxOption');
   });
 
-  it('should remove the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
+  it('removes the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
     const libPath = 'libs/myapp/myscope/ui/mylib';
     jest.mocked(execSync).mockImplementationOnce(() => {
       tree.write(
@@ -142,7 +142,7 @@ describe('reactLibGenerator', () => {
     ['utils', true],
     ['features', false],
     ['ui', false],
-  ])('should remove asset typings only from libraries without UI (%s: %s)', async (type, isRemoved) => {
+  ])('removes asset typings only from libraries without UI (%s: %s)', async (type, isRemoved) => {
     await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent: false });
 
     if (isRemoved) {
@@ -159,7 +159,7 @@ describe('reactLibGenerator', () => {
     ['features', false, false],
     ['ui', false, false],
   ])(
-    'should remove the jsx option only from libraries without components (%s, with component: %s: %s)',
+    'removes the jsx option only from libraries without components (%s, with component: %s: %s)',
     async (type, withComponent, isRemoved) => {
       await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent });
 
@@ -194,7 +194,7 @@ describe('reactLibGenerator', () => {
     expect(JSON.parse(tree.read(projectConfigPath, 'utf-8') ?? '')).toEqual(expected);
   });
 
-  it('should generate library with minimal options and no component', async () => {
+  it('generates library with minimal options and no component', async () => {
     jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
     jest.mocked(askQuestion).mockResolvedValue('myscope');
     jest.mocked(AutoCompleteMock).mockReturnValue({ run: jest.fn().mockResolvedValue('ui') });
@@ -227,7 +227,7 @@ describe('reactLibGenerator', () => {
     expect(devkit.formatFiles).toHaveBeenCalledWith(tree);
   });
 
-  it('should generate library with component', async () => {
+  it('generates library with component', async () => {
     const libPath = 'libs/myapp/shared/features/mylib';
     jest.mocked(selectProject).mockResolvedValue({ name: 'myapp', path: 'apps/myapp' });
     jest.mocked(askQuestion).mockImplementation((question) => {

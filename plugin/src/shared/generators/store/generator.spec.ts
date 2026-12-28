@@ -36,14 +36,14 @@ describe('runStoreGenerator', () => {
     });
   });
 
-  it('should return the callback that installs the packages of the library', async () => {
+  it('returns the callback that installs the packages of the library', async () => {
     const install = jest.fn();
     jest.mocked(reactLibGenerator).mockResolvedValue(install);
 
     expect(await runStoreGenerator(tree, optionsNext)).toBe(install);
   });
 
-  it('should generate the library with react-lib', async () => {
+  it('generates the library with react-lib', async () => {
     await runStoreGenerator(tree, optionsNext);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
@@ -54,7 +54,7 @@ describe('runStoreGenerator', () => {
     });
   });
 
-  it('should replace index.ts file with content from template', async () => {
+  it('replaces index.ts file with content from template', async () => {
     const indexPath = `libs/${appDirectory}/shared/data-access/store/src/index.ts`;
 
     // Write dummy content to simulate previous file
@@ -76,7 +76,7 @@ describe('runStoreGenerator', () => {
     expect(actualFirstLine).toBe(expectedFirstLine);
   });
 
-  it('should call generateFiles with correct arguments', async () => {
+  it('generates files from the templates of the app type', async () => {
     await runStoreGenerator(tree, optionsNext);
 
     expect(generateFilesMock).toHaveBeenCalledTimes(1);
@@ -95,7 +95,7 @@ describe('runStoreGenerator', () => {
     });
   });
 
-  it('should add dependencies', async () => {
+  it('adds dependencies', async () => {
     existsSyncMock.mockReturnValue(false);
     await runStoreGenerator(tree, optionsNext);
 
@@ -103,14 +103,14 @@ describe('runStoreGenerator', () => {
     expect(addDependenciesMock).toHaveBeenCalledTimes(1);
   });
 
-  it('should add dependencies to app package.json if exists', async () => {
+  it('adds dependencies to app package.json if exists', async () => {
     existsSyncMock.mockReturnValue(true);
     await runStoreGenerator(tree, optionsNext);
 
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, expect.any(Object), {}, `apps/${appDirectory}/package.json`);
   });
 
-  it('should call formatFiles once', async () => {
+  it('calls formatFiles once', async () => {
     await runStoreGenerator(tree, optionsNext);
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
@@ -118,7 +118,7 @@ describe('runStoreGenerator', () => {
   const generatorTypes = [BaseGeneratorType.NEXT_APP, BaseGeneratorType.EXPO_APP];
 
   generatorTypes.forEach((baseGeneratorType) => {
-    it(`should match first lines of generated files with templates for baseGeneratorType=${baseGeneratorType}`, async () => {
+    it(`generates files that match the templates for baseGeneratorType=${baseGeneratorType}`, async () => {
       const options = {
         directory: appDirectory,
         baseGeneratorType,

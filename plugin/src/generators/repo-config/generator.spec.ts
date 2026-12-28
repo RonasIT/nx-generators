@@ -26,7 +26,7 @@ describe('repoConfigGenerator', () => {
     );
   });
 
-  it('should update package.json, generate files, add dependencies, format files and return install callback', async () => {
+  it('updates package.json, generates files, adds dependencies, formats files and returns install callback', async () => {
     tree.root = '/myorg';
     tree.write('package.json', JSON.stringify({ name: '@myorg/source' }));
 
@@ -67,7 +67,7 @@ describe('repoConfigGenerator', () => {
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });
 
-  it('should set package name from workspace directory name', async () => {
+  it('sets package name from workspace directory name', async () => {
     tree.root = '/my-project';
     tree.write('package.json', JSON.stringify({ name: '@org/source' }));
     tree.write(
@@ -101,7 +101,7 @@ describe('repoConfigGenerator', () => {
     );
   });
 
-  it('should normalize workspace directory name using Nx naming rules', async () => {
+  it('normalizes workspace directory name using Nx naming rules', async () => {
     tree.root = '/MyProject';
     tree.write('package.json', JSON.stringify({ name: '@org/source' }));
 
@@ -114,7 +114,7 @@ describe('repoConfigGenerator', () => {
     );
   });
 
-  it('should keep a manually configured package name', async () => {
+  it('keeps a manually configured package name', async () => {
     tree.root = '/renamed-folder';
     tree.write('package.json', JSON.stringify({ name: '@acme/source' }));
     tree.write(
@@ -142,7 +142,7 @@ describe('repoConfigGenerator', () => {
     );
   });
 
-  it('should use the provided name option over the package name and directory name', async () => {
+  it('uses the provided name option over the package name and directory name', async () => {
     tree.root = '/renamed-folder';
     tree.write('package.json', JSON.stringify({ name: '@acme/source' }));
     tree.write('tsconfig.base.json', JSON.stringify({ compilerOptions: { customConditions: ['@acme/source'] } }));
@@ -171,7 +171,7 @@ describe('repoConfigGenerator', () => {
     );
   });
 
-  it('should not update tsconfig.base.json when custom conditions already match the package name', async () => {
+  it('leaves tsconfig.base.json untouched when custom conditions already match the package name', async () => {
     tree.root = '/my-project';
     tree.write('package.json', JSON.stringify({ name: '@my-project/source' }));
     tree.write('tsconfig.base.json', JSON.stringify({ compilerOptions: { customConditions: ['@my-project/source'] } }));

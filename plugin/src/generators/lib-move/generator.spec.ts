@@ -36,7 +36,7 @@ describe('libMoveGenerator', () => {
   const runGenerator = (): ReturnType<typeof libMoveGenerator> =>
     libMoveGenerator(tree, { srcLibName: libraryDetails.name, type: 'ui' });
 
-  it('should move the library with correct options', async () => {
+  it('moves the library to the path built from the options', async () => {
     await runGenerator();
 
     expect(moveGenerator).toHaveBeenCalledWith(tree, {
@@ -48,7 +48,7 @@ describe('libMoveGenerator', () => {
     });
   });
 
-  it('should check the tags after the move', async () => {
+  it('checks the tags after the move', async () => {
     await runGenerator();
 
     expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });
@@ -58,7 +58,7 @@ describe('libMoveGenerator', () => {
     expect(moveOrder).toBeLessThan(libTagsOrder);
   });
 
-  it('should return the callback of the move', async () => {
+  it('returns the callback of the move', async () => {
     const install = jest.fn();
     jest.mocked(moveGenerator).mockResolvedValue(install);
 

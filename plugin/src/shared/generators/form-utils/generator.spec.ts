@@ -23,7 +23,7 @@ describe('runFormUtilsGenerator', () => {
     tree.write(indexFilePath, 'export {};');
   });
 
-  it('should run the form utils generator and update files correctly', async () => {
+  it('generates the form library with files from the templates', async () => {
     const options = {
       directory: 'myapp',
     };
@@ -43,7 +43,7 @@ describe('runFormUtilsGenerator', () => {
     assertFirstLine(templatesDir, targetDir, tree);
   });
 
-  it('should add the form dependencies to package.json', async () => {
+  it('adds the form dependencies to package.json', async () => {
     const options = {
       directory: 'myapp',
     };
@@ -53,7 +53,7 @@ describe('runFormUtilsGenerator', () => {
     expect(addDependenciesMock).toHaveBeenCalledWith(expect.anything(), dependencies.form, {});
   });
 
-  it('should return a callback that installs packages', async () => {
+  it('returns a callback that installs packages', async () => {
     const options = {
       directory: 'myapp',
     };

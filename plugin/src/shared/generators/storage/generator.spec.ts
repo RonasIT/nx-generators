@@ -24,7 +24,7 @@ describe('runStorageGenerator', () => {
     });
   });
 
-  it('should generate the library with react-lib', async () => {
+  it('generates the library with react-lib', async () => {
     await runStorageGenerator(tree, options);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
@@ -35,7 +35,7 @@ describe('runStorageGenerator', () => {
     });
   });
 
-  it('should generate files with correct parameters and verify generated content', async () => {
+  it('generates files from the templates', async () => {
     await runStorageGenerator(tree, options);
 
     expect(generateFilesMock).toHaveBeenCalledTimes(1);
@@ -56,7 +56,7 @@ describe('runStorageGenerator', () => {
     assertFirstLine(calledSourcePath, calledDestPath, tree);
   });
 
-  it('should call formatFiles once', async () => {
+  it('calls formatFiles once', async () => {
     await runStorageGenerator(tree, options);
 
     expect(formatFilesMock).toHaveBeenCalledTimes(1);

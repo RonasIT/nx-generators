@@ -24,7 +24,7 @@ describe('reactComponentGenerator', () => {
     jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(['libs/shared/ui']);
   });
 
-  it('should generate component files and update component index when subcomponent = true', async () => {
+  it('generates component files and updates component index when subcomponent is true', async () => {
     const options = { name: 'MyComponent', subcomponent: true };
     const componentRoot = 'libs/shared/ui/lib/components/my-component';
 
@@ -44,7 +44,7 @@ describe('reactComponentGenerator', () => {
     expect(componentsIndex).toContain("export * from './my-component'");
   });
 
-  it('should generate component files without updating index when subcomponent is false', async () => {
+  it('generates component files without updating index when subcomponent is false', async () => {
     const options = { name: 'MainFeature', subcomponent: false };
     const libRoot = 'libs/shared/ui/lib';
 

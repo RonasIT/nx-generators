@@ -58,7 +58,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     confirmMock.mockResolvedValue(true);
   });
 
-  it('should generate files and validate their first line when app already exists', async () => {
+  it('generates files that match the templates when app already exists', async () => {
     // Simulate apps/mobile exists
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 
@@ -103,7 +103,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(execSyncMock).not.toHaveBeenCalledWith(expect.stringContaining(`npx nx g @nx/expo:app`), expect.any(Object));
   });
 
-  it('should generate new app if it does not exist', async () => {
+  it('generates new app if it does not exist', async () => {
     // Simulate apps/mobile does NOT exist
     existsSyncMock.mockReturnValue(false);
 
@@ -126,7 +126,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(callback).toBeInstanceOf(Function);
   });
 
-  it('should align the app dependencies with the root after generation', async () => {
+  it('aligns the app dependencies with the root after generation', async () => {
     existsSyncMock.mockReturnValue(false);
 
     const callback = await expoAppGenerator(tree, {
@@ -151,7 +151,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     ]);
   });
 
-  it('should lint and format in Oxlint workspaces', async () => {
+  it('lints and formats with Oxlint and Oxfmt in Oxlint workspaces', async () => {
     existsSyncMock.mockReturnValue(false);
     tree.write('oxlint.config.mts', 'export default {};');
 
@@ -172,7 +172,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     );
   });
 
-  it('should merge app-specific entries into existing .easignore for second app', async () => {
+  it('merges app-specific entries into existing .easignore for second app', async () => {
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 
     readProjectConfigurationMock.mockReturnValue({
@@ -235,7 +235,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(sharedLibsMatches).toHaveLength(1);
   });
 
-  it('should create api client and auth libs when withApiClient and withAuth are true without prompting', async () => {
+  it('creates api client and auth libs when withApiClient and withAuth are true without prompting', async () => {
     existsSyncMock.mockReturnValue(false);
 
     const callback = await expoAppGenerator(tree, {
@@ -262,7 +262,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(callback).toBeInstanceOf(Function);
   });
 
-  it('should call expected sub-generators and CLI commands when all options are true', async () => {
+  it('calls the sub-generators and CLI commands when all options are true', async () => {
     existsSyncMock.mockReturnValue(false);
 
     const callback = await expoAppGenerator(tree, {

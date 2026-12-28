@@ -25,7 +25,7 @@ describe('runAppEnvGenerator', () => {
     });
   });
 
-  it('should generate app-env lib and generate custom files', async () => {
+  it('generates the app-env library with files from the templates', async () => {
     const appName = 'myapp';
     const destDir = 'libs/myapp';
     const options = {

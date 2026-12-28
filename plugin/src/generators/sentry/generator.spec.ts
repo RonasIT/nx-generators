@@ -62,7 +62,7 @@ describe('sentryGenerator', () => {
     }
   };
 
-  it('should select project directory if not provided', async () => {
+  it('selects project directory if not provided', async () => {
     jest.mocked(utils.selectProject).mockResolvedValue({ name: 'my-app', path: directory });
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
@@ -84,7 +84,7 @@ describe('sentryGenerator', () => {
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });
 
-  it('should call generateSentryNext when framework is next', async () => {
+  it('calls generateSentryNext when framework is next', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
     jest.mocked(sentryUtils.generateSentryNext).mockImplementation((tree, _opts, dir) => {
@@ -99,7 +99,7 @@ describe('sentryGenerator', () => {
     assertFirstLine(templatesDir, directory, tree);
   });
 
-  it('should call generateSentryNext with empty dsn when dsn is omitted', async () => {
+  it('calls generateSentryNext without dsn when dsn is omitted', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 
     await sentryGenerator(tree, { directory });
@@ -107,7 +107,7 @@ describe('sentryGenerator', () => {
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory }, directory);
   });
 
-  it('should use placeholder dsn in non-interactive mode when dsn is omitted', async () => {
+  it('uses placeholder dsn in non-interactive mode when dsn is omitted', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
     process.env.NX_NON_INTERACTIVE = 'true';
 
@@ -118,7 +118,7 @@ describe('sentryGenerator', () => {
     delete process.env.NX_NON_INTERACTIVE;
   });
 
-  it('should ask for the dsn in a terminal when dsn is omitted', async () => {
+  it('asks for the dsn in a terminal when dsn is omitted', async () => {
     const { isTTY } = process.stdout;
     const { CI } = process.env;
     const dsn = 'https://examplePublicKey@o0.ingest.sentry.io/0';
@@ -141,7 +141,7 @@ describe('sentryGenerator', () => {
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory, dsn }, directory);
   });
 
-  it('should call generateSentryExpo when framework is expo', async () => {
+  it('calls generateSentryExpo when framework is expo', async () => {
     const expoDirectory = 'apps/my-expo-app';
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('expo');
 
@@ -157,7 +157,7 @@ describe('sentryGenerator', () => {
     assertFirstLine(templatesDir, expoDirectory, tree);
   });
 
-  it('should do nothing if framework is unknown', async () => {
+  it('does nothing if framework is unknown', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue(undefined);
 
     await sentryGenerator(tree, { directory: 'apps/unknown' });
@@ -180,7 +180,7 @@ describe('generateSentryExpo', () => {
     tree.write(`${projectRoot}/metro.config.js`, expoMetroMinimal);
   });
 
-  it('should append Sentry.init using Constants.expoConfig extra dsn to _layout.tsx', () => {
+  it('appends Sentry.init using Constants.expoConfig extra dsn to _layout.tsx', () => {
     const dsn = 'https://examplePublicKey@o0.ingest.sentry.io/0';
 
     generateSentryExpo(tree, { dsn }, projectRoot);
@@ -196,7 +196,7 @@ describe('generateSentryExpo', () => {
     expect(appConfig).toContain('sentry:');
   });
 
-  it('should exclude @sentry/react-native from expo install version checks', () => {
+  it('excludes @sentry/react-native from expo install version checks', () => {
     tree.write('package.json', JSON.stringify({ name: 'workspace' }, null, 2));
     tree.write(
       `${projectRoot}/package.json`,
@@ -226,7 +226,7 @@ describe('generateSentryNext', () => {
     tree.write(`${projectRoot}/.env.production`, '');
   });
 
-  it('should wrap next.config.js with withSentryConfig and generate templates with dsn', () => {
+  it('wraps next.config.js with withSentryConfig and generates templates with dsn', () => {
     const dsn = 'https://examplePublicKey@o0.ingest.sentry.io/0';
 
     generateSentryNext(tree, { directory: projectRoot, dsn }, projectRoot);
@@ -246,7 +246,7 @@ describe('generateSentryNext', () => {
     expect(tree.read(`${projectRoot}/.env`, 'utf-8')).toContain('SENTRY_AUTH_TOKEN=');
   });
 
-  it('should wrap every module.exports assignment in conditional next.config.js', () => {
+  it('wraps every module.exports assignment in conditional next.config.js', () => {
     tree.write(
       `${projectRoot}/next.config.js`,
       `const nextConfig = {};

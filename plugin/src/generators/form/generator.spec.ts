@@ -64,7 +64,7 @@ describe('formGenerator', () => {
     jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(utilsLibFormsRoot);
   });
 
-  it('should generate files with matching first lines', async () => {
+  it('generates files that match the templates', async () => {
     const options = { name: 'user', placeOfUse: 'MyComponent' };
     const callback = await formGenerator(tree, options);
     existsSyncMock.mockReturnValue(false);
@@ -85,7 +85,7 @@ describe('formGenerator', () => {
     expect(formatFilesMock).toHaveBeenCalled();
   });
 
-  it('should write the resolved form utils path into the generated import', async () => {
+  it('writes the resolved form utils path into the generated import', async () => {
     const formUtilsImportPath = '@ronas-it/shared/utils/form';
 
     jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(formUtilsImportPath);
@@ -96,7 +96,7 @@ describe('formGenerator', () => {
     expect(generatedForm).toContain(`import { BaseFormSchema, FormValues } from '${formUtilsImportPath}';`);
   });
 
-  it('should use kebab-case for the filename and barrel export while preserving the schema class name', async () => {
+  it('uses kebab-case for the filename and barrel export while preserving the schema class name', async () => {
     tree.write(`${targetPath}/index.ts`, `export * from './existing-form';\n`);
 
     await formGenerator(tree, { name: 'XMLSettings', placeOfUse: 'MyComponent' });
@@ -115,11 +115,11 @@ describe('formGenerator', () => {
     );
   });
 
-  it('should throw if form name is missing', async () => {
+  it('throws if form name is missing', async () => {
     await expect(formGenerator(tree, { name: '', placeOfUse: '' })).rejects.toThrow('Form name is required');
   });
 
-  it('should reject an equivalent spelling of an existing canonical form without overwriting it', async () => {
+  it('rejects an equivalent spelling of an existing canonical form without overwriting it', async () => {
     tree.write(`${targetPath}/profile-settings.ts`, 'dummy content');
 
     await expect(formGenerator(tree, { name: 'ProfileSettings', placeOfUse: '' })).rejects.toThrow(

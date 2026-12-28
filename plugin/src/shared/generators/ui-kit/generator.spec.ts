@@ -47,7 +47,7 @@ describe('runUiKitGenerator', () => {
     });
   });
 
-  it('should generate lib, create files from templates, and add dependencies', async () => {
+  it('generates the library, creates files from templates and adds dependencies', async () => {
     existsSyncMock.mockReturnValue(true);
     await runUiKitGenerator(tree, options);
 
@@ -122,7 +122,7 @@ describe('runUiKitGenerator', () => {
     expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
-  it('should generate form ui kit components and merge their exports when withFormUtils is true', async () => {
+  it('generates form ui kit components and merges their exports when withFormUtils is true', async () => {
     existsSyncMock.mockReturnValue(true);
     await runUiKitGenerator(tree, formOptions);
 
@@ -158,7 +158,7 @@ describe('runUiKitGenerator', () => {
     );
   });
 
-  it('should skip app package dependency if package.json missing', async () => {
+  it('skips app package dependency if package.json missing', async () => {
     existsSyncMock.mockReturnValue(false);
     await runUiKitGenerator(tree, options);
 

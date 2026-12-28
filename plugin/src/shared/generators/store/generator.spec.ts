@@ -7,7 +7,6 @@ import { BaseGeneratorType } from '../../enums';
 import {
   addDependenciesMock,
   assertFirstLine,
-  existsSyncMock,
   formatFilesMock,
   generateFilesMock,
   readJsonMock,
@@ -95,7 +94,6 @@ describe('runStoreGenerator', () => {
   });
 
   it('adds dependencies', async () => {
-    existsSyncMock.mockReturnValue(false);
     await runStoreGenerator(tree, optionsNext);
 
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, expect.any(Object), {});
@@ -103,7 +101,7 @@ describe('runStoreGenerator', () => {
   });
 
   it('adds dependencies to app package.json if exists', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${appDirectory}/package.json`, '{}');
     await runStoreGenerator(tree, optionsNext);
 
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, expect.any(Object), {}, `apps/${appDirectory}/package.json`);

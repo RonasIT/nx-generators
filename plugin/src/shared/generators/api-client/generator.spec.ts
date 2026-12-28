@@ -3,13 +3,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import {
-  addDependenciesMock,
-  assertFirstLine,
-  existsSyncMock,
-  formatFilesMock,
-  generateFilesMock,
-} from '../../tests-utils';
+import { addDependenciesMock, assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
 import { runApiClientGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -46,7 +40,7 @@ describe('runApiClientGenerator', () => {
   });
 
   it('generates the api-client library and adds its dependencies', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${appName}/package.json`, '{}');
     const appLibs = `libs/${appName}`;
 
     await runApiClientGenerator(tree, { name: appName, directory: appName, type: BaseGeneratorType.EXPO_APP });
@@ -82,8 +76,6 @@ describe('runApiClientGenerator', () => {
   });
 
   it('does not add app package.json dependencies if package.json does not exist', async () => {
-    existsSyncMock.mockReturnValue(false);
-
     await runApiClientGenerator(tree, { name: 'test', directory: appName, type: BaseGeneratorType.EXPO_APP });
 
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, deps, {});

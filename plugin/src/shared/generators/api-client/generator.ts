@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
@@ -30,7 +29,7 @@ export async function runApiClientGenerator(
   // Add dependencies
   addDependenciesToPackageJson(tree, dependencies['api-client'], {});
 
-  if (existsSync(appPackagePath)) {
+  if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies['api-client'], {}, appPackagePath);
   }
 

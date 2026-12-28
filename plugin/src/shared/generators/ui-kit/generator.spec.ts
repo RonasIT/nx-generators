@@ -6,7 +6,6 @@ import { dependencies } from '../../dependencies';
 import {
   addDependenciesMock,
   assertFirstLine,
-  existsSyncMock,
   formatFilesMock,
   generateFilesMock,
   readJsonMock,
@@ -47,7 +46,7 @@ describe('runUiKitGenerator', () => {
   });
 
   it('generates the library, creates files from templates and adds dependencies', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${options.directory}/package.json`, '{}');
     await runUiKitGenerator(tree, options);
 
     // Verify ui-kit lib generation
@@ -122,7 +121,7 @@ describe('runUiKitGenerator', () => {
   });
 
   it('generates form ui kit components and merges their exports when withFormUtils is true', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${options.directory}/package.json`, '{}');
     await runUiKitGenerator(tree, formOptions);
 
     expect(generateFilesMock).toHaveBeenCalledTimes(6);
@@ -158,7 +157,6 @@ describe('runUiKitGenerator', () => {
   });
 
   it('skips app package dependency if package.json missing', async () => {
-    existsSyncMock.mockReturnValue(false);
     await runUiKitGenerator(tree, options);
 
     expect(addDependenciesMock).toHaveBeenCalledTimes(1);

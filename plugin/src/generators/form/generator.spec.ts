@@ -114,6 +114,15 @@ describe('formGenerator', () => {
     );
   });
 
+  it('keeps the exports of forms generated earlier in the same tree', async () => {
+    existsSyncMock.mockImplementation((filePath) => String(filePath).endsWith('tsconfig.base.json'));
+
+    await formGenerator(tree, { name: 'login', placeOfUse: '' });
+    await formGenerator(tree, { name: 'signup', placeOfUse: '' });
+
+    expect(tree.read(`${targetPath}/index.ts`, 'utf-8')).toBe(`export * from './login';\nexport * from './signup';\n`);
+  });
+
   it('throws if form name is missing', async () => {
     await expect(formGenerator(tree, { name: '', placeOfUse: '' })).rejects.toThrow('Form name is required');
   });

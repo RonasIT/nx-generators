@@ -93,9 +93,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   }
 
   // Workaround: Even with the '--e2eTestRunner=none' parameter, the test folder is created. We delete it manually.
-  if (existsSync(appTestFolder)) {
-    rmSync(appTestFolder, { recursive: true, force: true });
-  }
+  rmSync(appTestFolder, { recursive: true, force: true });
 
   const appPackagePath = `${appRoot}/package.json`;
 

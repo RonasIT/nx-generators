@@ -118,7 +118,7 @@ describe('runStoreGenerator', () => {
   const generatorTypes = [BaseGeneratorType.NEXT_APP, BaseGeneratorType.EXPO_APP];
 
   generatorTypes.forEach((baseGeneratorType) => {
-    it(`generates files that match the templates for baseGeneratorType=${baseGeneratorType}`, async () => {
+    it(`generates files whose first lines match the templates for baseGeneratorType=${baseGeneratorType}`, async () => {
       const options = {
         directory: appDirectory,
         baseGeneratorType,

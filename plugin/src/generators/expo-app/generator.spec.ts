@@ -58,7 +58,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     confirmMock.mockResolvedValue(true);
   });
 
-  it('generates files that match the templates when app already exists', async () => {
+  it('generates files whose first lines match the templates when app already exists', async () => {
     // Simulate apps/mobile exists
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 

@@ -64,7 +64,7 @@ describe('formGenerator', () => {
     jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(utilsLibFormsRoot);
   });
 
-  it('generates files that match the templates', async () => {
+  it('generates files whose first lines match the templates', async () => {
     const options = { name: 'user', placeOfUse: 'MyComponent' };
     const callback = await formGenerator(tree, options);
     existsSyncMock.mockReturnValue(false);

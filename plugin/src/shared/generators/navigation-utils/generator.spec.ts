@@ -51,7 +51,7 @@ describe('runNavigationUtilsGenerator', () => {
     expect(appendFileContentMock).not.toHaveBeenCalled();
   });
 
-  it('generates files that match the templates', async () => {
+  it('generates files whose first lines match the templates', async () => {
     await runNavigationUtilsGenerator(tree, { appDirectory });
 
     assertFirstLine(path.join(__dirname, navigationLibFiles), libsPath, tree);

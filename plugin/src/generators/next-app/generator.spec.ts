@@ -233,7 +233,7 @@ describe('nextAppGenerator with file content checks', () => {
     );
   });
 
-  it('generates files that match the templates', async () => {
+  it('generates files whose first lines match the templates', async () => {
     await nextAppGenerator(tree, {
       name: optionsBase.name,
       directory: optionsBase.directory,

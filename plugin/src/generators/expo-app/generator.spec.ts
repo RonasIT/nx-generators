@@ -3,14 +3,7 @@ import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import { runAuthGenerator } from '../../shared/generators/auth';
-import {
-  readJsonMock,
-  readProjectConfigurationMock,
-  confirmMock,
-  assertFirstLine,
-  existsSyncMock,
-  execSyncMock,
-} from '../../shared/tests-utils';
+import { readJsonMock, confirmMock, assertFirstLine, existsSyncMock, execSyncMock } from '../../shared/tests-utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { reactLibGenerator } from '../react-lib/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -60,15 +53,6 @@ describe('expoAppGenerator integration with file content checks', () => {
   it('generates files whose first lines match the templates when app already exists', async () => {
     // Simulate apps/mobile exists
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
-
-    readProjectConfigurationMock.mockReturnValue({
-      name: appName,
-      root: `apps/${directory}`,
-      sourceRoot: `apps/${directory}/src`,
-      projectType: 'application',
-      tags: [],
-      targets: {},
-    });
 
     const callback = await expoAppGenerator(tree, {
       name: appName,
@@ -174,15 +158,6 @@ describe('expoAppGenerator integration with file content checks', () => {
   it('merges app-specific entries into existing .easignore for second app', async () => {
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
 
-    readProjectConfigurationMock.mockReturnValue({
-      name: appName,
-      root: `apps/${directory}`,
-      sourceRoot: `apps/${directory}/src`,
-      projectType: 'application',
-      tags: [],
-      targets: {},
-    });
-
     // Generate first app
     await expoAppGenerator(tree, {
       name: appName,
@@ -199,15 +174,6 @@ describe('expoAppGenerator integration with file content checks', () => {
     // Generate second app
     const secondDirectory = 'tablet';
     existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${secondDirectory}`));
-
-    readProjectConfigurationMock.mockReturnValue({
-      name: 'tabletapp',
-      root: `apps/${secondDirectory}`,
-      sourceRoot: `apps/${secondDirectory}/src`,
-      projectType: 'application',
-      tags: [],
-      targets: {},
-    });
 
     await expoAppGenerator(tree, {
       name: 'tabletapp',

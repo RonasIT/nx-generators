@@ -10,7 +10,6 @@ import {
   existsSyncMock,
   formatFilesMock,
   generateFilesMock,
-  readJsonMock,
 } from '../../tests-utils';
 import { runStoreGenerator } from './generator';
 
@@ -26,13 +25,6 @@ describe('runStoreGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    readJsonMock.mockImplementation((_tree, path) => {
-      if (path === 'package.json') {
-        return { name: '@org/myapp' }; // mocked name for getImportPathPrefix
-      }
-
-      return {};
-    });
   });
 
   it('returns the callback that installs the packages of the library', async () => {

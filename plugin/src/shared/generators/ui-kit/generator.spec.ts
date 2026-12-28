@@ -9,7 +9,6 @@ import {
   existsSyncMock,
   formatFilesMock,
   generateFilesMock,
-  readJsonMock,
 } from '../../tests-utils';
 import { runUiKitGenerator } from './generator';
 
@@ -36,14 +35,6 @@ describe('runUiKitGenerator', () => {
     tree.write('apps/myapp/app/index.tsx', 'export {};');
     tree.write('i18n/myapp/shared/en.json', '{}');
     tree.write('libs/myapp/shared/utils/toast-service/src/index.ts', 'export {};');
-
-    readJsonMock.mockImplementation((_tree, path) => {
-      if (path === 'package.json') {
-        return { name: '@org/myapp' };
-      }
-
-      return {};
-    });
   });
 
   it('generates the library, creates files from templates and adds dependencies', async () => {

@@ -50,8 +50,8 @@ describe('libRenameGenerator', () => {
       ),
     );
 
-    jest.mocked(getImportPathPrefixMock).mockReturnValue('libs');
-    jest.mocked(getLibraryDetailsByNameMock).mockResolvedValue(libraryDetails);
+    getImportPathPrefixMock.mockReturnValue('libs');
+    getLibraryDetailsByNameMock.mockResolvedValue(libraryDetails);
   });
 
   it('renames using provided newLibName without prompting', async () => {
@@ -73,7 +73,7 @@ describe('libRenameGenerator', () => {
   });
 
   it('prompts for newLibName if not provided', async () => {
-    jest.mocked(askQuestionMock).mockResolvedValue(newLibName);
+    askQuestionMock.mockResolvedValue(newLibName);
 
     await libRenameGenerator(tree, {
       currentLibName: libraryDetails.name,

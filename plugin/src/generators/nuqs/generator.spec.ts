@@ -3,10 +3,6 @@ import { addDependenciesMock, formatFilesMock, installPackagesTaskMock, outputLo
 import { getAppFrameworkName } from '../../shared/utils';
 import { runNuqsGenerator } from './generator';
 
-jest.mock('../../shared/utils/get-app-framework-name', () => ({
-  getAppFrameworkName: jest.fn(),
-}));
-
 describe('runNuqsGenerator', () => {
   let tree: ReturnType<typeof createTreeWithEmptyWorkspace>;
   const directory = 'web';

@@ -32,7 +32,7 @@ export function AppSwitch({ checked, onValueChange, disabled, style, ...props }:
       style={style}
       onPress={handlePress}
       accessibilityRole='switch'
-      accessibilityState={{ checked: checked, disabled: !!disabled }}
+      accessibilityState={{ checked, disabled: !!disabled }}
       pressedOpacity={1}
       {...props}>
       <View style={styles.track(checked, !!disabled)}>

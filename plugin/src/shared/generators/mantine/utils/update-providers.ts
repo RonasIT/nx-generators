@@ -27,19 +27,16 @@ export function addMantineProvider(content: string, uiKitLibrarySpecifier: strin
 
   const returnStatement = providersFunction.getFirstDescendantByKind(SyntaxKind.ReturnStatement);
   const returnExpression = returnStatement?.getExpression();
-  const jsxRoot =
-    returnExpression?.getKind() === SyntaxKind.ParenthesizedExpression
-      ? returnExpression.asKindOrThrow(SyntaxKind.ParenthesizedExpression).getExpression()
-      : returnExpression;
+  const jsxRoot = returnExpression?.asKind(SyntaxKind.ParenthesizedExpression)?.getExpression() ?? returnExpression;
+  const jsxElement = jsxRoot?.asKind(SyntaxKind.JsxElement);
 
-  if (!jsxRoot || jsxRoot.getKind() !== SyntaxKind.JsxElement) {
+  if (!jsxElement) {
     throw new Error(
       "Could not find the root JSX element returned by the 'Providers' function to wrap with MantineProvider. " +
         'Please add the MantineProvider manually.',
     );
   }
 
-  const jsxElement = jsxRoot.asKindOrThrow(SyntaxKind.JsxElement);
   const openingText = jsxElement.getOpeningElement().getText();
   const closingText = jsxElement.getClosingElement().getText();
   const childrenText = jsxElement

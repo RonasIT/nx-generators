@@ -19,19 +19,15 @@ export function configureMantine(content: string, globalStylesSpecifier: string)
 
   const returnStatement = layoutFunction.getFirstDescendantByKind(SyntaxKind.ReturnStatement);
   const returnExpression = returnStatement?.getExpression();
-  const jsxRoot =
-    returnExpression?.getKind() === SyntaxKind.ParenthesizedExpression
-      ? returnExpression.asKindOrThrow(SyntaxKind.ParenthesizedExpression).getExpression()
-      : returnExpression;
+  const jsxRoot = returnExpression?.asKind(SyntaxKind.ParenthesizedExpression)?.getExpression() ?? returnExpression;
+  const jsxElement = jsxRoot?.asKind(SyntaxKind.JsxElement);
 
-  if (!jsxRoot || jsxRoot.getKind() !== SyntaxKind.JsxElement) {
+  if (!jsxElement) {
     throw new Error(
       "Could not find the root JSX element returned by the 'RootLayout' function. " +
         'Please configure Mantine manually. See docs: https://mantine.dev/guides/next/#setup-with-app-router',
     );
   }
-
-  const jsxElement = jsxRoot.asKindOrThrow(SyntaxKind.JsxElement);
 
   jsxElement.getOpeningElement().addAttribute({
     kind: StructureKind.JsxSpreadAttribute,

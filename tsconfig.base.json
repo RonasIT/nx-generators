@@ -21,7 +21,6 @@
     "strictPropertyInitialization": false,
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "strictNullChecks": true,
     "baseUrl": ".",
     "paths": {
       "@nx-generators/source": ["src/index.ts"],

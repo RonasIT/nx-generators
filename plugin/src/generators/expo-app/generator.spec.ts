@@ -119,9 +119,9 @@ describe('expoAppGenerator integration with file content checks', () => {
 
     callback();
 
-    const alignmentCalls = execSyncMock.mock.calls
-      .map(([command, options]) => [command, options])
-      .filter(([command]) => command === 'npx expo install --fix' || command === 'npm dedupe');
+    const alignmentCalls = execSyncMock.mock.calls.filter(
+      ([command]) => command === 'npx expo install --fix' || command === 'npm dedupe',
+    );
 
     expect(alignmentCalls).toEqual([
       ['npx expo install --fix', { stdio: 'inherit' }],

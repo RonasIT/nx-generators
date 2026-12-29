@@ -11,7 +11,7 @@ export const askQuestion = async (question: string, defaultAnswer?: string): Pro
     initial: defaultAnswer,
   });
 
-  return await prompt.run();
+  return prompt.run();
 };
 
 export const confirm = async (confirmationMessage: string): Promise<boolean> => {
@@ -22,7 +22,7 @@ export const confirm = async (confirmationMessage: string): Promise<boolean> => 
     message: confirmationMessage,
   });
 
-  return await prompt.run();
+  return prompt.run();
 };
 
 export enum LibraryType {

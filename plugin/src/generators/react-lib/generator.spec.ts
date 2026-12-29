@@ -55,7 +55,6 @@ jest.mock('@nx/devkit', () => ({
   installPackagesTask: jest.fn(),
   readProjectConfiguration: jest.fn(() => ({ name: 'myapp', tags: [] })),
   getProjects: jest.fn(),
-  Tree: jest.fn(),
 }));
 
 describe('reactLibGenerator', () => {

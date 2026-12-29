@@ -51,7 +51,6 @@ jest.mock('@nx/devkit', () => ({
     warn: jest.fn(),
     bold: (text: string) => text,
   },
-  Tree: jest.fn(),
 }));
 
 // Mock enquirer AutoComplete used in some generators

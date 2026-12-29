@@ -105,7 +105,18 @@ describe('cli-utils', () => {
           ['mobile', { root: 'apps/mobile', projectType: 'application' }],
           ['web', { root: 'apps/web', projectType: 'application' }],
         ]),
-        'Multiple applications found: mobile, web. Specify one with --directory when running in non-interactive mode.',
+        'Multiple applications found: apps/mobile, apps/web. Specify one with --directory when running in non-interactive mode.',
+      ],
+      [
+        'applications',
+        'application',
+        false,
+        'app',
+        new Map([
+          ['mobile', { root: 'apps/mobile', projectType: 'application' }],
+          ['web', { root: 'apps/web', projectType: 'application' }],
+        ]),
+        'Multiple applications found: mobile, web, shared. Specify one with --app when running in non-interactive mode.',
       ],
     ])(
       'fails with the supported CLI option when several %s exist in non-interactive mode',

@@ -143,14 +143,17 @@ describe('sentryGenerator', () => {
     assertFirstLine(templatesDir, expoDirectory, tree);
   });
 
-  it('does nothing if framework is unknown', async () => {
+  it('throws a clear error for an invalid application directory', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue(undefined);
 
-    await sentryGenerator(tree, { directory: 'apps/unknown' });
+    await expect(sentryGenerator(tree, { directory: 'web' })).rejects.toThrow(
+      'Could not find a Next.js or Expo application at "web".',
+    );
 
+    expect(askQuestionMock).not.toHaveBeenCalled();
     expect(sentryUtils.generateSentryNext).not.toHaveBeenCalled();
     expect(sentryUtils.generateSentryExpo).not.toHaveBeenCalled();
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
+    expect(formatFilesMock).not.toHaveBeenCalled();
   });
 });
 

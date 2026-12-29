@@ -120,17 +120,25 @@ export const selectProject = async (
         name: constants.sharedValue,
         path: constants.sharedValue,
       },
-  ]).map((project) => ({
-    name: `${project.name} (${project.path})`,
-    value: { ...project, name: projectType === 'application' ? project.path.replace('apps/', '') : project.name },
-  }));
+  ]).map((project) => {
+    const value = {
+      ...project,
+      name: projectType === 'application' ? project.path.replace('apps/', '') : project.name,
+    };
+
+    return {
+      name: `${project.name} (${project.path})`,
+      optionValue: projectType === 'application' && applicationsOnly ? project.path : value.name,
+      value,
+    };
+  });
 
   if (!isInteractive()) {
     if (records.length === 1) {
       return records[0].value;
     }
 
-    const availableProjects = records.map((record) => record.value.name).join(', ');
+    const availableProjects = records.map((record) => record.optionValue).join(', ');
     const projectTypePlural = projectType === 'library' ? 'libraries' : 'applications';
 
     throw new Error(

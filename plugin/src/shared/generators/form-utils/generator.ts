@@ -14,7 +14,7 @@ export async function runFormUtilsGenerator(tree: Tree, options: { directory: st
     name: 'form',
   });
 
-  generateFiles(tree, path.join(__dirname, '/lib-files'), libRoot, {});
+  generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {});
 
   await formatFiles(tree);
 

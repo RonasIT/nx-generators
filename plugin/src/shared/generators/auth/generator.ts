@@ -78,14 +78,14 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema)
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  generateFiles(tree, path.join(__dirname, '/common-files'), libRoot, {
+  generateFiles(tree, path.join(__dirname, 'common-files'), libRoot, {
     ...options,
     libPath,
   });
 
   if (options.type === BaseGeneratorType.NEXT_APP) {
-    generateFiles(tree, path.join(__dirname, '/next-libs-files'), libRoot, {});
-    generateFiles(tree, path.join(__dirname, '/next-app-files'), appRoot, { libPath });
+    generateFiles(tree, path.join(__dirname, 'next-libs-files'), libRoot, {});
+    generateFiles(tree, path.join(__dirname, 'next-app-files'), appRoot, { libPath });
   }
 
   updateStore(tree, libRoot);

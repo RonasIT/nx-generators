@@ -17,7 +17,6 @@
     "noImplicitAny": true,
     "strictPropertyInitialization": false,
     "skipLibCheck": true,
-    "strictNullChecks": true,
     "baseUrl": ".",
     "paths": {
       "@ronas-it/mobile/auth/features/login-form": ["libs/mobile/auth/features/login-form/src/index.ts"],

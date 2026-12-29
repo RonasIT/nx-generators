@@ -18,7 +18,7 @@ export async function reactComponentGenerator(tree: Tree, options: ReactComponen
 
   const libRootPath = `${libPath}/lib`;
   const componentsPath = `${libRootPath}/components`;
-  const componentPath = options.subcomponent ? `${libRootPath}/components/${kebabCase(options.name)}` : libRootPath;
+  const componentPath = options.subcomponent ? `${componentsPath}/${kebabCase(options.name)}` : libRootPath;
   const shouldUpdateSrcIndex = !tree.exists(libRootPath);
   const shouldUpdateLibIndex = !tree.exists(componentsPath) && options.subcomponent;
 
@@ -28,7 +28,7 @@ export async function reactComponentGenerator(tree: Tree, options: ReactComponen
   });
 
   const updateIndexes = (): void => {
-    const componentsIndexFilePath = `${libRootPath}/components/index.ts`;
+    const componentsIndexFilePath = `${componentsPath}/index.ts`;
 
     if (shouldUpdateSrcIndex) {
       appendFileContent(`${libPath}/index.ts`, `export * from './lib';\n`, tree);

@@ -17,7 +17,6 @@
     "noEmit": true,
     "strict": true,
     "allowSyntheticDefaultImports": true,
-    "noImplicitAny": true,
     "strictPropertyInitialization": false,
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,

@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { camelCase, kebabCase, startCase } from 'lodash';
-import { IndentationText, Project, QuoteKind, StructureKind, SyntaxKind } from 'ts-morph';
+import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import {
   addNamedImport,
   appendFileContent,
@@ -97,10 +97,9 @@ export async function entityApiGenerator(tree: Tree, options: EntityApiGenerator
 
   const rootReducer = store.getVariableDeclarationOrThrow('rootReducer');
 
-  rootReducer.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression).addProperty({
+  rootReducer.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression).addPropertyAssignment({
     name: `[${apiNameDeclaration}.reducerPath]`,
     initializer: `${apiNameDeclaration}.reducer`,
-    kind: StructureKind.PropertyAssignment,
   });
 
   const middlewares = store.getVariableDeclarationOrThrow('middlewares');

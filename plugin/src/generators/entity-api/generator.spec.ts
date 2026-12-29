@@ -23,7 +23,7 @@ jest.mock('../../shared/utils', () => ({
 }));
 
 jest.mock('ts-morph', () => {
-  const addProperty = jest.fn();
+  const addPropertyAssignment = jest.fn();
   const addElement = jest.fn();
   const getNamedImports = jest.fn(() => []);
   const addNamedImport = jest.fn();
@@ -31,7 +31,7 @@ jest.mock('ts-morph', () => {
   const storeMock = {
     getVariableDeclarationOrThrow: jest.fn(() => ({
       getInitializerIfKindOrThrow: jest.fn(() => ({
-        addProperty,
+        addPropertyAssignment,
         addElement,
       })),
     })),
@@ -47,7 +47,6 @@ jest.mock('ts-morph', () => {
       addSourceFileAtPath: jest.fn(() => storeMock),
       saveSync: jest.fn(),
     }),
-    StructureKind: { PropertyAssignment: 'PropertyAssignment' },
     SyntaxKind: {
       ObjectLiteralExpression: 'ObjectLiteralExpression',
       ArrayLiteralExpression: 'ArrayLiteralExpression',

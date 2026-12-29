@@ -159,11 +159,11 @@ export function assertNxProjects(workspace, expectedProjects) {
 export function assertLintTargets(workspace, expectedProjects) {
   console.log('==> Verifying lint targets of generated libraries...');
 
-  for (const project of expectedProjects) {
-    const output = execSync(`npx nx show project ${project} --json`, { cwd: workspace, encoding: 'utf8' });
-    const { targets } = JSON.parse(output);
+  const output = execSync('npx nx show projects --with-target=lint --json', { cwd: workspace, encoding: 'utf8' });
+  const projectsWithLint = JSON.parse(output);
 
-    assert.ok(targets?.lint, `Expected nx project "${project}" to have a lint target`);
+  for (const project of expectedProjects) {
+    assert.ok(projectsWithLint.includes(project), `Expected nx project "${project}" to have a lint target`);
   }
 }
 

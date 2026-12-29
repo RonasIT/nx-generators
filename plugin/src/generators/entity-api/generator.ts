@@ -71,8 +71,6 @@ export async function entityApiGenerator(tree: Tree, options: EntityApiGenerator
   const storeLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/store/src', 'endsWith');
 
   if (!storeLibsPaths.length) {
-    await formatFiles(tree);
-
     throw new Error('Could not find redux store path.');
   }
 

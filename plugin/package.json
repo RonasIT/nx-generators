@@ -40,7 +40,5 @@
     "typescript": "~6.0.3"
   },
   "type": "commonjs",
-  "main": "./src/index.js",
-  "typings": "./src/index.d.ts",
   "generators": "./generators.json"
 }

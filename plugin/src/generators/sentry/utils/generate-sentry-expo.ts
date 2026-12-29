@@ -1,6 +1,6 @@
 import { addDependenciesToPackageJson, Tree } from '@nx/devkit';
 import { tsquery } from '@phenomnomnominal/tsquery';
-import { Project, ScriptKind } from 'ts-morph';
+import { Project } from 'ts-morph';
 import {
   createPrinter,
   factory,
@@ -26,9 +26,7 @@ const addRequiredImportsExpo = (content: string): string =>
   );
 
 const removeExportsKeywordForRootLayout = (content: string): string => {
-  const sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile('file.tsx', content, {
-    scriptKind: ScriptKind.TSX,
-  });
+  const sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile('file.tsx', content);
 
   const rootLayout = sourceFile.getFunctions().find((func) => func.getName() === 'RootLayout');
   rootLayout?.setIsDefaultExport(false);

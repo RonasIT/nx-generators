@@ -46,8 +46,6 @@ describe('expoAppGenerator integration with file content checks', () => {
 
       return {};
     });
-
-    confirmMock.mockResolvedValue(true);
   });
 
   it('generates files whose first lines match the templates when app already exists', async () => {

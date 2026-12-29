@@ -1,7 +1,6 @@
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertFirstLine } from '../../shared/tests-utils';
-import * as sharedUtils from '../../shared/utils';
 import { reactComponentGenerator } from './generator';
 
 jest.mock('../../shared/utils', () => {
@@ -9,7 +8,7 @@ jest.mock('../../shared/utils', () => {
 
   return {
     ...actual,
-    getNxLibsPaths: jest.fn(() => ['libs/shared/ui']),
+    getNxLibsPaths: () => ['libs/shared/ui'],
   };
 });
 
@@ -18,8 +17,6 @@ describe('reactComponentGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-
-    jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(['libs/shared/ui']);
   });
 
   it('generates component files and updates component index when subcomponent is true', async () => {

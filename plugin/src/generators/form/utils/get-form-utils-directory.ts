@@ -3,12 +3,19 @@ import { runFormUtilsGenerator } from '../../../shared/generators';
 import {
   constants,
   getNxLibsPaths,
+  isInteractive,
   LibraryType,
+  resolveChoice,
   searchAliasPath,
   searchNxLibsPaths,
   selectProject,
 } from '../../../shared/utils';
 import { getAppName } from './get-app-name';
+
+export interface GetFormUtilsDirectoryOptions {
+  formUtilsLibPath?: string;
+  formUtilsApp?: string;
+}
 
 function getFormUtilsPaths(tree: Tree): Array<string> {
   const utilsLibsPaths = getNxLibsPaths(tree, [LibraryType.UTILS]);
@@ -16,42 +23,50 @@ function getFormUtilsPaths(tree: Tree): Array<string> {
   return searchNxLibsPaths(utilsLibsPaths, 'utils/form/src', 'endsWith');
 }
 
-export async function getFormUtilsDirectory(tree: Tree, appName: string): Promise<string> {
-  const { AutoComplete } = require('enquirer');
+function getAvailableFormUtilsPaths(formUtilsLibsPaths: Array<string>, appName: string): Array<string> {
+  if (appName === constants.sharedValue) {
+    return formUtilsLibsPaths.filter((path) => getAppName(path) === constants.sharedValue);
+  }
+
+  return formUtilsLibsPaths.filter((path) => [appName, constants.sharedValue].includes(getAppName(path)));
+}
+
+export async function getFormUtilsDirectory(
+  tree: Tree,
+  appName: string,
+  options: GetFormUtilsDirectoryOptions = {},
+): Promise<string> {
   const formUtilsLibsPaths = getFormUtilsPaths(tree);
 
-  if (!formUtilsLibsPaths.length) {
-    const formUtilsAppDirectory = (
-      await selectProject(
-        tree,
-        'application',
-        "It's necessary to generate form utilities. What application should they be in?",
-        'formUtilsApp',
-      )
-    ).name;
+  if (!formUtilsLibsPaths.length && !options.formUtilsLibPath) {
+    const formUtilsAppDirectory =
+      options.formUtilsApp ||
+      (isInteractive()
+        ? (
+            await selectProject(
+              tree,
+              'application',
+              "It's necessary to generate form utilities. What application should they be in?",
+              'formUtilsApp',
+            )
+          ).name
+        : appName);
+
     await runFormUtilsGenerator(tree, { directory: formUtilsAppDirectory });
 
     return searchAliasPath(tree, getFormUtilsPaths(tree)[0]) as string;
   }
 
-  if (formUtilsLibsPaths.length > 1) {
-    if (appName === constants.sharedValue) {
-      const path = formUtilsLibsPaths.find((path) => getAppName(path) === constants.sharedValue) as string;
+  const choices =
+    options.formUtilsLibPath || formUtilsLibsPaths.length === 1
+      ? formUtilsLibsPaths
+      : getAvailableFormUtilsPaths(formUtilsLibsPaths, appName);
+  const libPath = await resolveChoice(options.formUtilsLibPath, {
+    name: 'library path',
+    message: 'Select the path of the library with the form utilities:',
+    choices,
+    optionName: 'formUtilsLibPath',
+  });
 
-      return searchAliasPath(tree, path) as string;
-    }
-
-    const availableLibsPaths = formUtilsLibsPaths.filter((path) =>
-      [appName, constants.sharedValue].includes(getAppName(path)),
-    );
-
-    formUtilsLibsPaths[0] = await new AutoComplete({
-      name: 'library path',
-      message: 'Select the path of the library with the form utilities:',
-      limit: 10,
-      choices: availableLibsPaths,
-    }).run();
-  }
-
-  return searchAliasPath(tree, formUtilsLibsPaths[0]) as string;
+  return searchAliasPath(tree, libPath) as string;
 }

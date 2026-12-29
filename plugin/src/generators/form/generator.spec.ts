@@ -31,11 +31,9 @@ const targetPath = `${utilsLibFormsRoot}/lib/forms`;
 
 describe('formGenerator', () => {
   let tree: Tree;
-  let autoCompleteRunMock: jest.Mock;
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    const { AutoComplete } = require('enquirer');
 
     // Add dummy library project to the tree
     tree.write(
@@ -57,8 +55,6 @@ describe('formGenerator', () => {
     );
 
     existsSyncMock.mockReturnValue(true);
-    autoCompleteRunMock = jest.fn().mockResolvedValue(utilsLibFormsRoot);
-    jest.mocked(AutoComplete).mockReturnValue({ run: autoCompleteRunMock });
 
     jest.mocked(formUtils.addFormUsage).mockResolvedValue(undefined);
     jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(utilsLibFormsRoot);
@@ -137,5 +133,25 @@ describe('formGenerator', () => {
 
     expect(tree.read(`${targetPath}/profile-settings.ts`, 'utf-8')).toBe('dummy content');
     expect(tree.read(`${targetPath}/index.ts`)).toBeNull();
+  });
+
+  it('uses explicit library paths and passes form utils options', async () => {
+    const { getNxLibsPaths } = jest.requireMock('../../shared/utils');
+
+    jest.mocked(getNxLibsPaths).mockReturnValueOnce(['libs/shared/ui', 'libs/web/shared/features']);
+    jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue('libs/shared/utils/form');
+
+    await formGenerator(tree, {
+      name: 'user',
+      libPath: 'libs/web/shared/features',
+      formUtilsLibPath: 'libs/shared/utils/form/src',
+      formUtilsApp: 'shared',
+    });
+
+    expect(tree.exists('libs/web/shared/features/lib/forms/user.ts')).toBe(true);
+    expect(formUtils.getFormUtilsDirectory).toHaveBeenCalledWith(tree, 'web', {
+      formUtilsLibPath: 'libs/shared/utils/form/src',
+      formUtilsApp: 'shared',
+    });
   });
 });

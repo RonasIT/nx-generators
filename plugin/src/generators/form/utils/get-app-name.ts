@@ -1,3 +1,5 @@
 export function getAppName(path: string): string {
-  return path.split('/')[1];
+  const normalizedPath = path.replace(/^\.\//, '').replace(/^libs\//, '');
+
+  return normalizedPath.split('/')[0];
 }

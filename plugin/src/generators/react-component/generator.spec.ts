@@ -71,4 +71,20 @@ describe('reactComponentGenerator', () => {
       placeholders: { fileName: 'main-feature' },
     });
   });
+
+  it('uses an explicit library path when several libraries are available', async () => {
+    jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(['libs/shared/ui', 'libs/shared/features']);
+
+    await reactComponentGenerator(tree, { name: 'MainFeature', libPath: 'libs/shared/features' });
+
+    expect(tree.exists('libs/shared/features/lib/component.tsx')).toBe(true);
+  });
+
+  it('rejects an explicit library path that is not available', async () => {
+    jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(['libs/shared/ui', 'libs/shared/features']);
+
+    await expect(
+      reactComponentGenerator(tree, { name: 'MainFeature', libPath: 'libs/shared/missing' }),
+    ).rejects.toThrow('Invalid value "libs/shared/missing" for --libPath.');
+  });
 });

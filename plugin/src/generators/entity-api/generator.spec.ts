@@ -4,12 +4,6 @@ import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { entityApiGenerator } from './generator';
 
-jest.mock('enquirer', () => ({
-  AutoComplete: jest.fn().mockImplementation(({ choices }) => ({
-    run: jest.fn().mockResolvedValue(choices[0]),
-  })),
-}));
-
 // getNxLibsPaths and searchAliasPath read tsconfig.base.json from disk, where the in-memory tree
 // used in tests has no files, so they're mocked with realistic values.
 jest.mock('../../shared/utils', () => ({
@@ -90,5 +84,47 @@ describe('entityApiGenerator', () => {
     // check that index.ts now contains export for the entity
     const indexContent = tree.read('libs/mobile/shared/data-access/api/src/lib/index.ts', 'utf-8');
     expect(indexContent).toContain(`export * from './user';`);
+  });
+
+  const multipleNxLibsPaths = [
+    'libs/mobile/shared/data-access/api/src',
+    'libs/mobile/shared/data-access/api-client/src',
+    'libs/mobile/shared/data-access/store/src',
+    'libs/web/shared/data-access/api/src',
+    'libs/web/shared/data-access/api-client/src',
+    'libs/web/shared/data-access/store/src',
+  ];
+
+  it('uses explicit library paths when several matching libraries exist', async () => {
+    const { getNxLibsPaths } = jest.requireMock('../../shared/utils');
+
+    jest.mocked(getNxLibsPaths).mockReturnValueOnce(multipleNxLibsPaths);
+
+    await entityApiGenerator(tree, {
+      name: 'user',
+      baseEndpoint: '/users',
+      apiLibPath: 'libs/web/shared/data-access/api/src',
+      apiClientLibPath: 'libs/web/shared/data-access/api-client/src',
+      storeLibPath: 'libs/web/shared/data-access/store/src',
+    });
+
+    expect(tree.exists('libs/web/shared/data-access/api/src/lib/user/api.ts')).toBe(true);
+    expect(tree.exists('libs/web/shared/data-access/api/src/lib/user/models/user.ts')).toBe(true);
+  });
+
+  it('rejects an explicit library path that is not available', async () => {
+    const { getNxLibsPaths } = jest.requireMock('../../shared/utils');
+
+    jest.mocked(getNxLibsPaths).mockReturnValueOnce(multipleNxLibsPaths);
+
+    await expect(
+      entityApiGenerator(tree, {
+        name: 'user',
+        baseEndpoint: '/users',
+        apiLibPath: 'libs/web/shared/data-access/missing/src',
+        apiClientLibPath: 'libs/web/shared/data-access/api-client/src',
+        storeLibPath: 'libs/web/shared/data-access/store/src',
+      }),
+    ).rejects.toThrow('Invalid value "libs/web/shared/data-access/missing/src" for --apiLibPath.');
   });
 });

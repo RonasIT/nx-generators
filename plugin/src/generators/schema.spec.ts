@@ -262,11 +262,24 @@ describe('generator schemas', () => {
 
   describe('required string options', () => {
     it.each([
+      ['react-component name', 'src/generators/react-component/schema.json', { name: '' }, { name: 'MyComponent' }],
       [
         'react-lib name',
         'src/generators/react-lib/schema.json',
         { name: '', type: 'ui' },
         { name: 'mylib', type: 'ui' },
+      ],
+      [
+        'entity-api name',
+        'src/generators/entity-api/schema.json',
+        { name: '', baseEndpoint: '/users' },
+        { name: 'user', baseEndpoint: '/users' },
+      ],
+      [
+        'entity-api baseEndpoint',
+        'src/generators/entity-api/schema.json',
+        { name: 'user', baseEndpoint: '' },
+        { name: 'user', baseEndpoint: '/users' },
       ],
     ])('%s rejects an empty string and accepts a valid value', (_, schemaPath, invalidOptions, validOptions) => {
       const validate = createAjv().compile(readSchema(path.join(pluginRoot, schemaPath)));

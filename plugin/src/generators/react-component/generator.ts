@@ -1,20 +1,18 @@
 import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
-import { appendFileContent, formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';
+import { appendFileContent, formatName, getNxLibsPaths, LibraryType, resolveChoice } from '../../shared/utils';
 import { ReactComponentGeneratorSchema } from './schema';
 
 export async function reactComponentGenerator(tree: Tree, options: ReactComponentGeneratorSchema): Promise<void> {
-  const { AutoComplete } = require('enquirer');
-
   const nxLibsPaths = getNxLibsPaths(tree, [LibraryType.FEATURES, LibraryType.UI]);
 
-  const libPath = await new AutoComplete({
+  const libPath = await resolveChoice(options.libPath, {
     name: 'library path',
     message: 'Enter the library path:',
-    limit: 10,
     choices: nxLibsPaths,
-  }).run();
+    optionName: 'libPath',
+  });
 
   const libRootPath = `${libPath}/lib`;
   const componentsPath = `${libRootPath}/components`;

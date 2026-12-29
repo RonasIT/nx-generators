@@ -7,13 +7,13 @@ type Data = Partial<Record<Key, string>>;
 
 export class CookieService {
   public static set(data: Data, options?: Cookies.CookieAttributes): void {
-    Object.entries(data).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(data)) {
       if (isNil(value)) {
         CookieService.remove([key as Key]);
       } else {
         Cookies.set(key, value, options);
       }
-    });
+    }
   }
 
   public static get(key: Key): string {

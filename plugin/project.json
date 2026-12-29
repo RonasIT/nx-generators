@@ -19,6 +19,7 @@
         "outputPath": "dist/nx-generators",
         "main": "plugin/src/index.ts",
         "tsConfig": "plugin/tsconfig.lib.json",
+        "generatePackageJson": false,
         "assets": [
           "plugin/*.md",
           {
@@ -39,6 +40,11 @@
           {
             "input": "./plugin",
             "glob": "generators.json",
+            "output": "."
+          },
+          {
+            "input": "./plugin",
+            "glob": "package.json",
             "output": "."
           },
           {

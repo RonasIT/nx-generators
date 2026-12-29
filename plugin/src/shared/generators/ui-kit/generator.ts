@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { getImportPathPrefix } from '../../utils';
@@ -79,6 +79,4 @@ export async function runUiKitGenerator(
       addDependenciesToPackageJson(tree, dependencies.form, {}, appPackagePath);
     }
   }
-
-  await formatFiles(tree);
 }

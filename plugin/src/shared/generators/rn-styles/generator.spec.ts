@@ -3,13 +3,7 @@ import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import {
-  addDependenciesMock,
-  assertFirstLine,
-  formatFilesMock,
-  generateFilesMock,
-  readJsonMock,
-} from '../../tests-utils';
+import { addDependenciesMock, assertFirstLine, generateFilesMock, readJsonMock } from '../../tests-utils';
 import * as configUtils from '../../utils/config-utils';
 import { runRNStylesGenerator } from './generator';
 
@@ -64,7 +58,6 @@ describe('runRNStylesGenerator', () => {
       {},
       `apps/${options.directory}/package.json`,
     );
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
   it('removes the jsx option from the library, as it has no components', async () => {

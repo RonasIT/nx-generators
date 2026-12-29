@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
@@ -31,8 +31,6 @@ export async function runApiClientGenerator(
   if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies['api-client'], {}, appPackagePath);
   }
-
-  await formatFiles(tree);
 
   console.info(`\nPlease set api endpoint in ${libPath}/shared/data-access/api-client/src/configuration.ts`);
 }

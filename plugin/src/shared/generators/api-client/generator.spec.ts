@@ -3,7 +3,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { addDependenciesMock, assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
+import { addDependenciesMock, assertFirstLine, generateFilesMock } from '../../tests-utils';
 import { runApiClientGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -64,8 +64,6 @@ describe('runApiClientGenerator', () => {
 
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, deps, {});
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, deps, {}, `apps/${appName}/package.json`);
-
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
 
     assertFirstLine(path.join(__dirname, 'lib-files'), appLibs, tree, {
       placeholders: {

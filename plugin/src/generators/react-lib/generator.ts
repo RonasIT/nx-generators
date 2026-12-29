@@ -136,7 +136,6 @@ async function generateReactLib(
     : await new AutoComplete({
         name: 'library type',
         message: 'Select the library type:',
-        limit: Object.values(LibraryType).length,
         choices: Object.values(LibraryType),
       }).run();
 

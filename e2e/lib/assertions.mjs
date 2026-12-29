@@ -78,7 +78,7 @@ export function assertExpoAppDependenciesAligned(workspace, appDirectory, packag
   const rootPackageJson = JSON.parse(readFileSync(path.join(workspace, 'package.json'), 'utf8'));
   const appPackageJson = JSON.parse(readFileSync(path.join(appRoot, 'package.json'), 'utf8'));
   const getDeclaredVersion = (packageJson, packageName) =>
-    ({ ...packageJson.dependencies, ...packageJson.devDependencies })[packageName];
+    packageJson.devDependencies?.[packageName] ?? packageJson.dependencies?.[packageName];
 
   for (const packageName of packageNames) {
     const rootVersion = getDeclaredVersion(rootPackageJson, packageName);

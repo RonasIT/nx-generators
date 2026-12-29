@@ -91,8 +91,8 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
   updateJson(tree, 'tsconfig.base.json', (tsConfig) => {
     const paths = tsConfig.compilerOptions.paths;
 
-    paths[`${stylesLibPath}/variables`] = [`libs/${options.directory}/shared/ui/styles/_variables.scss`];
-    paths[`${stylesLibPath}/global`] = [`libs/${options.directory}/shared/ui/styles/global.scss`];
+    paths[`${stylesLibPath}/variables`] = [`${stylesRoot}/_variables.scss`];
+    paths[`${stylesLibPath}/global`] = [`${stylesRoot}/global.scss`];
 
     return tsConfig;
   });

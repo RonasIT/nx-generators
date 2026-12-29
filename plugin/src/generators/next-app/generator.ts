@@ -60,7 +60,7 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   if (!existsSync(appRoot)) {
     runWithMinReleaseAgeDisabled(() => {
       execSync(
-        `npx nx g @nx/next:app ${options.name} --directory=apps/${options.directory} --tags="${tags.join(', ')}" --linter=none --appDir=true --style=scss --src=false --unitTestRunner=none --e2eTestRunner=none`,
+        `npx nx g @nx/next:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --appDir=true --style=scss --src=false --unitTestRunner=none --e2eTestRunner=none`,
         { stdio: 'inherit' },
       );
     });
@@ -144,7 +144,7 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
 
   addNxAppTag(tree, options.directory);
   addEslintRulesOverride(tree, {
-    files: [`apps/${options.directory}/**/*.{ts,tsx}`, `libs/${options.directory}/**/*.{ts,tsx}`],
+    files: [`${appRoot}/**/*.{ts,tsx}`, `libs/${options.directory}/**/*.{ts,tsx}`],
     rules: { 'react-native/no-raw-text': 'off' },
   });
   generateFiles(tree, path.join(__dirname, 'i18n'), i18nRoot, {

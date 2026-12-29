@@ -1,15 +1,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import * as path from 'node:path';
-import {
-  addDependenciesToPackageJson,
-  formatFiles,
-  generateFiles,
-  readJson,
-  removeDependenciesFromPackageJson,
-  Tree,
-  writeJson,
-} from '@nx/devkit';
+import { formatFiles, generateFiles, readJson, removeDependenciesFromPackageJson, Tree, writeJson } from '@nx/devkit';
 import { dependencies, devDependencies } from '../../shared/dependencies';
 import { BaseGeneratorType } from '../../shared/enums';
 import {
@@ -25,6 +17,7 @@ import {
 } from '../../shared/generators';
 import {
   addNxAppTag,
+  addRootAndAppDependencies,
   confirm,
   formatAppIdentifier,
   formatName,
@@ -142,8 +135,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   }
 
   // Add dependencies
-  addDependenciesToPackageJson(tree, dependencies['expo-app'], devDependencies['expo-app']);
-  addDependenciesToPackageJson(tree, dependencies['expo-app'], devDependencies['expo-app'], appPackagePath);
+  addRootAndAppDependencies(tree, appRoot, dependencies['expo-app'], devDependencies['expo-app']);
 
   removeDefaultPluginOptions(tree);
 

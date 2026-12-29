@@ -1,8 +1,8 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
+import { generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { getImportPathPrefix } from '../../utils';
+import { addRootAndAppDependencies, getImportPathPrefix } from '../../utils';
 
 export async function runUiKitGenerator(
   tree: Tree,
@@ -14,7 +14,6 @@ export async function runUiKitGenerator(
   const uiKitRoot = `${libRoot}/shared/ui/ui-kit/src`;
 
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
-  const appPackagePath = `${appRoot}/package.json`;
   const appLayoutPath = `${appRoot}/app`;
   const toastServicePath = `${libRoot}/shared/utils/toast-service/src`;
   const uiKitIndexPath = `${uiKitRoot}/index.ts`;
@@ -63,17 +62,9 @@ export async function runUiKitGenerator(
   generateFiles(tree, path.join(__dirname, 'toast-service-files'), toastServicePath, {});
 
   // Add dependencies
-  addDependenciesToPackageJson(tree, dependencies['ui-kit'], {});
+  addRootAndAppDependencies(tree, appRoot, dependencies['ui-kit']);
 
   if (options.withFormUtils) {
-    addDependenciesToPackageJson(tree, dependencies.form, {});
-  }
-
-  if (tree.exists(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies['ui-kit'], {}, appPackagePath);
-
-    if (options.withFormUtils) {
-      addDependenciesToPackageJson(tree, dependencies.form, {}, appPackagePath);
-    }
+    addRootAndAppDependencies(tree, appRoot, dependencies.form);
   }
 }

@@ -1,10 +1,10 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
+import { formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { getImportPathPrefix, searchAliasPath } from '../../utils';
+import { addRootAndAppDependencies, getImportPathPrefix, searchAliasPath } from '../../utils';
 import { AuthGeneratorSchema } from './schema';
 
 const updateStore = (tree: Tree, libRoot: string): void => {
@@ -76,8 +76,6 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema)
     );
   }
 
-  const appPackagePath = `${appRoot}/package.json`;
-
   generateFiles(tree, path.join(__dirname, 'common-files'), libRoot, {
     ...options,
     libPath,
@@ -90,20 +88,11 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema)
 
   updateStore(tree, libRoot);
 
-  // Add dependencies to root package.json
-  addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth);
+  // Add dependencies
+  addRootAndAppDependencies(tree, appRoot, dependencies.auth, devDependencies.auth);
 
   if (options.type === BaseGeneratorType.NEXT_APP) {
-    addDependenciesToPackageJson(tree, dependencies['next-auth'], devDependencies['next-auth']);
-  }
-
-  // Add dependencies to app package.json
-  if (tree.exists(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth, appPackagePath);
-
-    if (options.type === BaseGeneratorType.NEXT_APP) {
-      addDependenciesToPackageJson(tree, dependencies['next-auth'], devDependencies['next-auth'], appPackagePath);
-    }
+    addRootAndAppDependencies(tree, appRoot, dependencies['next-auth'], devDependencies['next-auth']);
   }
 
   await formatFiles(tree);

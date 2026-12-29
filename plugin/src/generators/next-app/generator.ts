@@ -10,7 +10,6 @@ import {
   Tree,
   updateJson,
 } from '@nx/devkit';
-import { isBoolean } from 'lodash';
 import { dependencies, devDependencies } from '../../shared/dependencies';
 import { BaseGeneratorType } from '../../shared/enums';
 import {
@@ -44,11 +43,9 @@ import { NextAppGeneratorSchema } from './schema';
 
 export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSchema): Promise<GeneratorCallback> {
   const shouldGenerateApiClientLib =
-    options.withStore &&
-    (isBoolean(options.withApiClient) ? options.withApiClient : await confirm('Do you want to create api client lib?'));
+    options.withStore && (options.withApiClient ?? (await confirm('Do you want to create api client lib?')));
   const shouldGenerateAuthLibs =
-    shouldGenerateApiClientLib &&
-    (isBoolean(options.withAuth) ? options.withAuth : await confirm('Do you want to create auth lib?'));
+    shouldGenerateApiClientLib && (options.withAuth ?? (await confirm('Do you want to create auth lib?')));
 
   const appRoot = `apps/${options.directory}`;
   const i18nRoot = `i18n/${options.directory}`;

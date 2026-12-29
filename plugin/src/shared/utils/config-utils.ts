@@ -20,9 +20,7 @@ export const readConstraints = (tree: Tree): Array<Constraint> => {
     throw new Error(`Nx module boundaries constraints config not found: ${constraintsConfigPath}`);
   }
 
-  const config = readJson(tree, constraintsConfigPath);
-
-  return config as Array<Constraint>;
+  return readJson(tree, constraintsConfigPath);
 };
 
 export const writeConstraints = (tree: Tree, constraints: Array<Constraint>): void => {

@@ -36,13 +36,7 @@ describe('runStorageGenerator', () => {
     expect(calledSourcePath).toBe(path.join(__dirname, 'lib-files'));
     expect(calledDestPath).toBe(`libs/${options.directory}`);
 
-    expect(calledVars).toMatchObject({
-      name: options.name,
-      directory: options.directory,
-      formatName: expect.any(Function),
-      formatAppIdentifier: expect.any(Function),
-      libPath: expect.any(String),
-    });
+    expect(calledVars).toEqual(options);
 
     assertFirstLine(calledSourcePath, calledDestPath, tree);
   });

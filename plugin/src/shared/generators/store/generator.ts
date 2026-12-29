@@ -2,7 +2,6 @@ import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, GeneratorCallback, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { formatName, formatAppIdentifier, getImportPathPrefix } from '../../utils';
 import { StoreGeneratorSchema } from './schema';
 
 export async function runStoreGenerator(
@@ -11,7 +10,6 @@ export async function runStoreGenerator(
 ): Promise<GeneratorCallback | undefined> {
   const appRoot = `apps/${options.directory}`;
   const libRoot = `libs/${options.directory}`;
-  const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
   // Generate shared libs
   const installLibPackages = await reactLibGenerator(tree, {
@@ -23,12 +21,7 @@ export async function runStoreGenerator(
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  generateFiles(tree, path.join(__dirname, `${options.baseGeneratorType}/lib-files`), libRoot, {
-    ...options,
-    formatName,
-    formatAppIdentifier,
-    libPath,
-  });
+  generateFiles(tree, path.join(__dirname, `${options.baseGeneratorType}/lib-files`), libRoot, {});
 
   // Add dependencies
   addDependenciesToPackageJson(tree, dependencies.store, {});

@@ -5,9 +5,7 @@ export default async function (tree: Tree): Promise<void> {
   const projectRoot = `.`;
   const templateSource = path.join(__dirname, 'files');
 
-  generateFiles(tree, templateSource, projectRoot, {
-    tmpl: '',
-  });
+  generateFiles(tree, templateSource, projectRoot, {});
 
   await formatFiles(tree);
 }

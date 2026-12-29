@@ -3,7 +3,7 @@ import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { formatName, formatAppIdentifier, getImportPathPrefix } from '../../utils';
+import { getImportPathPrefix } from '../../utils';
 
 export async function runApiClientGenerator(
   tree: Tree,
@@ -20,8 +20,6 @@ export async function runApiClientGenerator(
 
   generateFiles(tree, path.join(__dirname, '/lib-files'), libRoot, {
     ...options,
-    formatName,
-    formatAppIdentifier,
     libPath,
   });
 

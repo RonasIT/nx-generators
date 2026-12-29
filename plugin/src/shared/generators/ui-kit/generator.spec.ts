@@ -115,7 +115,6 @@ describe('runUiKitGenerator', () => {
     const formTargetDir = `libs/${options.directory}/shared/ui/ui-kit/src`;
 
     assertFirstLine(formTemplateDir, formTargetDir, tree, {
-      placeholders: { ...options, libPath },
       ignoreFiles: ['index.ts.template'],
     });
 

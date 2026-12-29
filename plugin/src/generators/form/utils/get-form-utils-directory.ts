@@ -10,15 +10,15 @@ import {
 } from '../../../shared/utils';
 import { getAppName } from './get-app-name';
 
-function getFormUtilsPaths(): Array<string> {
-  const utilsLibsPaths = getNxLibsPaths([LibraryType.UTILS]);
+function getFormUtilsPaths(tree: Tree): Array<string> {
+  const utilsLibsPaths = getNxLibsPaths(tree, [LibraryType.UTILS]);
 
   return searchNxLibsPaths(utilsLibsPaths, 'utils/form/src', 'endsWith');
 }
 
 export async function getFormUtilsDirectory(tree: Tree, appName: string): Promise<string> {
   const { AutoComplete } = require('enquirer');
-  const formUtilsLibsPaths = getFormUtilsPaths();
+  const formUtilsLibsPaths = getFormUtilsPaths(tree);
 
   if (!formUtilsLibsPaths.length) {
     const formUtilsAppDirectory = (
@@ -30,14 +30,14 @@ export async function getFormUtilsDirectory(tree: Tree, appName: string): Promis
     ).name;
     await runFormUtilsGenerator(tree, { directory: formUtilsAppDirectory });
 
-    return searchAliasPath(getFormUtilsPaths()[0]) as string;
+    return searchAliasPath(tree, getFormUtilsPaths(tree)[0]) as string;
   }
 
   if (formUtilsLibsPaths.length > 1) {
     if (appName === constants.sharedValue) {
       const path = formUtilsLibsPaths.find((path) => getAppName(path) === constants.sharedValue) as string;
 
-      return searchAliasPath(path) as string;
+      return searchAliasPath(tree, path) as string;
     }
 
     const availableLibsPaths = formUtilsLibsPaths.filter((path) =>
@@ -52,5 +52,5 @@ export async function getFormUtilsDirectory(tree: Tree, appName: string): Promis
     }).run();
   }
 
-  return searchAliasPath(formUtilsLibsPaths[0]) as string;
+  return searchAliasPath(tree, formUtilsLibsPaths[0]) as string;
 }

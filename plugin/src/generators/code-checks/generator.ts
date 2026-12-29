@@ -26,8 +26,8 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
   runNxAddCommand('@nx/eslint-plugin');
 
   // Configure pre-commit hook (husky requires a local .git directory)
-  if (!existsSync(path.join(process.cwd(), '.git'))) {
-    execSync('git init', { stdio: 'inherit' });
+  if (!existsSync(path.join(tree.root, '.git'))) {
+    execSync('git init', { stdio: 'inherit', cwd: tree.root });
   }
 
   updateJson(tree, 'package.json', (packageJson) => {

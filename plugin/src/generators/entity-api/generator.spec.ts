@@ -10,8 +10,8 @@ jest.mock('enquirer', () => ({
   })),
 }));
 
-// getNxLibsPaths normally resolves libraries from the real tsconfig.base.json on disk,
-// which doesn't reflect the in-memory tree used in tests, so it's mocked with realistic paths.
+// getNxLibsPaths and searchAliasPath read tsconfig.base.json from disk, where the in-memory tree
+// used in tests has no files, so they're mocked with realistic values.
 jest.mock('../../shared/utils', () => ({
   ...jest.requireActual('../../shared/utils'),
   getNxLibsPaths: jest.fn(() => [
@@ -19,6 +19,7 @@ jest.mock('../../shared/utils', () => ({
     'libs/mobile/shared/data-access/api-client/src',
     'libs/mobile/shared/data-access/store/src',
   ]),
+  searchAliasPath: jest.fn((_tree, input) => input.replace(/^libs/, '@proj').replace(/\/src$/, '')),
 }));
 
 jest.mock('ts-morph', () => {

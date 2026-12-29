@@ -4,10 +4,10 @@ import { IndentationText, Project, QuoteKind, StructureKind, SyntaxKind } from '
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { formatAppIdentifier, formatName, getImportPathPrefix, normalizeLibPath, searchAliasPath } from '../../utils';
+import { formatAppIdentifier, formatName, getImportPathPrefix, searchAliasPath } from '../../utils';
 import { AuthGeneratorSchema } from './schema';
 
-const updateStore = (tree: Tree, libRoot: string, workspaceRoot = process.cwd()): void => {
+const updateStore = (tree: Tree, libRoot: string): void => {
   const project = new Project({
     useInMemoryFileSystem: true,
     manipulationSettings: {
@@ -24,14 +24,8 @@ const updateStore = (tree: Tree, libRoot: string, workspaceRoot = process.cwd())
   }
 
   const store = project.createSourceFile('store.ts', storeContent);
-  const apiAlias = searchAliasPath(
-    normalizeLibPath(path.relative(workspaceRoot, path.join(workspaceRoot, libRoot, 'shared/data-access/api/src'))),
-    workspaceRoot,
-  );
-  const authAlias = searchAliasPath(
-    normalizeLibPath(path.relative(workspaceRoot, path.join(workspaceRoot, libRoot, 'shared/data-access/auth/src'))),
-    workspaceRoot,
-  );
+  const apiAlias = searchAliasPath(tree, `${libRoot}/shared/data-access/api/src`);
+  const authAlias = searchAliasPath(tree, `${libRoot}/shared/data-access/auth/src`);
 
   if (!apiAlias) {
     throw new Error('Could not find API library.');
@@ -65,7 +59,7 @@ const updateStore = (tree: Tree, libRoot: string, workspaceRoot = process.cwd())
   tree.write(storePath, store.getFullText());
 };
 
-export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema, workspaceRoot = process.cwd()) {
+export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema) {
   const appRoot = `apps/${options.directory}`;
   const libRoot = `libs/${options.directory}`;
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
@@ -96,7 +90,7 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema,
     generateFiles(tree, path.join(__dirname, '/next-app-files'), appRoot, { libPath });
   }
 
-  updateStore(tree, libRoot, workspaceRoot);
+  updateStore(tree, libRoot);
 
   // Add dependencies to root package.json
   addDependenciesToPackageJson(tree, dependencies.auth, devDependencies.auth);

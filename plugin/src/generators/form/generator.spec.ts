@@ -11,6 +11,11 @@ import {
 import formGenerator from './generator';
 import * as formUtils from './utils';
 
+jest.mock('../../shared/utils', () => ({
+  ...jest.requireActual('../../shared/utils'),
+  getNxLibsPaths: jest.fn(() => ['libs/shared/form-utils']),
+}));
+
 jest.mock('./utils', () => {
   const original = jest.requireActual('./utils');
 

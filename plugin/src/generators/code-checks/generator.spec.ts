@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { Tree, readJson, readNxJson, updateNxJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';
@@ -108,6 +109,12 @@ describe('codeChecksGenerator (integration)', () => {
     await codeChecksGenerator(tree, { name: 'my-app' });
 
     expect(readNxJson(tree)?.plugins).toEqual(['@nx/eslint/plugin']);
+  });
+
+  it('creates the git repository in the workspace root', async () => {
+    await codeChecksGenerator(tree, { name: 'my-app' });
+
+    expect(execSync).toHaveBeenCalledWith('git init', { stdio: 'inherit', cwd: tree.root });
   });
 
   it('creates .prettierignore with only the ignored paths when the workspace has none', async () => {

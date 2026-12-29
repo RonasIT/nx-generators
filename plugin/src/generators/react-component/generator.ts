@@ -7,7 +7,7 @@ import { ReactComponentGeneratorSchema } from './schema';
 export async function reactComponentGenerator(tree: Tree, options: ReactComponentGeneratorSchema): Promise<void> {
   const { AutoComplete } = require('enquirer');
 
-  const nxLibsPaths = getNxLibsPaths([LibraryType.FEATURES, LibraryType.UI]);
+  const nxLibsPaths = getNxLibsPaths(tree, [LibraryType.FEATURES, LibraryType.UI]);
 
   const libPath = await new AutoComplete({
     name: 'library path',

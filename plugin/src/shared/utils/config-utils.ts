@@ -71,10 +71,7 @@ export const getImportPathPrefix = (tree: Tree): string => {
 };
 
 export const getWorkspaceScope = (tree: Tree, name?: string): string => {
-  const root = tree.root || process.cwd();
-  const base = name || path.basename(root) || path.basename(process.cwd());
-
-  return names(base).fileName;
+  return names(name || path.basename(tree.root)).fileName;
 };
 
 export const getRootPackageName = (scope: string): string => `@${scope}/source`;

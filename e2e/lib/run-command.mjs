@@ -7,7 +7,7 @@ export function setupEnv() {
   process.env.npm_config_yes = 'true';
 }
 
-export function run(command, options = {}) {
+export function run(command, options) {
   lastCommand = command;
   const start = Date.now();
   console.log(`==> ${command}`);
@@ -21,7 +21,7 @@ export function run(command, options = {}) {
   }
 }
 
-export function runCapture(command, options = {}) {
+export function runCapture(command, options) {
   lastCommand = command;
   const start = Date.now();
   console.log(`==> ${command}`);

@@ -18,6 +18,10 @@ function fileNameMatchesIgnorePattern(fileName: string, pattern: string): boolea
   return new RegExp(`^${regexSource}$`).test(fileName);
 }
 
+function replacePlaceholder(text: string, key: string, value: string): string {
+  return text.replace(new RegExp(`<%=\\s*${key}\\s*%>|__${key}__`, 'g'), value);
+}
+
 interface AssertFirstLineOptions {
   placeholders?: Record<string, string>;
   /** Basename match, or glob with `*` (e.g. `*.ttf`). */
@@ -56,8 +60,7 @@ export function assertFirstLine(
 
       // Substitute placeholders in first line
       Object.entries(placeholders).forEach(([key, value]) => {
-        expectedFirstLine = expectedFirstLine.replace(new RegExp(`<%=\\s*${key}\\s*%>`, 'g'), value);
-        expectedFirstLine = expectedFirstLine.replace(new RegExp(`__${key}__`, 'g'), value);
+        expectedFirstLine = replacePlaceholder(expectedFirstLine, key, value);
       });
 
       // Check for unresolved placeholders in expected line
@@ -116,10 +119,7 @@ export function mockGenerateFiles(
 
         if (templateVars) {
           Object.entries(templateVars).forEach(([key, value]) => {
-            const regex1 = new RegExp(`<%=\\s*${key}\\s*%>`, 'g');
-            const regex2 = new RegExp(`__${key}__`, 'g');
-            content = content.replace(regex1, value);
-            content = content.replace(regex2, value);
+            content = replacePlaceholder(content, key, value);
           });
         }
 

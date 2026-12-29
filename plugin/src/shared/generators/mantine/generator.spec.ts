@@ -169,7 +169,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
       expect.objectContaining({ title: expect.stringContaining('already set up') }),
     );
 
-    const layoutContent = tree.read(layoutPath, 'utf-8') as string;
+    const layoutContent = tree.read(layoutPath, 'utf-8');
 
     expect(layoutContent?.match(/<MantineProvider/g)).toHaveLength(1);
   });
@@ -225,7 +225,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
     await runMantineGenerator(tree, { directory });
     await runMantineGenerator(tree, { directory });
 
-    const indexDtsContent = tree.read(`${appRoot}/index.d.ts`, 'utf-8') as string;
+    const indexDtsContent = tree.read(`${appRoot}/index.d.ts`, 'utf-8');
     const occurrences = indexDtsContent?.match(/declare module '@proj\/web\/shared\/ui\/styles\/global';/g);
 
     expect(occurrences).toHaveLength(1);

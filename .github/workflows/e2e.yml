@@ -19,7 +19,13 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '26'
-          cache: 'npm'
+
+      # Not setup-node's cache: Test shares its key and saves it first, without the packages of the generated workspace
+      - name: Cache npm packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: e2e-npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'plugin/src/shared/dependencies.ts') }}
 
       - name: Install dependencies
         run: npm ci

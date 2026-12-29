@@ -28,16 +28,12 @@ jest.mock('enquirer', () => ({
 jest.mock('../../shared/generators/next-tests/workspace', () => ({ configureTestWorkspace: jest.fn() }));
 jest.mock('../../shared/generators/next-tests/suites', () => ({ scaffoldTestSuite: jest.fn() }));
 
-jest.mock('../../shared/utils', () => {
-  const actualUtils = jest.requireActual('../../shared/utils');
-
-  return {
-    ...actualUtils,
-    confirm: jest.fn(),
-    askQuestion: jest.fn(),
-    selectProject: jest.fn(),
-  };
-});
+jest.mock('../../shared/utils', () => ({
+  ...jest.requireActual('../../shared/utils'),
+  confirm: jest.fn(),
+  askQuestion: jest.fn(),
+  selectProject: jest.fn(),
+}));
 
 jest.mock('@nx/devkit', () => ({
   generateFiles: jest.fn((tree, src, dest, vars) => {

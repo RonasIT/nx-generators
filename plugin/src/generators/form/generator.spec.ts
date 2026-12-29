@@ -16,15 +16,11 @@ jest.mock('../../shared/utils', () => ({
   getNxLibsPaths: jest.fn(() => ['libs/shared/form-utils']),
 }));
 
-jest.mock('./utils', () => {
-  const original = jest.requireActual('./utils');
-
-  return {
-    ...original,
-    addFormUsage: jest.fn(),
-    getFormUtilsDirectory: jest.fn(),
-  };
-});
+jest.mock('./utils', () => ({
+  ...jest.requireActual('./utils'),
+  addFormUsage: jest.fn(),
+  getFormUtilsDirectory: jest.fn(),
+}));
 
 const utilsLibFormsRoot = 'libs/shared/form-utils';
 const targetPath = `${utilsLibFormsRoot}/lib/forms`;

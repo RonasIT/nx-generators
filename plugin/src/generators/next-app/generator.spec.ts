@@ -20,29 +20,21 @@ import * as nuqsGenerator from '../nuqs';
 import { sentryGenerator } from '../sentry/generator';
 import { nextAppGenerator } from './generator';
 
-jest.mock('../../shared/generators', () => {
-  const actual = jest.requireActual('../../shared/generators');
+jest.mock('../../shared/generators', () => ({
+  ...jest.requireActual('../../shared/generators'),
+  runApiClientGenerator: jest.fn(),
+  runAuthGenerator: jest.fn(),
+  runI18nNextGenerator: jest.fn(),
+  runNavigationUtilsGenerator: jest.fn(),
+  runStoreGenerator: jest.fn(),
+  runFormUtilsGenerator: jest.fn(),
+  runMantineGenerator: jest.fn(),
+}));
 
-  return {
-    ...actual,
-    runApiClientGenerator: jest.fn(),
-    runAuthGenerator: jest.fn(),
-    runI18nNextGenerator: jest.fn(),
-    runNavigationUtilsGenerator: jest.fn(),
-    runStoreGenerator: jest.fn(),
-    runFormUtilsGenerator: jest.fn(),
-    runMantineGenerator: jest.fn(),
-  };
-});
-
-jest.mock('../nuqs', () => {
-  const actual = jest.requireActual('../nuqs');
-
-  return {
-    ...actual,
-    runNuqsGenerator: jest.fn(),
-  };
-});
+jest.mock('../nuqs', () => ({
+  ...jest.requireActual('../nuqs'),
+  runNuqsGenerator: jest.fn(),
+}));
 
 jest.mock('../lib-tags/generator', () => ({ libTagsGenerator: jest.fn() }));
 jest.mock('../sentry/generator', () => ({ sentryGenerator: jest.fn() }));

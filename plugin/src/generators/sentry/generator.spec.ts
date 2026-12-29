@@ -17,15 +17,11 @@ import * as sentryUtils from './utils';
 import { generateSentryExpo } from './utils/generate-sentry-expo';
 import { generateSentryNext } from './utils/generate-sentry-next';
 
-jest.mock('../../shared/utils', () => {
-  const actual = jest.requireActual('../../shared/utils');
-
-  return {
-    ...actual,
-    selectProject: jest.fn(),
-    getAppFrameworkName: jest.fn(),
-  };
-});
+jest.mock('../../shared/utils', () => ({
+  ...jest.requireActual('../../shared/utils'),
+  selectProject: jest.fn(),
+  getAppFrameworkName: jest.fn(),
+}));
 
 jest.mock('./utils', () => ({
   generateSentryNext: jest.fn(),

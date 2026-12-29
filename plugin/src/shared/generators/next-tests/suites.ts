@@ -113,7 +113,7 @@ export function scaffoldTestSuite(tree: Tree, options: SuiteOptions): boolean {
   const config = `${root}/${suite === 'e2e' ? 'playwright.config.mts' : 'vite.config.mts'}`;
   const hasConfig = tree.exists(config);
 
-  if (tree.exists(`${root}/tests`) && tree.isFile(`${root}/tests`)) {
+  if (tree.isFile(`${root}/tests`)) {
     return conflict(suite, projectName, `the file ${root}/tests prevents creating the tests directory.`);
   }
 

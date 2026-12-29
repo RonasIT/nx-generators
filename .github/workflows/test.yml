@@ -6,7 +6,6 @@ on:
   push:
     branches: [main]
 
-# A new push to a pull request cancels its previous run; every push to main runs to the end
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true

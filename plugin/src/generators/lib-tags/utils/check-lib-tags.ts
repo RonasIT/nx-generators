@@ -63,25 +63,25 @@ const verifyLibraryTag = ({ project, tree, tag, tagType, context, ruleNotFoundCa
 
     project = readProjectConfiguration(tree, project.name as string);
 
-    const tag = getTagFromLibPath(project.root, tagType);
+    const tagFromLibPath = getTagFromLibPath(project.root, tagType);
 
     if (tagType === 'type') {
-      const typeTagRule = readConstraints(tree).find((rule) => rule.sourceTag === `type:${tag}`);
+      const typeTagRule = readConstraints(tree).find((rule) => rule.sourceTag === `type:${tagFromLibPath}`);
 
       if (!typeTagRule) {
         throw new Error(
-          `Missing type tag rule for ${tag}. Please add it to the Nx module boundaries constraints config.`,
+          `Missing type tag rule for ${tagFromLibPath}. Please add it to the Nx module boundaries constraints config.`,
         );
       }
     }
 
     updateProjectConfiguration(tree, project.name as string, {
       ...project,
-      tags: [...(project.tags || []), `${tagType}:${tag}`],
+      tags: [...(project.tags || []), `${tagType}:${tagFromLibPath}`],
     });
 
     if (tagType === 'scope') {
-      addNxScopeTag(tree, tag);
+      addNxScopeTag(tree, tagFromLibPath);
     }
   }
 };

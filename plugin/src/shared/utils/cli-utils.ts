@@ -65,7 +65,7 @@ export const searchNxLibsPaths = (
   input: string,
   method: 'includes' | 'startsWith' | 'endsWith' = 'includes',
 ): Array<string> => {
-  return paths.filter((path) => path[method](input));
+  return paths.filter((libPath) => libPath[method](input));
 };
 
 export const searchAliasPath = (tree: Tree, input: string): string | undefined => {
@@ -74,14 +74,14 @@ export const searchAliasPath = (tree: Tree, input: string): string | undefined =
   return Object.keys(libs).find((key) => libs[key][0].includes(input));
 };
 
-export const updateFileContent = (path: string, updater: (fileContent: string) => string, tree: Tree): void => {
-  const fileContent = tree.read(path, 'utf-8');
+export const updateFileContent = (filePath: string, updater: (fileContent: string) => string, tree: Tree): void => {
+  const fileContent = tree.read(filePath, 'utf-8');
 
-  tree.write(path, updater(fileContent || ''));
+  tree.write(filePath, updater(fileContent || ''));
 };
 
-export const appendFileContent = (path: string, endContent: string, tree: Tree): void => {
-  updateFileContent(path, (fileContent) => fileContent + endContent, tree);
+export const appendFileContent = (filePath: string, endContent: string, tree: Tree): void => {
+  updateFileContent(filePath, (fileContent) => fileContent + endContent, tree);
 };
 
 export const getProjectsDetails = (tree: Tree, projectType: ProjectType): Array<{ name: string; path: string }> =>

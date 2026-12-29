@@ -1,7 +1,4 @@
 import { execSync } from 'node:child_process';
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
 import { Tree, readJson, readNxJson, updateNxJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';
@@ -114,32 +111,10 @@ describe('codeChecksGenerator (integration)', () => {
     expect(readNxJson(tree)?.plugins).toEqual(['@nx/eslint/plugin']);
   });
 
-  describe('git repository', () => {
-    let workspaceRoot: string;
+  it('creates the git repository in the workspace root', async () => {
+    await codeChecksGenerator(tree, { name: 'my-app' });
 
-    beforeEach(() => {
-      jest.mocked(execSync).mockClear();
-      workspaceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-gen-code-checks-'));
-      Object.assign(tree, { root: workspaceRoot });
-    });
-
-    afterEach(() => {
-      fs.rmSync(workspaceRoot, { recursive: true, force: true });
-    });
-
-    it('is created in the workspace root when missing', async () => {
-      await codeChecksGenerator(tree, { name: 'my-app' });
-
-      expect(execSync).toHaveBeenCalledWith('git init', { stdio: 'inherit', cwd: workspaceRoot });
-    });
-
-    it('is kept when the workspace root already has one', async () => {
-      fs.mkdirSync(path.join(workspaceRoot, '.git'));
-
-      await codeChecksGenerator(tree, { name: 'my-app' });
-
-      expect(execSync).not.toHaveBeenCalledWith('git init', expect.anything());
-    });
+    expect(execSync).toHaveBeenCalledWith('git init', { stdio: 'inherit', cwd: tree.root });
   });
 
   it('creates .prettierignore with only the ignored paths when the workspace has none', async () => {

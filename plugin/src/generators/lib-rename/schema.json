@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Lib rename utility",
+  "$id": "LibRename",
   "title": "Library rename utility",
   "description": "Renames an existing library and updates imports",
   "type": "object",

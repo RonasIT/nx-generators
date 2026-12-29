@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Navigation utils",
+  "$id": "NavigationUtils",
   "title": "Navigation utilities generator",
   "description": "Creates basic utilities for navigation",
   "type": "object",

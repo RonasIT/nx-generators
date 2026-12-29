@@ -110,6 +110,25 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalled();
   });
 
+  it('defaults optional feature flags before rendering templates', async () => {
+    existsSyncMock.mockReturnValue(true);
+
+    await nextAppGenerator(tree, { name: optionsBase.name, directory: optionsBase.directory });
+
+    expect(generateFilesMock).toHaveBeenCalledWith(
+      tree,
+      path.join(__dirname, 'files'),
+      `apps/${optionsBase.directory}`,
+      expect.objectContaining({
+        withStore: false,
+        withFormUtils: false,
+        withSentry: false,
+        withNuqs: false,
+        withMantine: false,
+      }),
+    );
+  });
+
   it('skips api client creation if withApiClient is false', async () => {
     existsSyncMock.mockReturnValue(true);
 

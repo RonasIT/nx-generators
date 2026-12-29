@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Lib remove utility",
+  "$id": "LibRemove",
   "title": "Library remove utility",
   "description": "Removes a library",
   "type": "object",

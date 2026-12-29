@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Lib move utility",
+  "$id": "LibMove",
   "title": "Library move utility",
   "description": "Moves a library to a new destination",
   "type": "object",

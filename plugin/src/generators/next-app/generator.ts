@@ -43,6 +43,12 @@ import { sentryGenerator } from '../sentry/generator';
 import { NextAppGeneratorSchema } from './schema';
 
 export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSchema): Promise<GeneratorCallback> {
+  options.withStore ??= false;
+  options.withFormUtils ??= false;
+  options.withSentry ??= false;
+  options.withNuqs ??= false;
+  options.withMantine ??= false;
+
   const shouldGenerateApiClientLib =
     options.withStore &&
     (isBoolean(options.withApiClient) ? options.withApiClient : await confirm('Do you want to create api client lib?'));

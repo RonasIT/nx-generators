@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "Sentry",
-  "title": "",
+  "title": "Sentry generator",
+  "description": "Creates Sentry integration for an Expo or Next.js application",
   "type": "object",
   "properties": {
     "directory": {
       "type": "string",
-      "description": "The directory name of the app in the 'apps/' folder",
-      "default": ""
+      "description": "The directory name of the app in the 'apps/' folder"
     },
     "dsn": {
       "type": "string",
@@ -15,5 +15,6 @@
       "x-prompt": "What is your Sentry DSN?"
     }
   },
-  "required": []
+  "required": [],
+  "additionalProperties": false
 }

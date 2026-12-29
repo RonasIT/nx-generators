@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "NextApp",
-  "title": "",
+  "title": "Next.js app generator",
+  "description": "Generates and configures a Next.js app",
   "type": "object",
   "properties": {
     "name": {
@@ -61,5 +62,6 @@
       "x-prompt": "Do you want to create a UI-kit library, based on Mantine theme and components?"
     }
   },
-  "required": ["name", "directory", "withSentry", "withNuqs", "withMantine"]
+  "required": ["name", "directory"],
+  "additionalProperties": false
 }

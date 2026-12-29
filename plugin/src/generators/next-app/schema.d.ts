@@ -1,11 +1,11 @@
 export interface NextAppGeneratorSchema {
   name: string;
   directory: string;
-  withStore: boolean;
+  withStore?: boolean;
+  withFormUtils?: boolean;
+  withSentry?: boolean;
+  withNuqs?: boolean;
   withApiClient?: boolean;
   withAuth?: boolean;
-  withFormUtils: boolean;
-  withSentry: boolean;
-  withNuqs: boolean;
-  withMantine: boolean;
+  withMantine?: boolean;
 }

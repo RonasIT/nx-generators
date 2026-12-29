@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "Store",
-  "title": "",
+  "title": "Store generator",
+  "description": "Installs and configures a Redux store for an Expo or Next.js application",
   "type": "object",
   "properties": {
     "directory": {
       "type": "string",
       "description": "Directory of the app (folder inside apps/)",
-      "default": "",
       "$default": {
         "$source": "argv",
         "index": 0
@@ -16,12 +16,13 @@
     "baseGeneratorType": {
       "type": "string",
       "description": "Base generator type (Expo or Next.js)",
-      "default": "",
       "$default": {
         "$source": "argv",
         "index": 1
-      }
+      },
+      "enum": ["expo-app", "next-app"]
     }
   },
-  "required": []
+  "required": ["directory", "baseGeneratorType"],
+  "additionalProperties": false
 }

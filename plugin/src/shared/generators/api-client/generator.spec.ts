@@ -54,7 +54,7 @@ describe('runApiClientGenerator', () => {
 
     expect(generateFilesMock).toHaveBeenCalledWith(
       tree,
-      path.join(__dirname, '/lib-files'),
+      path.join(__dirname, 'lib-files'),
       appLibs,
       expect.objectContaining({
         name: appName,

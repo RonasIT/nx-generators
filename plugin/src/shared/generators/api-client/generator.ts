@@ -18,7 +18,7 @@ export async function runApiClientGenerator(
 
   const appPackagePath = `${appRoot}/package.json`;
 
-  generateFiles(tree, path.join(__dirname, '/lib-files'), libRoot, {
+  generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     libPath,
   });

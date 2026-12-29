@@ -46,7 +46,7 @@ describe('runNavigationUtilsGenerator', () => {
       name: 'navigation',
     });
 
-    expect(generateFilesMock).toHaveBeenCalledWith(tree, path.join(__dirname, `/${navigationLibFiles}`), libsPath, {});
+    expect(generateFilesMock).toHaveBeenCalledWith(tree, path.join(__dirname, navigationLibFiles), libsPath, {});
     expect(appendFileContentMock).not.toHaveBeenCalled();
   });
 

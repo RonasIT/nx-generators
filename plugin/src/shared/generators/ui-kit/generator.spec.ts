@@ -78,16 +78,12 @@ describe('runUiKitGenerator', () => {
     // Verify i18n files generation
     const i18nTemplateDir = path.join(__dirname, 'i18n');
     const i18nTargetDir = `i18n/${options.directory}`;
-    assertFirstLine(i18nTemplateDir, i18nTargetDir, tree, {
-      placeholders: {},
-    });
+    assertFirstLine(i18nTemplateDir, i18nTargetDir, tree);
 
     // Verify toast-service files generation
     const toastServiceTemplateDir = path.join(__dirname, 'toast-service-files');
     const toastServiceTargetDir = `libs/${options.directory}/shared/utils/toast-service/src`;
-    assertFirstLine(toastServiceTemplateDir, toastServiceTargetDir, tree, {
-      placeholders: {},
-    });
+    assertFirstLine(toastServiceTemplateDir, toastServiceTargetDir, tree);
 
     expect(addDependenciesMock).toHaveBeenCalledWith(tree, uiKitDependencies, {});
     expect(addDependenciesMock).toHaveBeenCalledWith(

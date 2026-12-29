@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { formatName, formatAppIdentifier, getImportPathPrefix } from '../../utils';
 
@@ -22,6 +22,4 @@ export async function runI18nNextGenerator(tree: Tree, options: { name: string; 
     formatAppIdentifier,
     libPath,
   });
-
-  await formatFiles(tree);
 }

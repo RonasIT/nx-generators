@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
-import { assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
+import { assertFirstLine, generateFilesMock } from '../../tests-utils';
 import { runStorageGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -45,12 +45,5 @@ describe('runStorageGenerator', () => {
     });
 
     assertFirstLine(calledSourcePath, calledDestPath, tree);
-  });
-
-  it('calls formatFiles once', async () => {
-    await runStorageGenerator(tree, options);
-
-    expect(formatFilesMock).toHaveBeenCalledTimes(1);
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 });

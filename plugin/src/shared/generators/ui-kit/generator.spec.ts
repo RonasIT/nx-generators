@@ -3,12 +3,7 @@ import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import {
-  addDependenciesMock,
-  assertFirstLine,
-  formatFilesMock,
-  generateFilesMock,
-} from '../../tests-utils';
+import { addDependenciesMock, assertFirstLine, generateFilesMock } from '../../tests-utils';
 import { runUiKitGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -108,7 +103,6 @@ describe('runUiKitGenerator', () => {
       {},
       `apps/${options.directory}/package.json`,
     );
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
   it('generates form ui kit components and merges their exports when withFormUtils is true', async () => {

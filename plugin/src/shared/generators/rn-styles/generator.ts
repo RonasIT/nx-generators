@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, Tree } from '@nx/devkit';
+import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { formatName, formatAppIdentifier, getImportPathPrefix, removeJsxOption } from '../../utils';
@@ -40,6 +40,4 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
   if (tree.exists(appPackagePath)) {
     addDependenciesToPackageJson(tree, dependencies['rn-styles'], {}, appPackagePath);
   }
-
-  await formatFiles(tree);
 }

@@ -4,7 +4,6 @@ import { generateMantineUiKit } from '../../../generators/react-lib/generator';
 import {
   addDependenciesMock,
   assertFirstLine,
-  formatFilesMock,
   generateFilesMock,
   installPackagesTaskMock,
   outputLogMock,
@@ -122,7 +121,6 @@ export default function RootLayout({ children }: { children: ReactNode }): React
     expect(content).toMatch(
       /<Provider store={store}>[\s\S]*<MantineProvider theme={theme}>[\s\S]*\{children\}[\s\S]*<\/MantineProvider>[\s\S]*<\/Provider>/,
     );
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 
   it('skips wrapping and logs a message when MantineProvider is already set up in providers.tsx', async () => {

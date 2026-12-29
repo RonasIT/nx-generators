@@ -2,7 +2,6 @@ import * as path from 'node:path';
 import {
   addDependenciesToPackageJson,
   addProjectConfiguration,
-  formatFiles,
   installPackagesTask,
   Tree,
   output,
@@ -108,8 +107,6 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
   if (!appIndexDtsContent.includes(globalStylesModuleDeclaration)) {
     appendFileContent(appIndexDtsPath, `\n${globalStylesModuleDeclaration}\n`, tree);
   }
-
-  await formatFiles(tree);
 
   return (): void => {
     installPackagesTask(tree);

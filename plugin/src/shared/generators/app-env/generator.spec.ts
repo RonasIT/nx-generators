@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
-import { assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
+import { assertFirstLine, generateFilesMock } from '../../tests-utils';
 import { runAppEnvGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -56,7 +56,5 @@ describe('runAppEnvGenerator', () => {
         appType: 'EXPO',
       },
     });
-
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
   });
 });

@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
-import { assertFirstLine, formatFilesMock } from '../../tests-utils';
+import { assertFirstLine } from '../../tests-utils';
 import { runI18nNextGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -32,8 +32,6 @@ describe('runI18nNextGenerator', () => {
       name: 'i18n',
       withComponent: false,
     });
-
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
 
     assertFirstLine(templatesDir, targetDir, tree);
   });

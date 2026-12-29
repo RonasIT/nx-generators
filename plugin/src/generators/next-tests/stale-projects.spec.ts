@@ -1,10 +1,10 @@
-import { getProjects, output, readCachedProjectGraph, readJson, Tree, writeJson } from '@nx/devkit';
+import { output, readCachedProjectGraph, readJson, Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { nextTestsGenerator } from './generator';
 
 jest.mock('@nx/devkit', () => ({
   ...jest.requireActual('@nx/devkit'),
-  getProjects: jest.fn(() => new Map()),
+  getProjects: () => new Map(),
   readCachedProjectGraph: jest.fn(),
   workspaceRoot: '/virtual',
 }));
@@ -34,7 +34,6 @@ describe('next-tests with stale project discovery', () => {
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
     writeJson(tree, 'package.json', { devDependencies: { nx: '23.0.1' } });
-    jest.mocked(getProjects).mockImplementation(() => new Map());
     jest.mocked(readCachedProjectGraph).mockReturnValue({ nodes: {}, dependencies: {} });
     jest.spyOn(output, 'warn').mockImplementation(() => undefined);
   });

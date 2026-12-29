@@ -34,8 +34,8 @@ function declaredVersions(tree: Tree): Record<string, string> {
 }
 
 function findPlugin(nx: NxJsonConfiguration, plugin: string, config?: string): PluginRegistration | undefined {
-  return (nx.plugins ?? [])
-    .map((entry): PluginRegistration => (typeof entry === 'string' ? { plugin: entry } : entry))
+  return nx.plugins
+    ?.map((entry): PluginRegistration => (typeof entry === 'string' ? { plugin: entry } : entry))
     .find(
       (entry) =>
         entry.plugin === plugin &&

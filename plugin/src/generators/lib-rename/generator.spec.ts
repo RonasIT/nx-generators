@@ -6,9 +6,11 @@ import {
   askQuestionMock,
   getImportPathPrefixMock,
 } from '../../shared/tests-utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import { libRenameGenerator } from './generator';
 
 jest.mock('../../shared/utils/cli-utils', () => ({
+  ...jest.requireActual('../../shared/utils/cli-utils'),
   getLibraryDetailsByName: jest.fn(),
   askQuestion: jest.fn(),
   getImportPathPrefix: jest.fn(() => 'libs'),
@@ -16,7 +18,6 @@ jest.mock('../../shared/utils/cli-utils', () => ({
 
 describe('libRenameGenerator', () => {
   let tree: Tree;
-
   const libraryDetails = {
     name: 'old-lib',
     path: 'libs/app/scope/type/old-lib',
@@ -28,6 +29,7 @@ describe('libRenameGenerator', () => {
   const importPath = 'libs/app/scope/type/';
 
   beforeEach(() => {
+    setEnvironment();
     tree = createTreeWithEmptyWorkspace();
 
     // Add dummy library project to workspace
@@ -69,6 +71,7 @@ describe('libRenameGenerator', () => {
       ),
       { stdio: 'inherit' },
     );
+    expect(getLibraryDetailsByNameMock).toHaveBeenCalledWith(tree, libraryDetails.name, 'currentLibName');
     expect(askQuestionMock).not.toHaveBeenCalled();
   });
 
@@ -89,5 +92,33 @@ describe('libRenameGenerator', () => {
       ),
       { stdio: 'inherit' },
     );
+  });
+
+  it.each([
+    ['when newLibName matches the current name', libraryDetails.name],
+    ['when the default name is accepted', undefined],
+  ])('does not invoke the move generator %s', async (_, providedName) => {
+    if (providedName === undefined) {
+      askQuestionMock.mockResolvedValue(libraryDetails.name);
+    }
+
+    await libRenameGenerator(tree, {
+      currentLibName: libraryDetails.name,
+      newLibName: providedName,
+    });
+
+    expect(execSyncMock).not.toHaveBeenCalled();
+  });
+
+  it('fails with a descriptive error when newLibName is omitted in non-interactive mode', async () => {
+    setEnvironment({ interactive: false });
+
+    await expect(
+      libRenameGenerator(tree, {
+        currentLibName: libraryDetails.name,
+      }),
+    ).rejects.toThrow('Missing required option --newLibName in non-interactive mode.');
+
+    expect(askQuestionMock).not.toHaveBeenCalled();
   });
 });

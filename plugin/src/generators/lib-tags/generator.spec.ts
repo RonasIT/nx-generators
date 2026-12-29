@@ -1,4 +1,5 @@
 import { execSyncMock, formatFilesMock, getProjectsMock } from '../../shared/tests-utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import { confirm, verifyConstraintsConfig } from '../../shared/utils';
 import { libTagsGenerator } from './generator';
 import * as utils from './utils';
@@ -29,6 +30,7 @@ describe('libTagsGenerator', () => {
   const libName = 'lib1';
 
   beforeEach(() => {
+    setEnvironment();
     tree = { exists: jest.fn().mockReturnValue(false) };
   });
 
@@ -60,12 +62,25 @@ describe('libTagsGenerator', () => {
   });
 
   it('checks the constraints and formats files if silent option is true', async () => {
-    execSyncMock.mockReturnValue('');
+    execSyncMock.mockReturnValue(' M somefile.ts');
     getProjectsMock.mockReturnValue(new Map());
 
     await libTagsGenerator(tree, { skipRepoCheck: true, silent: true });
 
+    expect(confirm).not.toHaveBeenCalled();
     expect(verifyConstraintsConfig).toHaveBeenCalled();
     expect(formatFilesMock).toHaveBeenCalled();
+  });
+
+  it('fails with a descriptive error when there are unstaged changes in non-interactive mode', async () => {
+    setEnvironment({ interactive: false });
+    execSyncMock.mockReturnValue(' M somefile.ts');
+
+    await expect(libTagsGenerator(tree, { skipRepoCheck: false })).rejects.toThrow(
+      'You have unstaged changes. Commit or stash them, or pass --skipRepoCheck to continue in non-interactive mode.',
+    );
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(verifyConstraintsConfig).not.toHaveBeenCalled();
   });
 });

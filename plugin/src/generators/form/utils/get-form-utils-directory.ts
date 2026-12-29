@@ -26,6 +26,7 @@ export async function getFormUtilsDirectory(tree: Tree, appName: string): Promis
         tree,
         'application',
         "It's necessary to generate form utilities. What application should they be in?",
+        'formUtilsApp',
       )
     ).name;
     await runFormUtilsGenerator(tree, { directory: formUtilsAppDirectory });

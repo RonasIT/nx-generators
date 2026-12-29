@@ -7,7 +7,7 @@
   "properties": {
     "directory": {
       "type": "string",
-      "description": "The directory name of the app in the 'apps/' folder"
+      "description": "Path to the application directory (e.g: apps/mobile)"
     },
     "dsn": {
       "type": "string",

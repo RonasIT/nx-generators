@@ -37,5 +37,5 @@ jobs:
       - name: Run E2E tests
         run: npm run test:e2e
         env:
-          NX_NON_INTERACTIVE: true
+          NX_INTERACTIVE: 'false'
           npm_config_yes: true

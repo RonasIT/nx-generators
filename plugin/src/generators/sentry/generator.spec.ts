@@ -11,6 +11,7 @@ import {
   installPackagesTaskMock,
   nextConfigMinimal,
 } from '../../shared/tests-utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import * as utils from '../../shared/utils';
 import { sentryGenerator } from './generator';
 import * as sentryUtils from './utils';
@@ -38,7 +39,9 @@ describe('sentryGenerator', () => {
   const templatesDir = path.join(__dirname, 'files');
 
   beforeEach(() => {
+    setEnvironment();
     tree = createTreeWithEmptyWorkspace();
+    askQuestionMock.mockReset();
   });
 
   const simulateGenerateFiles = (
@@ -71,7 +74,13 @@ describe('sentryGenerator', () => {
 
     const callback = await sentryGenerator(tree, { directory: undefined });
 
-    expect(utils.selectProject).toHaveBeenCalledWith(tree, 'application', 'Select the application: ', true);
+    expect(utils.selectProject).toHaveBeenCalledWith(
+      tree,
+      'application',
+      'Select the application: ',
+      'directory',
+      true,
+    );
     expect(utils.getAppFrameworkName).toHaveBeenCalledWith(tree, directory);
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory }, directory);
     expect(sentryUtils.generateSentryExpo).not.toHaveBeenCalled();
@@ -100,7 +109,7 @@ describe('sentryGenerator', () => {
 
   it('uses placeholder dsn in non-interactive mode when dsn is omitted', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
-    jest.replaceProperty(process, 'env', { ...process.env, NX_NON_INTERACTIVE: 'true' });
+    setEnvironment({ interactive: false });
 
     await sentryGenerator(tree, { directory });
 
@@ -108,23 +117,11 @@ describe('sentryGenerator', () => {
   });
 
   it('asks for the dsn in a terminal when dsn is omitted', async () => {
-    const { isTTY } = process.stdout;
-    const { CI } = process.env;
     const dsn = 'https://examplePublicKey@o0.ingest.sentry.io/0';
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
     askQuestionMock.mockResolvedValue(dsn);
-    process.stdout.isTTY = true;
-    delete process.env.CI;
 
-    try {
-      await sentryGenerator(tree, { directory });
-    } finally {
-      process.stdout.isTTY = isTTY;
-
-      if (CI !== undefined) {
-        process.env.CI = CI;
-      }
-    }
+    await sentryGenerator(tree, { directory });
 
     expect(askQuestionMock).toHaveBeenCalledWith('What is your Sentry DSN?');
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory, dsn }, directory);

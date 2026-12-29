@@ -14,6 +14,7 @@ import {
   readJsonMock,
   writeJsonMock,
 } from '../../shared/tests-utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { nextTestsGenerator } from '../next-tests/generator';
 import * as nuqsGenerator from '../nuqs';
@@ -63,6 +64,7 @@ describe('nextAppGenerator with file content checks', () => {
   };
 
   beforeEach(() => {
+    setEnvironment();
     tree = createTreeWithEmptyWorkspace();
     jest.spyOn(tree, 'delete');
     tree.write(
@@ -136,6 +138,17 @@ describe('nextAppGenerator with file content checks', () => {
 
     expect(confirmMock).not.toHaveBeenCalled();
     expect(sharedGenerators.runApiClientGenerator).not.toHaveBeenCalled();
+  });
+
+  it('does not prompt for api client or auth in non-interactive mode', async () => {
+    existsSyncMock.mockReturnValue(true);
+    setEnvironment({ interactive: false });
+
+    await nextAppGenerator(tree, { ...optionsBase, withStore: true });
+
+    expect(confirmMock).not.toHaveBeenCalled();
+    expect(sharedGenerators.runApiClientGenerator).not.toHaveBeenCalled();
+    expect(sharedGenerators.runAuthGenerator).not.toHaveBeenCalled();
   });
 
   it('creates api client when withApiClient is true without prompting', async () => {

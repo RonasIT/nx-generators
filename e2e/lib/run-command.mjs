@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 let lastCommand = null;
 
 export function setupEnv() {
-  process.env.NX_NON_INTERACTIVE = 'true';
+  process.env.NX_INTERACTIVE = 'false';
   process.env.npm_config_yes = 'true';
 }
 

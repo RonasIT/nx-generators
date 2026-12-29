@@ -1,14 +1,12 @@
 import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import { formatFiles, generateFiles, GeneratorCallback, getProjects, Tree } from '@nx/devkit';
-import { isBoolean, isEqual } from 'lodash';
+import { isEqual } from 'lodash';
 import { Node, Project, SyntaxKind } from 'ts-morph';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
 import { configureTestWorkspace } from '../../shared/generators/next-tests/workspace';
 import {
   addNxScopeTag,
-  askQuestion,
-  confirm,
   constants,
   formatName,
   isNextApp,
@@ -21,9 +19,9 @@ import {
   removeJsPatterns,
   removeJsxOption,
   removeMissingJestConfigExcludes,
+  resolveBooleanOption,
+  resolveLibraryOptions,
   runWithMinReleaseAgeDisabled,
-  selectProject,
-  validateLibraryType,
 } from '../../shared/utils';
 import { ReactLibGeneratorSchema } from './schema';
 
@@ -106,7 +104,7 @@ function removeUiOptions(
   libPath: string,
   { type, withComponent }: Pick<ReactLibGeneratorSchema, 'type' | 'withComponent'>,
 ): void {
-  if (![LibraryType.DATA_ACCESS, LibraryType.UTILS].includes(type as LibraryType)) {
+  if (type !== LibraryType.DATA_ACCESS && type !== LibraryType.UTILS) {
     return;
   }
 
@@ -122,31 +120,12 @@ async function generateReactLib(
   options: ReactLibGeneratorSchema,
   forMantine: boolean,
 ): Promise<GeneratorCallback | undefined> {
-  const { AutoComplete } = require('enquirer');
-
-  options.app ||= (await selectProject(tree, 'application', 'Select the application: ')).name;
+  await resolveLibraryOptions(tree, options);
 
   const isSharedLib = options.app === constants.sharedValue;
 
-  options.scope ||= isSharedLib
-    ? ''
-    : await askQuestion(`Enter the scope (e.g: profile) or '${constants.sharedValue}': `);
-  options.type = options.type
-    ? validateLibraryType(options.type)
-    : await new AutoComplete({
-        name: 'library type',
-        message: 'Select the library type:',
-        limit: Object.values(LibraryType).length,
-        choices: Object.values(LibraryType),
-      }).run();
-
-  options.name ||= await askQuestion('Enter the name of the library (e.g: settings): ');
-
-  if (
-    [LibraryType.FEATURES, LibraryType.UI].includes(options.type as LibraryType) &&
-    !isBoolean(options.withComponent)
-  ) {
-    options.withComponent = await confirm('Generate component inside lib folder?');
+  if (options.type === LibraryType.FEATURES || options.type === LibraryType.UI) {
+    options.withComponent = await resolveBooleanOption(options.withComponent, 'Generate component inside lib folder?');
   }
 
   const scopeTag = options.scope || constants.sharedValue;

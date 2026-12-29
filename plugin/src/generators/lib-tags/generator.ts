@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { Tree, getProjects, ProjectConfiguration, formatFiles, output } from '@nx/devkit';
 import { noop } from 'lodash';
-import { confirm, verifyConstraintsConfig } from '../../shared/utils';
+import { confirm, isInteractive, verifyConstraintsConfig } from '../../shared/utils';
 import { LibTagsContext } from './interfaces';
 import { LibTagsGeneratorSchema } from './schema';
 import { checkApplicationTags, checkLibraryTags } from './utils';
@@ -14,6 +14,12 @@ export async function libTagsGenerator(tree: Tree, options: LibTagsGeneratorSche
   const hasUnstagedChanges = !options.skipRepoCheck && execSync('git status -s').toString('utf8');
 
   if (hasUnstagedChanges) {
+    if (!isInteractive()) {
+      throw new Error(
+        'You have unstaged changes. Commit or stash them, or pass --skipRepoCheck to continue in non-interactive mode.',
+      );
+    }
+
     const shouldContinue = await confirm('You have unstaged changes. Are you sure you want to continue?');
 
     if (!shouldContinue) {

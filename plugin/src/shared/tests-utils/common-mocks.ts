@@ -54,8 +54,11 @@ jest.mock('@nx/devkit', () => ({
   Tree: jest.fn(),
 }));
 
-// Mock enquirer AutoComplete used in some generators
+// Mock enquirer prompts used in some generators
 jest.mock('enquirer', () => ({
+  Input: jest.fn().mockReturnValue({
+    run: jest.fn().mockResolvedValue(''),
+  }),
   Confirm: jest.fn().mockReturnValue({
     run: jest.fn().mockResolvedValue(true), // simulate user confirmed "yes"
   }),

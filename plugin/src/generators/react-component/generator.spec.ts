@@ -1,6 +1,7 @@
 import * as path from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertFirstLine } from '../../shared/tests-utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import * as sharedUtils from '../../shared/utils';
 import { reactComponentGenerator } from './generator';
 
@@ -86,5 +87,66 @@ describe('reactComponentGenerator', () => {
     await expect(
       reactComponentGenerator(tree, { name: 'MainFeature', libPath: 'libs/shared/missing' }),
     ).rejects.toThrow('Invalid value "libs/shared/missing" for --libPath.');
+  });
+
+  it('rejects an explicit empty library path instead of auto-selecting the only library', async () => {
+    await expect(reactComponentGenerator(tree, { name: 'MainFeature', libPath: '' })).rejects.toThrow(
+      'Invalid value "" for --libPath. Available options: libs/shared/ui',
+    );
+
+    expect(tree.exists('libs/shared/ui/lib/component.tsx')).toBe(false);
+  });
+
+  it.each([true, false])(
+    'rejects generating a component when the target component already exists and preserves files (interactive: %s)',
+    async (interactive) => {
+      const componentPath = 'libs/shared/ui/lib/component.tsx';
+      const indexPath = 'libs/shared/ui/lib/index.ts';
+
+      setEnvironment({ interactive });
+      tree.write(componentPath, 'existing component');
+      tree.write(indexPath, 'existing index');
+
+      await expect(reactComponentGenerator(tree, { name: 'Other', subcomponent: false })).rejects.toThrow(
+        `Component already exists at ${componentPath}`,
+      );
+
+      expect(tree.read(componentPath, 'utf-8')).toBe('existing component');
+      expect(tree.read(indexPath, 'utf-8')).toBe('existing index');
+    },
+  );
+
+  it.each([true, false])(
+    'rejects generating a subcomponent when the target subcomponent already exists and preserves files (interactive: %s)',
+    async (interactive) => {
+      const componentRoot = 'libs/shared/ui/lib/components/other';
+      const componentPath = `${componentRoot}/component.tsx`;
+      const componentIndexPath = `${componentRoot}/index.ts`;
+      const componentsIndexPath = 'libs/shared/ui/lib/components/index.ts';
+
+      setEnvironment({ interactive });
+      tree.write(componentPath, 'existing subcomponent');
+      tree.write(componentIndexPath, 'existing subcomponent index');
+      tree.write(componentsIndexPath, `export * from './other';\n`);
+
+      await expect(reactComponentGenerator(tree, { name: 'Other', subcomponent: true })).rejects.toThrow(
+        `Component already exists at ${componentPath}`,
+      );
+
+      expect(tree.read(componentPath, 'utf-8')).toBe('existing subcomponent');
+      expect(tree.read(componentIndexPath, 'utf-8')).toBe('existing subcomponent index');
+      expect(tree.read(componentsIndexPath, 'utf-8')).toBe(`export * from './other';\n`);
+    },
+  );
+
+  it('generates a new component while keeping an existing sibling subcomponent intact', async () => {
+    const existingComponentPath = 'libs/shared/ui/lib/components/existing/component.tsx';
+
+    tree.write(existingComponentPath, 'existing component');
+
+    await reactComponentGenerator(tree, { name: 'Another', subcomponent: true });
+
+    expect(tree.exists('libs/shared/ui/lib/components/another/component.tsx')).toBe(true);
+    expect(tree.read(existingComponentPath, 'utf-8')).toBe('existing component');
   });
 });

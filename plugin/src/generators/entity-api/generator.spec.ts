@@ -127,4 +127,30 @@ describe('entityApiGenerator', () => {
       }),
     ).rejects.toThrow('Invalid value "libs/web/shared/data-access/missing/src" for --apiLibPath.');
   });
+
+  it.each(['apiLibPath', 'apiClientLibPath', 'storeLibPath'] as const)(
+    'rejects an explicit empty %s instead of auto-selecting a library',
+    async (optionName) => {
+      const { getNxLibsPaths } = jest.requireMock('../../shared/utils');
+      const validOptions = {
+        apiLibPath: 'libs/web/shared/data-access/api/src',
+        apiClientLibPath: 'libs/web/shared/data-access/api-client/src',
+        storeLibPath: 'libs/web/shared/data-access/store/src',
+      };
+
+      jest.mocked(getNxLibsPaths).mockReturnValueOnce(multipleNxLibsPaths);
+
+      await expect(
+        entityApiGenerator(tree, {
+          name: 'user',
+          baseEndpoint: '/users',
+          ...validOptions,
+          [optionName]: '',
+        }),
+      ).rejects.toThrow(`Invalid value "" for --${optionName}.`);
+
+      expect(tree.exists('libs/web/shared/data-access/api/src/lib/user/api.ts')).toBe(false);
+      expect(tree.exists('libs/mobile/shared/data-access/api/src/lib/user/api.ts')).toBe(false);
+    },
+  );
 });

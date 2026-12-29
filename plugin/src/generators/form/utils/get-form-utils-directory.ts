@@ -38,9 +38,9 @@ export async function getFormUtilsDirectory(
 ): Promise<string> {
   const formUtilsLibsPaths = getFormUtilsPaths(tree);
 
-  if (!formUtilsLibsPaths.length && !options.formUtilsLibPath) {
+  if (!formUtilsLibsPaths.length && options.formUtilsLibPath === undefined) {
     const formUtilsAppDirectory =
-      options.formUtilsApp ||
+      options.formUtilsApp ??
       (isInteractive()
         ? (
             await selectProject(
@@ -52,13 +52,17 @@ export async function getFormUtilsDirectory(
           ).name
         : appName);
 
+    if (!formUtilsAppDirectory) {
+      throw new Error('Invalid value "" for --formUtilsApp.');
+    }
+
     await runFormUtilsGenerator(tree, { directory: formUtilsAppDirectory });
 
     return searchAliasPath(tree, getFormUtilsPaths(tree)[0]) as string;
   }
 
   const choices =
-    options.formUtilsLibPath || formUtilsLibsPaths.length === 1
+    options.formUtilsLibPath !== undefined || formUtilsLibsPaths.length === 1
       ? formUtilsLibsPaths
       : getAvailableFormUtilsPaths(formUtilsLibsPaths, appName);
   const libPath = await resolveChoice(options.formUtilsLibPath, {

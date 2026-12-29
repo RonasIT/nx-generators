@@ -135,6 +135,14 @@ describe('formGenerator', () => {
     expect(tree.read(`${targetPath}/index.ts`)).toBeNull();
   });
 
+  it('rejects an explicit empty library path instead of auto-selecting the only library', async () => {
+    await expect(formGenerator(tree, { name: 'user', libPath: '' })).rejects.toThrow(
+      'Invalid value "" for --libPath. Available options: libs/shared/form-utils',
+    );
+
+    expect(tree.exists(`${targetPath}/user.ts`)).toBe(false);
+  });
+
   it('uses explicit library paths and passes form utils options', async () => {
     const { getNxLibsPaths } = jest.requireMock('../../shared/utils');
 

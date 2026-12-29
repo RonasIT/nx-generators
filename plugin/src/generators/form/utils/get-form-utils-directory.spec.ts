@@ -61,6 +61,32 @@ describe('getFormUtilsDirectory', () => {
   });
 
   it.each([
+    ['no available libraries', []],
+    ['one available library', ['libs/shared/utils/form/src']],
+    ['several available libraries', ['libs/shared/utils/form/src', 'libs/web/shared/utils/form/src']],
+  ])('rejects an explicit empty formUtilsLibPath with %s', async (_, paths) => {
+    jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue(paths);
+
+    await expect(getFormUtilsDirectory(tree, 'web', { formUtilsLibPath: '' })).rejects.toThrow(
+      'Invalid value "" for --formUtilsLibPath.',
+    );
+
+    expect(runFormUtilsGenerator).not.toHaveBeenCalled();
+    expect(sharedUtils.selectProject).not.toHaveBeenCalled();
+  });
+
+  it('rejects an explicit empty formUtilsApp when form utilities do not exist', async () => {
+    jest.mocked(sharedUtils.getNxLibsPaths).mockReturnValue([]);
+
+    await expect(getFormUtilsDirectory(tree, 'web', { formUtilsApp: '' })).rejects.toThrow(
+      'Invalid value "" for --formUtilsApp.',
+    );
+
+    expect(runFormUtilsGenerator).not.toHaveBeenCalled();
+    expect(sharedUtils.selectProject).not.toHaveBeenCalled();
+  });
+
+  it.each([
     [undefined, 'web'],
     [{ formUtilsApp: 'shared' }, 'shared'],
   ])('generates form utilities in non-interactive mode when none exist (app: %s)', async (options, expectedApp) => {

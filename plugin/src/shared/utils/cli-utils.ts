@@ -58,7 +58,7 @@ export const resolveChoice = async (
   selected: string | undefined,
   { name = 'selection', message, choices, optionName, limit = 10 }: ResolveChoiceOptions,
 ): Promise<string> => {
-  if (selected) {
+  if (selected !== undefined) {
     const normalizedSelected = normalizeChoice(selected);
     const matchingChoice = choices.find((choice) => normalizeChoice(choice) === normalizedSelected);
 

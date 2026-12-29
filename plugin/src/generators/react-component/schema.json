@@ -23,7 +23,8 @@
     },
     "libPath": {
       "type": "string",
-      "description": "Path of the library to generate the component in (e.g: libs/shared/ui/src)"
+      "description": "Path of the library to generate the component in (e.g: libs/shared/ui/src)",
+      "minLength": 1
     }
   },
   "required": ["name"],

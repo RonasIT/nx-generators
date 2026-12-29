@@ -27,15 +27,18 @@
     },
     "apiLibPath": {
       "type": "string",
-      "description": "Path of the API library (e.g: libs/mobile/shared/data-access/api/src)"
+      "description": "Path of the API library (e.g: libs/mobile/shared/data-access/api/src)",
+      "minLength": 1
     },
     "apiClientLibPath": {
       "type": "string",
-      "description": "Path of the API client library (e.g: libs/mobile/shared/data-access/api-client/src)"
+      "description": "Path of the API client library (e.g: libs/mobile/shared/data-access/api-client/src)",
+      "minLength": 1
     },
     "storeLibPath": {
       "type": "string",
-      "description": "Path of the Redux store library (e.g: libs/mobile/shared/data-access/store/src)"
+      "description": "Path of the Redux store library (e.g: libs/mobile/shared/data-access/store/src)",
+      "minLength": 1
     }
   },
   "required": ["name", "baseEndpoint"],

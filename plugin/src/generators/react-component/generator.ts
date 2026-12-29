@@ -17,6 +17,16 @@ export async function reactComponentGenerator(tree: Tree, options: ReactComponen
   const libRootPath = `${libPath}/lib`;
   const componentsPath = `${libRootPath}/components`;
   const componentPath = options.subcomponent ? `${libRootPath}/components/${kebabCase(options.name)}` : libRootPath;
+  const componentFilePath = `${componentPath}/component.tsx`;
+
+  if (tree.exists(componentFilePath)) {
+    throw new Error(`Component already exists at ${componentFilePath}`);
+  }
+
+  if (options.subcomponent && tree.exists(componentPath)) {
+    throw new Error(`Component already exists at ${componentPath}`);
+  }
+
   const shouldUpdateSrcIndex = !tree.exists(libRootPath);
   const shouldUpdateLibIndex = !tree.exists(componentsPath) && options.subcomponent;
 

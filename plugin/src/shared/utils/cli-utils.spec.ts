@@ -264,6 +264,20 @@ describe('cli-utils', () => {
       ).toBe('only');
     });
 
+    it.each([
+      [['only'], 'Invalid value "" for --option. Available options: only'],
+      [['first', 'second'], 'Invalid value "" for --option. Available options: first, second'],
+      [[], 'Invalid value "" for --option.'],
+    ])('rejects an explicit empty choice instead of treating it as omitted', async (choices, error) => {
+      await expect(
+        resolveChoice('', {
+          message: 'Select:',
+          choices,
+          optionName: 'option',
+        }),
+      ).rejects.toThrow(error);
+    });
+
     it('validates and normalizes an explicit choice', async () => {
       expect(
         await resolveChoice('second/', {

@@ -1,6 +1,6 @@
 import * as path from 'node:path';
 import { addDependenciesToPackageJson, formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
-import { IndentationText, Project, QuoteKind, StructureKind, SyntaxKind } from 'ts-morph';
+import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
@@ -42,10 +42,10 @@ const updateStore = (tree: Tree, libRoot: string): void => {
 
   const rootReducer = store.getVariableDeclarationOrThrow('rootReducer');
 
-  rootReducer.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression).addProperties([
-    { name: '[authApi.reducerPath]', initializer: 'authApi.reducer', kind: StructureKind.PropertyAssignment },
-    { name: '[authReducerPath]', initializer: 'authReducer', kind: StructureKind.PropertyAssignment },
-    { name: '[profileApi.reducerPath]', initializer: 'profileApi.reducer', kind: StructureKind.PropertyAssignment },
+  rootReducer.getInitializerIfKindOrThrow(SyntaxKind.ObjectLiteralExpression).addPropertyAssignments([
+    { name: '[authApi.reducerPath]', initializer: 'authApi.reducer' },
+    { name: '[authReducerPath]', initializer: 'authReducer' },
+    { name: '[profileApi.reducerPath]', initializer: 'profileApi.reducer' },
   ]);
 
   const middlewares = store.getVariableDeclarationOrThrow('middlewares');

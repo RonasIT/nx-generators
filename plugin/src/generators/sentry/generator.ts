@@ -6,7 +6,7 @@ import { generateSentryNext, generateSentryExpo } from './utils';
 const sentryDsnPlaceholder = 'INSERT_DSN_HERE';
 
 export async function sentryGenerator(tree: Tree, options: SentryGeneratorSchema): Promise<() => void> {
-  options.directory ||= (await selectProject(tree, 'application', 'Select the application: ', 'directory', true)).path;
+  options.directory ??= (await selectProject(tree, 'application', 'Select the application: ', 'directory', true)).path;
 
   const appFrameworkName = getAppFrameworkName(tree, options.directory);
 

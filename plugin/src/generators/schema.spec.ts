@@ -274,6 +274,14 @@ describe('generator schemas', () => {
       expect(validate(invalidOptions)).toBe(false);
       expect(validate(validOptions)).toBe(true);
     });
+
+    it('sentry directory is optional, rejects an empty string and accepts a valid value', () => {
+      const validate = createAjv().compile(readSchema(path.join(pluginRoot, 'src/generators/sentry/schema.json')));
+
+      expect(validate({})).toBe(true);
+      expect(validate({ directory: '' })).toBe(false);
+      expect(validate({ directory: 'apps/mobile' })).toBe(true);
+    });
   });
 
   describe('library type options', () => {

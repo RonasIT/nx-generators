@@ -72,7 +72,7 @@ describe('sentryGenerator', () => {
       simulateGenerateFiles(tree, templatesDir, dir);
     });
 
-    const callback = await sentryGenerator(tree, { directory: undefined });
+    const callback = await sentryGenerator(tree, {});
 
     expect(utils.selectProject).toHaveBeenCalledWith(
       tree,
@@ -101,10 +101,24 @@ describe('sentryGenerator', () => {
 
     await sentryGenerator(tree, { directory });
 
+    expect(utils.selectProject).not.toHaveBeenCalled();
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory }, directory);
     expect(sentryUtils.generateSentryExpo).not.toHaveBeenCalled();
 
     assertFirstLine(templatesDir, directory, tree);
+  });
+
+  it('does not auto-select an application when directory is explicitly empty', async () => {
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue(undefined);
+
+    await expect(sentryGenerator(tree, { directory: '' })).rejects.toThrow(
+      'Could not find a Next.js or Expo application at "".',
+    );
+
+    expect(utils.selectProject).not.toHaveBeenCalled();
+    expect(sentryUtils.generateSentryNext).not.toHaveBeenCalled();
+    expect(sentryUtils.generateSentryExpo).not.toHaveBeenCalled();
+    expect(formatFilesMock).not.toHaveBeenCalled();
   });
 
   it('uses placeholder dsn in non-interactive mode when dsn is omitted', async () => {

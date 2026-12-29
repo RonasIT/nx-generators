@@ -40,15 +40,15 @@ export function oxlintGenerator(tree: Tree): () => void {
     if (obsoleteConfig.test(basename)) {
       tree.delete(file);
     } else if (['package.json', 'project.json'].includes(basename)) {
-      const config = readJson(tree, file);
-      const original = JSON.stringify(config);
-      delete config.eslintConfig;
-      delete config.prettier;
-      removeEslintTargets(config.targets);
-      removeEslintTargets(config.nx?.targets);
+      const projectConfig = readJson(tree, file);
+      const original = JSON.stringify(projectConfig);
+      delete projectConfig.eslintConfig;
+      delete projectConfig.prettier;
+      removeEslintTargets(projectConfig.targets);
+      removeEslintTargets(projectConfig.nx?.targets);
 
-      if (JSON.stringify(config) !== original) {
-        writeJson(tree, file, config);
+      if (JSON.stringify(projectConfig) !== original) {
+        writeJson(tree, file, projectConfig);
       }
     }
   });

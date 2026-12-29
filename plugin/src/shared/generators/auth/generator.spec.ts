@@ -81,11 +81,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
 
     assertFirstLine(path.join(__dirname, 'common-files'), libsRoot, tree, { placeholders: { appName } });
 
-    expect(addDependenciesMock).toHaveBeenCalledWith(
-      tree,
-      expect.objectContaining(dependencies.auth),
-      expect.objectContaining(devDependencies.auth),
-    );
+    expect(addDependenciesMock).toHaveBeenCalledWith(tree, dependencies.auth, devDependencies.auth);
   });
 
   it('adds the auth reducers and middlewares to the store', async () => {
@@ -127,27 +123,19 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
       placeholders: { appName, libPath: `${projAlias}/${appName}` },
     });
 
-    expect(addDependenciesMock).toHaveBeenCalledWith(
-      tree,
-      expect.objectContaining(dependencies.auth),
-      expect.objectContaining(devDependencies.auth),
-    );
-    expect(addDependenciesMock).toHaveBeenCalledWith(
-      tree,
-      expect.objectContaining(dependencies['next-auth']),
-      expect.objectContaining(devDependencies['next-auth']),
-    );
+    expect(addDependenciesMock).toHaveBeenCalledWith(tree, dependencies.auth, devDependencies.auth);
+    expect(addDependenciesMock).toHaveBeenCalledWith(tree, dependencies['next-auth'], devDependencies['next-auth']);
 
     expect(addDependenciesMock).toHaveBeenCalledWith(
       tree,
-      expect.objectContaining(dependencies.auth),
-      expect.objectContaining(devDependencies.auth),
+      dependencies.auth,
+      devDependencies.auth,
       `${appsRoot}/package.json`,
     );
     expect(addDependenciesMock).toHaveBeenCalledWith(
       tree,
-      expect.objectContaining(dependencies['next-auth']),
-      expect.objectContaining(devDependencies['next-auth']),
+      dependencies['next-auth'],
+      devDependencies['next-auth'],
       `${appsRoot}/package.json`,
     );
   });

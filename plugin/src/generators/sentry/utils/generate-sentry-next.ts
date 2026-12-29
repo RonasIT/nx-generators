@@ -67,9 +67,10 @@ export function generateSentryNext(tree: Tree, options: SentryGeneratorSchema, p
   );
 
   const envFiles = ['.env', '.env.development', '.env.production'];
-  envFiles.forEach((file) => {
+
+  for (const file of envFiles) {
     updateFileContent(`${projectRoot}/${file}`, (fileContent) => fileContent + 'SENTRY_AUTH_TOKEN=', tree);
-  });
+  }
 
   generateFiles(tree, path.join(__dirname, '../files'), projectRoot, options);
 }

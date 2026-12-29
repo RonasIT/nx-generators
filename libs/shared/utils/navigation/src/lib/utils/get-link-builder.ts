@@ -23,7 +23,10 @@ export const getLinkBuilder = <TRootParams extends object = never>(basePath: str
 
       if (Array.isArray(value)) {
         const uniqueValues = Array.from(new Set(value));
-        uniqueValues.forEach((value) => searchParams.append(key, String(value)));
+
+        for (const uniqueValue of uniqueValues) {
+          searchParams.append(key, String(uniqueValue));
+        }
       } else {
         searchParams.append(key, String(value));
       }

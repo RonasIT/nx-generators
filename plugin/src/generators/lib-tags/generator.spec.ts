@@ -3,25 +3,17 @@ import { confirm, verifyConstraintsConfig } from '../../shared/utils';
 import { libTagsGenerator } from './generator';
 import * as utils from './utils';
 
-jest.mock('../../shared/utils', () => {
-  const actual = jest.requireActual('../../shared/utils');
+jest.mock('../../shared/utils', () => ({
+  ...jest.requireActual('../../shared/utils'),
+  confirm: jest.fn(),
+  verifyConstraintsConfig: jest.fn(),
+}));
 
-  return {
-    ...actual,
-    confirm: jest.fn(),
-    verifyConstraintsConfig: jest.fn(),
-  };
-});
-
-jest.mock('./utils', () => {
-  const actual = jest.requireActual('./utils');
-
-  return {
-    ...actual,
-    checkApplicationTags: jest.fn(),
-    checkLibraryTags: jest.fn(),
-  };
-});
+jest.mock('./utils', () => ({
+  ...jest.requireActual('./utils'),
+  checkApplicationTags: jest.fn(),
+  checkLibraryTags: jest.fn(),
+}));
 
 describe('libTagsGenerator', () => {
   let tree: any;

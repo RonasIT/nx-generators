@@ -3,14 +3,10 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertFirstLine } from '../../shared/tests-utils';
 import { reactComponentGenerator } from './generator';
 
-jest.mock('../../shared/utils', () => {
-  const actual = jest.requireActual('../../shared/utils');
-
-  return {
-    ...actual,
-    getNxLibsPaths: () => ['libs/shared/ui'],
-  };
-});
+jest.mock('../../shared/utils', () => ({
+  ...jest.requireActual('../../shared/utils'),
+  getNxLibsPaths: () => ['libs/shared/ui'],
+}));
 
 describe('reactComponentGenerator', () => {
   let tree: ReturnType<typeof createTreeWithEmptyWorkspace>;

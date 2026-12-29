@@ -4,15 +4,11 @@ import { execSyncMock } from '../../shared/tests-utils';
 import { askQuestion, selectProject } from '../../shared/utils';
 import { libRemoveGenerator } from './generator';
 
-jest.mock('../../shared/utils', () => {
-  const actual = jest.requireActual('../../shared/utils');
-
-  return {
-    ...actual,
-    askQuestion: jest.fn(),
-    selectProject: jest.fn(),
-  };
-});
+jest.mock('../../shared/utils', () => ({
+  ...jest.requireActual('../../shared/utils'),
+  askQuestion: jest.fn(),
+  selectProject: jest.fn(),
+}));
 
 const libName = 'my-lib';
 const libPath = `libs/${libName}`;

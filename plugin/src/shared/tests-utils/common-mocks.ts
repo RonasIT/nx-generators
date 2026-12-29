@@ -64,26 +64,18 @@ jest.mock('enquirer', () => ({
 }));
 
 // Mock cli-utils common functions partially
-jest.mock('../utils/cli-utils', () => {
-  const actualUtils = jest.requireActual('../utils/cli-utils');
-
-  return {
-    ...actualUtils,
-    confirm: jest.fn(() => Promise.resolve(true)),
-    askQuestion: jest.fn(),
-    getLibraryDetailsByName: jest.fn(),
-  };
-});
+jest.mock('../utils/cli-utils', () => ({
+  ...jest.requireActual('../utils/cli-utils'),
+  confirm: jest.fn(() => Promise.resolve(true)),
+  askQuestion: jest.fn(),
+  getLibraryDetailsByName: jest.fn(),
+}));
 
 // Mock config-utils common functions partially
-jest.mock('../utils/config-utils', () => {
-  const actualUtils = jest.requireActual('../utils/config-utils');
-
-  return {
-    ...actualUtils,
-    getImportPathPrefix: jest.fn(() => '@proj'),
-  };
-});
+jest.mock('../utils/config-utils', () => ({
+  ...jest.requireActual('../utils/config-utils'),
+  getImportPathPrefix: jest.fn(() => '@proj'),
+}));
 
 jest.mock('../utils/get-app-framework-name', () => ({
   ...jest.requireActual('../utils/get-app-framework-name'),

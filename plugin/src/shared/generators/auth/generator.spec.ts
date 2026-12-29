@@ -52,7 +52,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   });
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = Object.assign(createTreeWithEmptyWorkspace(), { root: tempDir });
     tree.write(`${storePath}/store.ts`, `export const rootReducer = {}; export const middlewares = [];`);
   });
 
@@ -77,7 +77,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   });
 
   it('generates shared libs (Expo) and adds auth dependencies', async () => {
-    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir);
+    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP });
 
     assertFirstLine(path.join(__dirname, 'common-files'), libsRoot, tree, { placeholders: { appName } });
 
@@ -89,7 +89,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   });
 
   it('adds the auth reducers and middlewares to the store', async () => {
-    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir);
+    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP });
 
     const store = tree.read(`${storePath}/store.ts`, 'utf-8');
 
@@ -101,15 +101,15 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   it('fails when the store library is missing', async () => {
     tree.delete(`${storePath}/store.ts`);
 
-    await expect(
-      runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP }, tempDir),
-    ).rejects.toThrow('Could not find Store library.');
+    await expect(runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.EXPO_APP })).rejects.toThrow(
+      'Could not find Store library.',
+    );
   });
 
   it('generates Next-specific libs/files and adds root + app dependencies', async () => {
     tree.write(`${appsRoot}/package.json`, '{}');
 
-    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.NEXT_APP }, tempDir);
+    await runAuthGenerator(tree, { directory: appName, type: BaseGeneratorType.NEXT_APP });
 
     assertFirstLine(path.join(__dirname, 'common-files'), libsRoot, tree, { placeholders: { appName } });
 

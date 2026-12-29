@@ -32,10 +32,10 @@ export enum LibraryType {
   UTILS = 'utils',
 }
 
-const parseLibsPaths = (workspaceRoot = process.cwd()): Record<string, Array<string>> => {
-  const tsconfigPath = fs.existsSync(path.join(workspaceRoot, 'tsconfig.base.json'))
-    ? path.join(workspaceRoot, 'tsconfig.base.json')
-    : path.join(workspaceRoot, 'tsconfig.json');
+const parseLibsPaths = (tree: Tree): Record<string, Array<string>> => {
+  const tsconfigPath = fs.existsSync(path.join(tree.root, 'tsconfig.base.json'))
+    ? path.join(tree.root, 'tsconfig.base.json')
+    : path.join(tree.root, 'tsconfig.json');
 
   const tsconfig = JSON.parse(fs.readFileSync(tsconfigPath, 'utf8'));
 
@@ -52,8 +52,8 @@ export const validateLibraryType = (type: string): string => {
   return type;
 };
 
-export const getNxLibsPaths = (types: Array<LibraryType>): Array<string> => {
-  const libs = parseLibsPaths();
+export const getNxLibsPaths = (tree: Tree, types: Array<LibraryType>): Array<string> => {
+  const libs = parseLibsPaths(tree);
 
   return Object.values(libs)
     .map((value) => value[0].replace('/index.ts', ''))
@@ -68,8 +68,8 @@ export const searchNxLibsPaths = (
   return paths.filter((path) => path[method](input));
 };
 
-export const searchAliasPath = (input: string, workspaceRoot?: string): string | undefined => {
-  const libs = parseLibsPaths(workspaceRoot);
+export const searchAliasPath = (tree: Tree, input: string): string | undefined => {
+  const libs = parseLibsPaths(tree);
 
   return Object.keys(libs).find((key) => libs[key][0].includes(input));
 };

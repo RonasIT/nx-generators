@@ -8,7 +8,7 @@ import { addFormUsage, getAppName, getFormUtilsDirectory, updateIndex } from './
 export async function formGenerator(tree: Tree, options: FormGeneratorSchema): Promise<GeneratorCallback> {
   // Get input data
   const { AutoComplete } = require('enquirer');
-  const availableLibsPaths = getNxLibsPaths([LibraryType.FEATURES, LibraryType.UI]);
+  const availableLibsPaths = getNxLibsPaths(tree, [LibraryType.FEATURES, LibraryType.UI]);
   const libPath = await new AutoComplete({
     name: 'library path',
     message: 'Enter the library path:',

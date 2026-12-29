@@ -15,7 +15,7 @@ import { EntityApiGeneratorSchema } from './schema';
 export async function entityApiGenerator(tree: Tree, options: EntityApiGeneratorSchema): Promise<void> {
   const { AutoComplete } = require('enquirer');
 
-  const nxLibsPaths = getNxLibsPaths([LibraryType.DATA_ACCESS]);
+  const nxLibsPaths = getNxLibsPaths(tree, [LibraryType.DATA_ACCESS]);
   const apiLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/api/src', 'endsWith');
   const apiClientLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/api-client/src', 'endsWith');
 
@@ -45,8 +45,8 @@ export async function entityApiGenerator(tree: Tree, options: EntityApiGenerator
     }).run();
   }
 
-  const apiDirectory = searchAliasPath(apiLibsPaths[0]) as string;
-  const apiClientDirectory = searchAliasPath(apiClientLibsPaths[0]);
+  const apiDirectory = searchAliasPath(tree, apiLibsPaths[0]) as string;
+  const apiClientDirectory = searchAliasPath(tree, apiClientLibsPaths[0]);
 
   const libPath = apiLibsPaths[0];
   const libRootPath = `${libPath}/lib`;

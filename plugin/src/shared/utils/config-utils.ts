@@ -209,7 +209,10 @@ export const removeInheritedCompilerOptions = (tree: Tree, tsconfigPath: string)
     return;
   }
 
-  inheritedKeys.forEach((key) => delete compilerOptions[key]);
+  for (const key of inheritedKeys) {
+    delete compilerOptions[key];
+  }
+
   writeJson(tree, tsconfigPath, tsconfigJson);
 };
 
@@ -322,9 +325,10 @@ export const removeJsPatterns = (tree: Tree, projectRoot: string): void => {
     return;
   }
 
-  patternKeys.forEach((key) => {
+  for (const key of patternKeys) {
     libTsconfigJson[key] = libTsconfigJson[key].filter((entry: string) => !isJsPattern(entry));
-  });
+  }
+
   writeJson(tree, libTsconfigPath, libTsconfigJson);
 };
 

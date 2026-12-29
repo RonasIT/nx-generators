@@ -45,8 +45,13 @@ export async function libTagsGenerator(tree: Tree, options: LibTagsGeneratorSche
     }
   });
 
-  applications.forEach((application) => checkApplicationTags(application, tree, context));
-  libraries.forEach((library) => checkLibraryTags(library, tree, context));
+  for (const application of applications) {
+    checkApplicationTags(application, tree, context);
+  }
+
+  for (const library of libraries) {
+    checkLibraryTags(library, tree, context);
+  }
 
   await formatFiles(tree);
 }

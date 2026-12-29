@@ -100,13 +100,11 @@ describe('sentryGenerator', () => {
 
   it('uses placeholder dsn in non-interactive mode when dsn is omitted', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
-    process.env.NX_NON_INTERACTIVE = 'true';
+    jest.replaceProperty(process, 'env', { ...process.env, NX_NON_INTERACTIVE: 'true' });
 
     await sentryGenerator(tree, { directory });
 
     expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory, dsn: 'INSERT_DSN_HERE' }, directory);
-
-    delete process.env.NX_NON_INTERACTIVE;
   });
 
   it('asks for the dsn in a terminal when dsn is omitted', async () => {

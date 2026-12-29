@@ -39,10 +39,7 @@ export async function runUiKitGenerator(
   const cachedUiKitIndexContent = tree.read(uiKitIndexPath, 'utf8') || '';
 
   if (options.withFormUtils) {
-    generateFiles(tree, path.join(__dirname, 'form-ui-kit-components'), uiKitRoot, {
-      ...options,
-      libPath,
-    });
+    generateFiles(tree, path.join(__dirname, 'form-ui-kit-components'), uiKitRoot, {});
 
     const formUiKitIndexContent = tree.read(uiKitIndexPath, 'utf8') || '';
 

@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { formatName, formatAppIdentifier, getImportPathPrefix, removeJsxOption } from '../../utils';
+import { getImportPathPrefix, removeJsxOption } from '../../utils';
 
 export async function runRNStylesGenerator(tree: Tree, options: { name: string; directory: string }): Promise<void> {
   const appRoot = `apps/${options.directory}`;
@@ -22,12 +22,7 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
 
   removeJsxOption(tree, `${libRoot}/shared/ui/styles/tsconfig.json`);
 
-  generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
-    ...options,
-    formatName,
-    formatAppIdentifier,
-    libPath,
-  });
+  generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {});
 
   generateFiles(tree, path.join(__dirname, 'app-files'), appRoot, {
     ...options,

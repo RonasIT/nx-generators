@@ -153,7 +153,6 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   generateFiles(tree, path.join(__dirname, 'i18n'), i18nRoot, {
     ...options,
     formatName,
-    sharedTranslationsKey,
   });
 
   // Add dependencies

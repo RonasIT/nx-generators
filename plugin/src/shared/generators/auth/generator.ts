@@ -4,7 +4,7 @@ import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { formatAppIdentifier, formatName, getImportPathPrefix, searchAliasPath } from '../../utils';
+import { getImportPathPrefix, searchAliasPath } from '../../utils';
 import { AuthGeneratorSchema } from './schema';
 
 const updateStore = (tree: Tree, libRoot: string): void => {
@@ -80,8 +80,6 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema)
 
   generateFiles(tree, path.join(__dirname, '/common-files'), libRoot, {
     ...options,
-    formatName,
-    formatAppIdentifier,
     libPath,
   });
 

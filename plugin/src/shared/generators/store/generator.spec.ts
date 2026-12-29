@@ -68,13 +68,7 @@ describe('runStoreGenerator', () => {
     expect(calledSourcePath).toBe(path.join(__dirname, `${optionsNext.baseGeneratorType}/lib-files`));
     expect(calledDestPath).toBe(`libs/${optionsNext.directory}`);
 
-    expect(calledVars).toMatchObject({
-      directory: optionsNext.directory,
-      baseGeneratorType: optionsNext.baseGeneratorType,
-      formatName: expect.any(Function),
-      formatAppIdentifier: expect.any(Function),
-      libPath: expect.any(String),
-    });
+    expect(calledVars).toEqual({});
   });
 
   it('adds dependencies', async () => {

@@ -34,27 +34,9 @@ describe('runAppEnvGenerator', () => {
       name: 'app-env',
     });
 
-    expect(generateFilesMock).toHaveBeenCalledWith(
-      tree,
-      path.join(__dirname, 'lib-files'),
-      destDir,
-      expect.objectContaining({
-        name: appName,
-        directory: appName,
-        libPath: `@proj/${appName}`,
-        formatName: expect.any(Function),
-        formatAppIdentifier: expect.any(Function),
-      }),
-    );
-
     const templateDir = path.join(__dirname, 'lib-files');
-    assertFirstLine(templateDir, destDir, tree, {
-      placeholders: {
-        name: appName,
-        directory: appName,
-        libPath: `@proj/${appName}`,
-        appType: 'EXPO',
-      },
-    });
+
+    expect(generateFilesMock).toHaveBeenCalledWith(tree, templateDir, destDir, {});
+    assertFirstLine(templateDir, destDir, tree);
   });
 });

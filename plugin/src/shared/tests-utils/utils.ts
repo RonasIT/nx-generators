@@ -18,8 +18,14 @@ function fileNameMatchesIgnorePattern(fileName: string, pattern: string): boolea
   return new RegExp(`^${regexSource}$`).test(fileName);
 }
 
-function replacePlaceholder(text: string, key: string, value: string): string {
-  return text.replace(new RegExp(`<%=\\s*${key}\\s*%>|__${key}__`, 'g'), value);
+function replacePlaceholders(text: string, placeholders: Record<string, string>): string {
+  let result = text;
+
+  for (const [key, value] of Object.entries(placeholders)) {
+    result = result.replace(new RegExp(`<%=\\s*${key}\\s*%>|__${key}__`, 'g'), value);
+  }
+
+  return result;
 }
 
 interface AssertFirstLineOptions {
@@ -48,20 +54,12 @@ export function assertFirstLine(
         continue;
       }
 
-      let fileName = entry.name.replace(/\.template$/, '');
-
-      Object.entries(placeholders).forEach(([key, value]) => {
-        fileName = fileName.replace(new RegExp(`__${key}__`, 'g'), value);
-      });
+      const fileName = replacePlaceholders(entry.name.replace(/\.template$/, ''), placeholders);
 
       const targetFile = path.join(targetDir, fileName).split(path.sep).join('/');
 
-      let expectedFirstLine = fs.readFileSync(srcPath, 'utf8').split('\n')[0].trim();
-
-      // Substitute placeholders in first line
-      Object.entries(placeholders).forEach(([key, value]) => {
-        expectedFirstLine = replacePlaceholder(expectedFirstLine, key, value);
-      });
+      const templateFirstLine = fs.readFileSync(srcPath, 'utf8').split('\n')[0].trim();
+      const expectedFirstLine = replacePlaceholders(templateFirstLine, placeholders);
 
       // Check for unresolved placeholders in expected line
       const unresolved = expectedFirstLine.match(/<%=?\s*\w+\s*%>|__\w+__/);
@@ -89,7 +87,7 @@ export function mockGenerateFiles(
   tree: Tree,
   srcDir: string,
   destDir: string,
-  templateVars?: Record<string, string>,
+  templateVars: Record<string, string> = {},
 ): void {
   function copyRecursive(src: string, dest: string): void {
     const entries = fs.readdirSync(src, { withFileTypes: true });
@@ -100,14 +98,7 @@ export function mockGenerateFiles(
       if (entry.isDirectory()) {
         copyRecursive(srcPath, path.join(dest, entry.name));
       } else {
-        let fileName = entry.name.replace(/\.template$/, '');
-
-        if (templateVars) {
-          Object.entries(templateVars).forEach(([key, value]) => {
-            fileName = fileName.replace(new RegExp(`__${key}__`, 'g'), value);
-          });
-        }
-
+        const fileName = replacePlaceholders(entry.name.replace(/\.template$/, ''), templateVars);
         const destPath = path.join(dest, fileName).split(path.sep).join('/');
 
         if (BINARY_FILE_PATTERN.test(fileName)) {
@@ -115,15 +106,7 @@ export function mockGenerateFiles(
           continue;
         }
 
-        let content = fs.readFileSync(srcPath, 'utf8');
-
-        if (templateVars) {
-          Object.entries(templateVars).forEach(([key, value]) => {
-            content = replacePlaceholder(content, key, value);
-          });
-        }
-
-        tree.write(destPath, content);
+        tree.write(destPath, replacePlaceholders(fs.readFileSync(srcPath, 'utf8'), templateVars));
       }
     }
   }

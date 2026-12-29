@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '26'
 
-      # Not setup-node's cache: Test shares its key and saves it first, without the packages of the generated workspace
+      # E2E downloads more packages than the test.yml workflow, so it needs its own cache
       - name: Cache npm packages
         uses: actions/cache@v6
         with:

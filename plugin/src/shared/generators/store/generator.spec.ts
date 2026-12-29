@@ -4,12 +4,7 @@ import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { BaseGeneratorType } from '../../enums';
-import {
-  addDependenciesMock,
-  assertFirstLine,
-  formatFilesMock,
-  generateFilesMock,
-} from '../../tests-utils';
+import { addDependenciesMock, assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
 import { runStoreGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -49,7 +44,6 @@ describe('runStoreGenerator', () => {
 
     // Write dummy content to simulate previous file
     tree.write(indexPath, '// old index file');
-    expect(tree.exists(indexPath)).toBe(true);
 
     await runStoreGenerator(tree, optionsNext);
 

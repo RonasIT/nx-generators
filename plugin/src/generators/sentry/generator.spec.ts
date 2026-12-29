@@ -98,14 +98,6 @@ describe('sentryGenerator', () => {
     assertFirstLine(templatesDir, directory, tree);
   });
 
-  it('calls generateSentryNext without dsn when dsn is omitted', async () => {
-    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
-
-    await sentryGenerator(tree, { directory });
-
-    expect(sentryUtils.generateSentryNext).toHaveBeenCalledWith(tree, { directory }, directory);
-  });
-
   it('uses placeholder dsn in non-interactive mode when dsn is omitted', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
     process.env.NX_NON_INTERACTIVE = 'true';

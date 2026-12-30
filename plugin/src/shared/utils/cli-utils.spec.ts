@@ -1,11 +1,17 @@
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { getProjects } from '@nx/devkit';
 import { setEnvironment } from '../tests-utils/environment';
 import {
   askQuestion,
   confirm,
   getLibraryDetailsByName,
+  getNxLibsPaths,
   isInteractive,
+  LibraryType,
   resolveBooleanOption,
+  resolveChoice,
   resolveLibraryOptions,
   selectProject,
 } from './cli-utils';
@@ -217,6 +223,132 @@ describe('cli-utils', () => {
         message: 'Select the library: ',
         limit: 10,
         choices: ['my-lib (libs/my-lib)'],
+      });
+    });
+  });
+
+  describe('getNxLibsPaths', () => {
+    it('returns only library entry paths matching the requested types', () => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-generators-libs-'));
+      const tsconfig = {
+        compilerOptions: {
+          paths: {
+            '@proj/shared/ui': ['libs/shared/ui/src/index.ts'],
+            '@proj/shared/ui/styles': ['libs/shared/ui/styles/_variables.scss'],
+            '@proj/shared/utils': ['./libs/shared/utils/src/index.ts'],
+            '@proj/web/shared/features': ['libs/web/shared/features/src/index.ts'],
+          },
+        },
+      };
+
+      fs.writeFileSync(path.join(tempDir, 'tsconfig.base.json'), JSON.stringify(tsconfig));
+
+      try {
+        expect(
+          getNxLibsPaths({ root: tempDir } as any, [LibraryType.UI, LibraryType.FEATURES, LibraryType.UTILS]),
+        ).toEqual(['libs/shared/ui/src', './libs/shared/utils/src', 'libs/web/shared/features/src']);
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    });
+  });
+
+  describe('resolveChoice', () => {
+    it('auto-selects the only choice', async () => {
+      expect(
+        await resolveChoice(undefined, {
+          message: 'Select:',
+          choices: ['only'],
+          optionName: 'option',
+        }),
+      ).toBe('only');
+    });
+
+    it.each([
+      [['only'], 'Invalid value "" for --option. Available options: only'],
+      [['first', 'second'], 'Invalid value "" for --option. Available options: first, second'],
+      [[], 'Invalid value "" for --option.'],
+    ])('rejects an explicit empty choice instead of treating it as omitted', async (choices, error) => {
+      await expect(
+        resolveChoice('', {
+          message: 'Select:',
+          choices,
+          optionName: 'option',
+        }),
+      ).rejects.toThrow(error);
+    });
+
+    it('validates and normalizes an explicit choice', async () => {
+      expect(
+        await resolveChoice('second/', {
+          message: 'Select:',
+          choices: ['./first', './second'],
+          optionName: 'option',
+        }),
+      ).toBe('./second');
+    });
+
+    it('fails with available options for an invalid explicit choice', async () => {
+      await expect(
+        resolveChoice('third', {
+          message: 'Select:',
+          choices: ['first', 'second'],
+          optionName: 'option',
+        }),
+      ).rejects.toThrow('Invalid value "third" for --option. Available options: first, second');
+    });
+
+    it('fails for an invalid explicit choice even when no options are available', async () => {
+      await expect(
+        resolveChoice('missing', {
+          message: 'Select:',
+          choices: [],
+          optionName: 'option',
+        }),
+      ).rejects.toThrow('Invalid value "missing" for --option.');
+    });
+
+    it('fails when no choices are available', async () => {
+      await expect(
+        resolveChoice(undefined, {
+          message: 'Select:',
+          choices: [],
+          optionName: 'option',
+        }),
+      ).rejects.toThrow('No options available for --option.');
+    });
+
+    it('fails with a descriptive error when several choices exist in non-interactive mode', async () => {
+      setEnvironment({ interactive: false });
+
+      await expect(
+        resolveChoice(undefined, {
+          message: 'Select:',
+          choices: ['first', 'second'],
+          optionName: 'option',
+        }),
+      ).rejects.toThrow('Missing required option --option in non-interactive mode. Available options: first, second');
+    });
+
+    it('prompts interactively when several choices exist', async () => {
+      const { AutoComplete } = require('enquirer');
+      const run = jest.fn().mockResolvedValue('second');
+
+      jest.mocked(AutoComplete).mockReturnValueOnce({ run });
+
+      expect(
+        await resolveChoice(undefined, {
+          name: 'choice',
+          message: 'Select:',
+          choices: ['first', 'second'],
+          optionName: 'option',
+        }),
+      ).toBe('second');
+      expect(AutoComplete).toHaveBeenCalledWith({
+        name: 'choice',
+        message: 'Select:',
+        limit: 10,
+        choices: ['first', 'second'],
       });
     });
   });

@@ -12,7 +12,8 @@
         "$source": "argv",
         "index": 0
       },
-      "x-prompt": "Enter the name of the entity (e.g: User):"
+      "x-prompt": "Enter the name of the entity (e.g: User):",
+      "minLength": 1
     },
     "baseEndpoint": {
       "type": "string",
@@ -21,7 +22,23 @@
         "$source": "argv",
         "index": 1
       },
-      "x-prompt": "Enter the base endpoint (e.g: /users):"
+      "x-prompt": "Enter the base endpoint (e.g: /users):",
+      "minLength": 1
+    },
+    "apiLibPath": {
+      "type": "string",
+      "description": "Path of the API library (e.g: libs/mobile/shared/data-access/api/src)",
+      "minLength": 1
+    },
+    "apiClientLibPath": {
+      "type": "string",
+      "description": "Path of the API client library (e.g: libs/mobile/shared/data-access/api-client/src)",
+      "minLength": 1
+    },
+    "storeLibPath": {
+      "type": "string",
+      "description": "Path of the Redux store library (e.g: libs/mobile/shared/data-access/store/src)",
+      "minLength": 1
     }
   },
   "required": ["name", "baseEndpoint"],

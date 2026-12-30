@@ -1,48 +1,66 @@
 import * as path from 'node:path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
-import { appendFileContent, formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';
+import { formatName, getNxLibsPaths, LibraryType, resolveChoice } from '../../shared/utils';
 import { ReactComponentGeneratorSchema } from './schema';
 
-export async function reactComponentGenerator(tree: Tree, options: ReactComponentGeneratorSchema): Promise<void> {
-  const { AutoComplete } = require('enquirer');
+const addIndexExport = (filePath: string, modulePath: string, tree: Tree): void => {
+  const fileContent = tree.read(filePath, 'utf-8') ?? '';
+  const exportLine = `export * from './${modulePath}'`;
+  const normalizeLine = (line: string): string =>
+    line
+      .replace(/\/\/.*$/, '')
+      .trim()
+      .replace(/["']/g, "'")
+      .replace(/;$/, '');
+  const hasExport = fileContent.split(/\r?\n/).some((line) => normalizeLine(line) === exportLine);
 
+  if (hasExport) {
+    return;
+  }
+
+  const separator = fileContent && !fileContent.endsWith('\n') ? '\n' : '';
+
+  tree.write(filePath, `${fileContent}${separator}${exportLine};\n`);
+};
+
+export async function reactComponentGenerator(tree: Tree, options: ReactComponentGeneratorSchema): Promise<void> {
   const nxLibsPaths = getNxLibsPaths(tree, [LibraryType.FEATURES, LibraryType.UI]);
 
-  const libPath = await new AutoComplete({
+  const libPath = await resolveChoice(options.libPath, {
     name: 'library path',
     message: 'Enter the library path:',
-    limit: 10,
     choices: nxLibsPaths,
-  }).run();
+    optionName: 'libPath',
+  });
 
   const libRootPath = `${libPath}/lib`;
   const componentsPath = `${libRootPath}/components`;
-  const componentPath = options.subcomponent ? `${libRootPath}/components/${kebabCase(options.name)}` : libRootPath;
-  const shouldUpdateSrcIndex = !tree.exists(libRootPath);
-  const shouldUpdateLibIndex = !tree.exists(componentsPath) && options.subcomponent;
+  const componentName = kebabCase(options.name);
+  const componentPath = options.subcomponent ? `${componentsPath}/${componentName}` : libRootPath;
+  const componentFilePath = `${componentPath}/component.tsx`;
+
+  if (tree.exists(componentFilePath)) {
+    throw new Error(`Component already exists at ${componentFilePath}`);
+  }
+
+  if (options.subcomponent && tree.exists(componentPath)) {
+    throw new Error(`Component already exists at ${componentPath}`);
+  }
 
   generateFiles(tree, path.join(__dirname, `files`), componentPath, {
     ...options,
     name: formatName(options.name, true),
   });
 
-  const updateIndexes = (): void => {
-    const componentsIndexFilePath = `${libRootPath}/components/index.ts`;
-
-    if (shouldUpdateSrcIndex) {
-      appendFileContent(`${libPath}/index.ts`, `export * from './lib';\n`, tree);
-    }
-
-    if (shouldUpdateLibIndex) {
-      appendFileContent(`${libRootPath}/index.ts`, `export * from './components';\n`, tree);
-    }
-
-    appendFileContent(componentsIndexFilePath, `export * from './${kebabCase(options.name)}';\n`, tree);
-  };
+  addIndexExport(`${libPath}/index.ts`, 'lib', tree);
 
   if (options.subcomponent) {
-    updateIndexes();
+    addIndexExport(`${libRootPath}/index.ts`, 'components', tree);
+    addIndexExport(`${componentsPath}/index.ts`, componentName, tree);
+    addIndexExport(`${componentPath}/index.ts`, 'component', tree);
+  } else {
+    addIndexExport(`${libRootPath}/index.ts`, 'component', tree);
   }
 
   await formatFiles(tree);

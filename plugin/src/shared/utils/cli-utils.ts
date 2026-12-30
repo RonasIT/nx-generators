@@ -44,6 +44,57 @@ export const resolveBooleanOption = async (value: boolean | undefined, message: 
   return isInteractive() ? await confirm(message) : false;
 };
 
+interface ResolveChoiceOptions {
+  name?: string;
+  message: string;
+  choices: Array<string>;
+  optionName: string;
+  limit?: number;
+}
+
+const normalizeChoice = (choice: string): string => choice.replace(/^\.\//, '').replace(/\/+$/, '');
+
+export const resolveChoice = async (
+  selected: string | undefined,
+  { name = 'selection', message, choices, optionName, limit = 10 }: ResolveChoiceOptions,
+): Promise<string> => {
+  if (selected !== undefined) {
+    const normalizedSelected = normalizeChoice(selected);
+    const matchingChoice = choices.find((choice) => normalizeChoice(choice) === normalizedSelected);
+
+    if (!matchingChoice) {
+      const availableOptions = choices.length ? ` Available options: ${choices.join(', ')}` : '';
+
+      throw new Error(`Invalid value "${selected}" for --${optionName}.${availableOptions}`);
+    }
+
+    return matchingChoice;
+  }
+
+  if (!choices.length) {
+    throw new Error(`No options available for --${optionName}.`);
+  }
+
+  if (choices.length === 1) {
+    return choices[0];
+  }
+
+  if (!isInteractive()) {
+    throw new Error(
+      `Missing required option --${optionName} in non-interactive mode. Available options: ${choices.join(', ')}`,
+    );
+  }
+
+  const { AutoComplete } = require('enquirer');
+
+  return await new AutoComplete({
+    name,
+    message,
+    limit,
+    choices,
+  }).run();
+};
+
 export const LibraryType = {
   UI: 'ui',
   DATA_ACCESS: 'data-access',
@@ -67,7 +118,9 @@ export const getNxLibsPaths = (tree: Tree, types: Array<LibraryType>): Array<str
   const libs = parseLibsPaths(tree);
 
   return Object.values(libs)
-    .map((value) => value[0].replace('/index.ts', ''))
+    .map((value) => value[0])
+    .filter((value) => value.endsWith('/index.ts'))
+    .map((value) => value.replace('/index.ts', ''))
     .filter((value) => types.some((type) => value.includes(type)));
 };
 

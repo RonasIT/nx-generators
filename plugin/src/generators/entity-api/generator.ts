@@ -7,14 +7,13 @@ import {
   appendFileContent,
   getNxLibsPaths,
   LibraryType,
+  resolveChoice,
   searchAliasPath,
   searchNxLibsPaths,
 } from '../../shared/utils';
 import { EntityApiGeneratorSchema } from './schema';
 
 export async function entityApiGenerator(tree: Tree, options: EntityApiGeneratorSchema): Promise<void> {
-  const { AutoComplete } = require('enquirer');
-
   const nxLibsPaths = getNxLibsPaths(tree, [LibraryType.DATA_ACCESS]);
   const apiLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/api/src', 'endsWith');
   const apiClientLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/api-client/src', 'endsWith');
@@ -27,29 +26,37 @@ export async function entityApiGenerator(tree: Tree, options: EntityApiGenerator
     throw new Error('Could not find API path.');
   }
 
-  if (apiClientLibsPaths.length > 1) {
-    apiClientLibsPaths[0] = await new AutoComplete({
-      name: 'library path',
-      message: 'Select the api client library path:',
-      limit: 10,
-      choices: apiClientLibsPaths,
-    }).run();
+  const apiClientLibPath = await resolveChoice(options.apiClientLibPath, {
+    name: 'library path',
+    message: 'Select the api client library path:',
+    choices: apiClientLibsPaths,
+    optionName: 'apiClientLibPath',
+  });
+
+  const apiLibPath = await resolveChoice(options.apiLibPath, {
+    name: 'api library path',
+    message: 'Select the api library path:',
+    choices: apiLibsPaths,
+    optionName: 'apiLibPath',
+  });
+
+  const storeLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/store/src', 'endsWith');
+
+  if (!storeLibsPaths.length) {
+    throw new Error('Could not find redux store path.');
   }
 
-  if (apiLibsPaths.length > 1) {
-    apiLibsPaths[0] = await new AutoComplete({
-      name: 'api library path',
-      message: 'Select the api library path:',
-      limit: 10,
-      choices: apiLibsPaths,
-    }).run();
-  }
+  const storeLibPath = await resolveChoice(options.storeLibPath, {
+    name: 'store library path',
+    message: 'Select the store library path:',
+    choices: storeLibsPaths,
+    optionName: 'storeLibPath',
+  });
 
-  const apiDirectory = searchAliasPath(tree, apiLibsPaths[0]) as string;
-  const apiClientDirectory = searchAliasPath(tree, apiClientLibsPaths[0]);
+  const apiDirectory = searchAliasPath(tree, apiLibPath) as string;
+  const apiClientDirectory = searchAliasPath(tree, apiClientLibPath);
 
-  const libPath = apiLibsPaths[0];
-  const libRootPath = `${libPath}/lib`;
+  const libRootPath = `${apiLibPath}/lib`;
 
   const apiName = kebabCase(options.name);
   const apiPath = `${libRootPath}/${apiName}`;
@@ -68,21 +75,6 @@ export async function entityApiGenerator(tree: Tree, options: EntityApiGenerator
 
   appendFileContent(`${libRootPath}/index.ts`, `export * from './${apiName}';\n`, tree);
 
-  const storeLibsPaths = searchNxLibsPaths(nxLibsPaths, 'data-access/store/src', 'endsWith');
-
-  if (!storeLibsPaths.length) {
-    throw new Error('Could not find redux store path.');
-  }
-
-  if (storeLibsPaths.length > 1) {
-    storeLibsPaths[0] = await new AutoComplete({
-      name: 'store library path',
-      message: 'Select the store library path:',
-      limit: 10,
-      choices: storeLibsPaths,
-    }).run();
-  }
-
   // Update redux store
   const apiNameDeclaration = camelCase(options.name + 'Api');
   const project = new Project({
@@ -91,7 +83,7 @@ export async function entityApiGenerator(tree: Tree, options: EntityApiGenerator
       quoteKind: QuoteKind.Single,
     },
   });
-  const store = project.addSourceFileAtPath(`${storeLibsPaths[0]}/store.ts`);
+  const store = project.addSourceFileAtPath(`${storeLibPath}/store.ts`);
 
   addNamedImport(apiNameDeclaration, apiDirectory, store);
 

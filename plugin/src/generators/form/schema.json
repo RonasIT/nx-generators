@@ -22,6 +22,21 @@
         "index": 1
       },
       "x-prompt": "Enter the name of the place, where the form should be (e.g: component ProfileSettings or hook useProfileSettings). If it's not necessary, just press Enter"
+    },
+    "libPath": {
+      "type": "string",
+      "description": "Path of the library to generate the form in (e.g: libs/shared/ui/src)",
+      "minLength": 1
+    },
+    "formUtilsLibPath": {
+      "type": "string",
+      "description": "Path of the library with the form utilities (e.g: libs/shared/utils/form/src)",
+      "minLength": 1
+    },
+    "formUtilsApp": {
+      "type": "string",
+      "description": "Application or shared directory to create the form utilities library in when it does not exist yet",
+      "minLength": 1
     }
   },
   "required": ["name"],

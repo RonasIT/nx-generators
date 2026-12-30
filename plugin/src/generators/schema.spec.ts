@@ -262,11 +262,24 @@ describe('generator schemas', () => {
 
   describe('required string options', () => {
     it.each([
+      ['react-component name', 'src/generators/react-component/schema.json', { name: '' }, { name: 'MyComponent' }],
       [
         'react-lib name',
         'src/generators/react-lib/schema.json',
         { name: '', type: 'ui' },
         { name: 'mylib', type: 'ui' },
+      ],
+      [
+        'entity-api name',
+        'src/generators/entity-api/schema.json',
+        { name: '', baseEndpoint: '/users' },
+        { name: 'user', baseEndpoint: '/users' },
+      ],
+      [
+        'entity-api baseEndpoint',
+        'src/generators/entity-api/schema.json',
+        { name: 'user', baseEndpoint: '' },
+        { name: 'user', baseEndpoint: '/users' },
       ],
     ])('%s rejects an empty string and accepts a valid value', (_, schemaPath, invalidOptions, validOptions) => {
       const validate = createAjv().compile(readSchema(path.join(pluginRoot, schemaPath)));
@@ -282,6 +295,57 @@ describe('generator schemas', () => {
       expect(validate({ directory: '' })).toBe(false);
       expect(validate({ directory: 'apps/mobile' })).toBe(true);
     });
+  });
+
+  describe('optional path options', () => {
+    it.each([
+      [
+        'react-component libPath',
+        'src/generators/react-component/schema.json',
+        { name: 'MyComponent' },
+        'libPath',
+        'libs/shared/ui/src',
+      ],
+      ['form libPath', 'src/generators/form/schema.json', { name: 'user' }, 'libPath', 'libs/shared/ui/src'],
+      [
+        'form formUtilsLibPath',
+        'src/generators/form/schema.json',
+        { name: 'user' },
+        'formUtilsLibPath',
+        'libs/shared/utils/form/src',
+      ],
+      ['form formUtilsApp', 'src/generators/form/schema.json', { name: 'user' }, 'formUtilsApp', 'shared'],
+      [
+        'entity-api apiLibPath',
+        'src/generators/entity-api/schema.json',
+        { name: 'user', baseEndpoint: '/users' },
+        'apiLibPath',
+        'libs/mobile/shared/data-access/api/src',
+      ],
+      [
+        'entity-api apiClientLibPath',
+        'src/generators/entity-api/schema.json',
+        { name: 'user', baseEndpoint: '/users' },
+        'apiClientLibPath',
+        'libs/mobile/shared/data-access/api-client/src',
+      ],
+      [
+        'entity-api storeLibPath',
+        'src/generators/entity-api/schema.json',
+        { name: 'user', baseEndpoint: '/users' },
+        'storeLibPath',
+        'libs/mobile/shared/data-access/store/src',
+      ],
+    ])(
+      '%s is optional, rejects an empty string and accepts a valid value',
+      (_, schemaPath, baseOptions, propertyName, validValue) => {
+        const validate = createAjv().compile(readSchema(path.join(pluginRoot, schemaPath)));
+
+        expect(validate(baseOptions)).toBe(true);
+        expect(validate({ ...baseOptions, [propertyName]: '' })).toBe(false);
+        expect(validate({ ...baseOptions, [propertyName]: validValue })).toBe(true);
+      },
+    );
   });
 
   describe('library type options', () => {

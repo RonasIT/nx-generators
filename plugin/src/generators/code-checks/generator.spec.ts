@@ -3,7 +3,6 @@ import { Tree, readJson, readNxJson, updateNxJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';
 import codeChecksGenerator from './generator';
-import { CodeChecksGeneratorSchema } from './schema';
 
 jest.mock('node:child_process', () => ({
   ...jest.requireActual('node:child_process'),
@@ -28,8 +27,7 @@ describe('codeChecksGenerator (integration)', () => {
   });
 
   it('replaces the legacy configs, updates the workspace files and adds the linting configs', async () => {
-    const options: CodeChecksGeneratorSchema = { name: 'my-app' };
-    const installFn = await codeChecksGenerator(tree, options);
+    const installFn = await codeChecksGenerator(tree);
 
     // Deleted legacy config files
     expect(tree.exists('.prettierrc')).toBe(false);
@@ -96,8 +94,7 @@ describe('codeChecksGenerator (integration)', () => {
       JSON.stringify({ compilerOptions: { target: 'esnext', ignoreDeprecations: '5.0' } }, null, 2),
     );
 
-    const options: CodeChecksGeneratorSchema = { name: 'my-app' };
-    await codeChecksGenerator(tree, options);
+    await codeChecksGenerator(tree);
 
     const tsconfig = readJson(tree, 'tsconfig.base.json');
     expect(tsconfig.compilerOptions.ignoreDeprecations).toBe('5.0');
@@ -106,13 +103,13 @@ describe('codeChecksGenerator (integration)', () => {
   it('removes default plugin options from nx.json', async () => {
     updateNxJson(tree, { plugins: [{ plugin: '@nx/eslint/plugin', options: { targetName: 'lint' } }] });
 
-    await codeChecksGenerator(tree, { name: 'my-app' });
+    await codeChecksGenerator(tree);
 
     expect(readNxJson(tree)?.plugins).toEqual(['@nx/eslint/plugin']);
   });
 
   it('creates the git repository in the workspace root', async () => {
-    await codeChecksGenerator(tree, { name: 'my-app' });
+    await codeChecksGenerator(tree);
 
     expect(execSync).toHaveBeenCalledWith('git init', { stdio: 'inherit', cwd: tree.root });
   });
@@ -120,7 +117,7 @@ describe('codeChecksGenerator (integration)', () => {
   it('creates .prettierignore with only the ignored paths when the workspace has none', async () => {
     tree.delete('.prettierignore');
 
-    await codeChecksGenerator(tree, { name: 'my-app' });
+    await codeChecksGenerator(tree);
 
     expect(tree.read('.prettierignore', 'utf-8')).toBe('/output\n.yalc\n\n**/android\n**/ios\n**/node_modules\n');
   });

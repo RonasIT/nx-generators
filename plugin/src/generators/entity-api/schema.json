@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "EntityAPI",
-  "title": "",
+  "title": "Entity API generator",
+  "description": "Creates an API for an entity in the API library and registers it in the Redux store",
   "type": "object",
   "properties": {
     "name": {
       "type": "string",
       "description": "Name of the entity (e.g. User)",
-      "default": "",
       "$default": {
         "$source": "argv",
         "index": 0
@@ -17,7 +17,6 @@
     "baseEndpoint": {
       "type": "string",
       "description": "Base API endpoint (e.g. /users)",
-      "default": "",
       "$default": {
         "$source": "argv",
         "index": 1
@@ -25,5 +24,6 @@
       "x-prompt": "Enter the base endpoint (e.g: /users):"
     }
   },
-  "required": ["name", "baseEndpoint"]
+  "required": ["name", "baseEndpoint"],
+  "additionalProperties": false
 }

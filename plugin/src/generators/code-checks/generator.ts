@@ -12,10 +12,9 @@ import {
 import { devDependencies } from '../../shared/dependencies';
 import { addGitignoreEntries, removeDefaultPluginOptions, runNxAddCommand } from '../../shared/utils';
 import config from './config';
-import { CodeChecksGeneratorSchema } from './schema';
 import scripts from './scripts';
 
-export async function codeChecksGenerator(tree: Tree, options: CodeChecksGeneratorSchema) {
+export async function codeChecksGenerator(tree: Tree) {
   const projectRoot = '.';
 
   // Delete files
@@ -70,7 +69,7 @@ export async function codeChecksGenerator(tree: Tree, options: CodeChecksGenerat
   );
 
   // Add files
-  generateFiles(tree, path.join(__dirname, 'files'), projectRoot, options);
+  generateFiles(tree, path.join(__dirname, 'files'), projectRoot, {});
 
   // Install necessary dependencies
   addDependenciesToPackageJson(tree, {}, devDependencies['code-checks']);

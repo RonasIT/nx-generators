@@ -1,4 +1,4 @@
 export interface FormGeneratorSchema {
-  name?: string;
+  name: string;
   placeOfUse?: string;
 }

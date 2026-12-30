@@ -5,6 +5,7 @@ import * as utils from '../../shared/utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { libMoveGenerator } from './generator';
 
+jest.mock('enquirer', () => ({ AutoComplete: jest.fn() }));
 jest.mock('@nx/workspace', () => ({ moveGenerator: jest.fn() }));
 jest.mock('../lib-tags/generator', () => ({ libTagsGenerator: jest.fn() }));
 jest.mock('../../shared/utils', () => ({
@@ -62,5 +63,30 @@ describe('libMoveGenerator', () => {
     jest.mocked(moveGenerator).mockResolvedValue(install);
 
     expect(await runGenerator()).toBe(install);
+  });
+
+  it('asks for the library type when type is not provided', async () => {
+    const { AutoComplete } = require('enquirer');
+    const run = jest.fn().mockResolvedValue('ui');
+
+    jest.mocked(AutoComplete).mockReturnValue({ run });
+
+    await libMoveGenerator(tree, {
+      srcLibName: libraryDetails.name,
+      app: selectedProject.name,
+      scope: answer,
+      name: answer,
+    });
+
+    expect(AutoComplete).toHaveBeenCalledWith({
+      name: 'library type',
+      message: 'Select the library type:',
+      choices: ['ui', 'data-access', 'features', 'utils'],
+    });
+    expect(run).toHaveBeenCalled();
+    expect(moveGenerator).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ destination: 'libs/mobile/account/ui/account' }),
+    );
   });
 });

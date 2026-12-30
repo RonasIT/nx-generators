@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "CodeChecks",
-  "title": "",
+  "title": "Configure code checks",
+  "description": "Configures code checks and formatting with pre-commit hook",
   "type": "object",
-  "properties": {
-    "name": "CodeChecks"
-  }
+  "properties": {},
+  "additionalProperties": false
 }

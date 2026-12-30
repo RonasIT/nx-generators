@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "ExpoAuthLibrary",
-  "title": "",
+  "$id": "Auth",
+  "title": "Auth generator",
+  "description": "Creates auth libraries and configures the Redux store",
   "type": "object",
   "properties": {
     "directory": {
@@ -12,7 +13,13 @@
         "index": 0
       },
       "x-prompt": "Enter the name of the directory in the 'apps/' folder"
+    },
+    "type": {
+      "type": "string",
+      "description": "Type of the application generator",
+      "enum": ["expo-app", "next-app"]
     }
   },
-  "required": ["directory"]
+  "required": ["directory", "type"],
+  "additionalProperties": false
 }

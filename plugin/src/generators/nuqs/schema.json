@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "Nuqs",
-  "title": "",
+  "title": "Nuqs generator",
+  "description": "Installs nuqs and adds the NuqsAdapter to a Next.js application",
   "type": "object",
   "properties": {
     "directory": {
@@ -14,5 +15,6 @@
       "x-prompt": "Enter the name of the directory in the 'apps/' folder"
     }
   },
-  "required": ["directory"]
+  "required": ["directory"],
+  "additionalProperties": false
 }

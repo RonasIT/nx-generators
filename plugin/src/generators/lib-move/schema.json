@@ -1,34 +1,32 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Lib move utility",
-  "title": "",
+  "$id": "LibMove",
+  "title": "Library move utility",
+  "description": "Moves a library to a new destination",
   "type": "object",
   "properties": {
     "srcLibName": {
       "type": "string",
-      "description": "Name of the library (project name)",
-      "default": ""
+      "description": "Name of the library (project name)"
     },
     "app": {
       "type": "string",
-      "description": "Name of the app",
-      "default": ""
+      "description": "Name of the app"
     },
     "scope": {
       "type": "string",
-      "description": "Name of the scope",
-      "default": ""
+      "description": "Name of the scope"
     },
     "type": {
       "type": "string",
       "description": "Type of the library",
-      "default": ""
+      "enum": ["features", "ui", "data-access", "utils"]
     },
     "name": {
       "type": "string",
-      "description": "New name of the library",
-      "default": ""
+      "description": "New name of the library"
     }
   },
-  "required": []
+  "required": [],
+  "additionalProperties": false
 }

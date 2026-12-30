@@ -14,6 +14,7 @@ import {
   removeJsxOption,
 } from '../../shared/utils';
 import { reactLibGenerator } from './generator';
+import type { ReactLibGeneratorSchema } from './schema';
 
 jest.mock('node:child_process', () => ({
   execSync: jest.fn(),
@@ -136,7 +137,13 @@ describe('reactLibGenerator', () => {
     ['features', false],
     ['ui', false],
   ])('removes asset typings only from libraries without UI (%s: %s)', async (type, isRemoved) => {
-    await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent: false });
+    await reactLibGenerator(tree, {
+      app: 'myapp',
+      scope: 'myscope',
+      type: type as ReactLibGeneratorSchema['type'],
+      name: 'mylib',
+      withComponent: false,
+    });
 
     if (isRemoved) {
       expect(removeAssetTypings).toHaveBeenCalledWith(tree, `libs/myapp/myscope/${type}/mylib/tsconfig.lib.json`);
@@ -154,7 +161,13 @@ describe('reactLibGenerator', () => {
   ])(
     'removes the jsx option only from libraries without components (%s, with component: %s: %s)',
     async (type, withComponent, isRemoved) => {
-      await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type, name: 'mylib', withComponent });
+      await reactLibGenerator(tree, {
+        app: 'myapp',
+        scope: 'myscope',
+        type: type as ReactLibGeneratorSchema['type'],
+        name: 'mylib',
+        withComponent,
+      });
 
       if (isRemoved) {
         expect(removeJsxOption).toHaveBeenCalledWith(tree, `libs/myapp/myscope/${type}/mylib/tsconfig.json`);

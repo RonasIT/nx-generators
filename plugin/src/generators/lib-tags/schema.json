@@ -1,19 +1,21 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "LibTags",
-  "title": "",
+  "title": "Library tags generator",
+  "description": "Checks and configures Nx library tags",
   "type": "object",
   "properties": {
     "silent": {
       "type": "boolean",
       "description": "Disable log",
-      "$default": false
+      "default": false
     },
     "skipRepoCheck": {
       "type": "boolean",
       "description": "Disable unstaged changes check",
-      "$default": false
+      "default": false
     }
   },
-  "required": []
+  "required": [],
+  "additionalProperties": false
 }

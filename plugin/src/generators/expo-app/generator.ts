@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process';
-import { existsSync, rmSync } from 'node:fs';
 import * as path from 'node:path';
 import { formatFiles, generateFiles, readJson, removeDependenciesFromPackageJson, Tree, writeJson } from '@nx/devkit';
 import { dependencies, devDependencies } from '../../shared/dependencies';
@@ -56,7 +55,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   // Install @nx/expo plugin
   runNxAddCommand('@nx/expo');
 
-  if (!existsSync(appRoot)) {
+  if (!tree.exists(appRoot)) {
     runWithMinReleaseAgeDisabled(() => {
       execSync(
         `npx nx g @nx/expo:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --unitTestRunner=none --e2eTestRunner=none`,
@@ -88,7 +87,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   }
 
   // Workaround: Even with the '--e2eTestRunner=none' parameter, the test folder is created. We delete it manually.
-  rmSync(appTestFolder, { recursive: true, force: true });
+  tree.delete(appTestFolder);
 
   const appPackagePath = `${appRoot}/package.json`;
 

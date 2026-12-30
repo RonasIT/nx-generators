@@ -19,14 +19,15 @@ jest.mock('../../shared/utils/cli-utils', () => ({
 describe('libRenameGenerator', () => {
   let tree: Tree;
   const libraryDetails = {
-    name: 'old-lib',
-    path: 'libs/app/scope/type/old-lib',
+    name: 'mobile-account-features-profile',
+    path: 'libs/mobile/account/features/profile',
   };
 
-  const newLibName = 'new-lib';
-  const newProjectName = 'app-scope-type-';
-  const destination = 'libs/app/scope/type/';
-  const importPath = 'libs/app/scope/type/';
+  const currentDirectoryName = 'profile';
+  const newLibName = 'account-profile';
+  const newProjectName = 'mobile-account-features-';
+  const destination = 'libs/mobile/account/features/';
+  const importPath = 'libs/mobile/account/features/';
 
   beforeEach(() => {
     setEnvironment();
@@ -75,6 +76,23 @@ describe('libRenameGenerator', () => {
     expect(askQuestionMock).not.toHaveBeenCalled();
   });
 
+  it('renames when newLibName matches the current project name but differs from the directory name', async () => {
+    await libRenameGenerator(tree, {
+      currentLibName: libraryDetails.name,
+      newLibName: libraryDetails.name,
+    });
+
+    expect(execSyncMock).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `--projectName=${libraryDetails.name} ` +
+          `--newProjectName=mobile-account-features-${libraryDetails.name} ` +
+          `--destination=${destination}${libraryDetails.name} ` +
+          `--importPath=${importPath}${libraryDetails.name}`,
+      ),
+      { stdio: 'inherit' },
+    );
+  });
+
   it('prompts for newLibName if not provided', async () => {
     askQuestionMock.mockResolvedValue(newLibName);
 
@@ -82,7 +100,7 @@ describe('libRenameGenerator', () => {
       currentLibName: libraryDetails.name,
     });
 
-    expect(askQuestionMock).toHaveBeenCalledWith('Enter a new library name: ', libraryDetails.name);
+    expect(askQuestionMock).toHaveBeenCalledWith('Enter a new library name: ', currentDirectoryName);
     expect(execSyncMock).toHaveBeenCalledWith(
       expect.stringContaining(
         `--projectName=${libraryDetails.name} ` +
@@ -95,11 +113,11 @@ describe('libRenameGenerator', () => {
   });
 
   it.each([
-    ['when newLibName matches the current name', libraryDetails.name],
+    ['when newLibName matches the current directory name', currentDirectoryName],
     ['when the default name is accepted', undefined],
   ])('does not invoke the move generator %s', async (_, providedName) => {
     if (providedName === undefined) {
-      askQuestionMock.mockResolvedValue(libraryDetails.name);
+      askQuestionMock.mockResolvedValue(currentDirectoryName);
     }
 
     await libRenameGenerator(tree, {

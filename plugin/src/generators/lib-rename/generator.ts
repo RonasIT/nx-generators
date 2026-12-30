@@ -29,7 +29,7 @@ export async function libRenameGenerator(tree: Tree, options: LibRenameGenerator
     destLibraryName = await askQuestion('Enter a new library name: ', defaultDestLibraryName);
   }
 
-  if (destLibraryName === defaultDestLibraryName || destLibraryName === currentLibraryName) {
+  if (destLibraryName === defaultDestLibraryName) {
     return;
   }
 

@@ -260,20 +260,54 @@ describe('generator schemas', () => {
     );
   });
 
+  describe('required string options', () => {
+    it.each([
+      [
+        'react-lib name',
+        'src/generators/react-lib/schema.json',
+        { name: '', type: 'ui' },
+        { name: 'mylib', type: 'ui' },
+      ],
+    ])('%s rejects an empty string and accepts a valid value', (_, schemaPath, invalidOptions, validOptions) => {
+      const validate = createAjv().compile(readSchema(path.join(pluginRoot, schemaPath)));
+
+      expect(validate(invalidOptions)).toBe(false);
+      expect(validate(validOptions)).toBe(true);
+    });
+
+    it('sentry directory is optional, rejects an empty string and accepts a valid value', () => {
+      const validate = createAjv().compile(readSchema(path.join(pluginRoot, 'src/generators/sentry/schema.json')));
+
+      expect(validate({})).toBe(true);
+      expect(validate({ directory: '' })).toBe(false);
+      expect(validate({ directory: 'apps/mobile' })).toBe(true);
+    });
+  });
+
   describe('library type options', () => {
-    it.each(['src/generators/lib-move/schema.json', 'src/generators/react-lib/schema.json'])(
-      '%s accepts valid library types, rejects invalid ones, and allows omitting type',
-      (schemaPath) => {
-        const validate = createAjv().compile(readSchema(path.join(pluginRoot, schemaPath)));
+    it('react-lib requires name and type and accepts valid library types', () => {
+      const validate = createAjv().compile(readSchema(path.join(pluginRoot, 'src/generators/react-lib/schema.json')));
 
-        for (const libraryType of ['features', 'ui', 'data-access', 'utils']) {
-          expect(validate({ type: libraryType })).toBe(true);
-        }
+      for (const libraryType of ['features', 'ui', 'data-access', 'utils']) {
+        expect(validate({ name: 'mylib', type: libraryType })).toBe(true);
+      }
 
-        expect(validate({})).toBe(true);
-        expect(validate({ type: '' })).toBe(false);
-        expect(validate({ type: 'unknown-type' })).toBe(false);
-      },
-    );
+      expect(validate({ name: 'mylib' })).toBe(false);
+      expect(validate({ type: 'ui' })).toBe(false);
+      expect(validate({ name: 'mylib', type: '' })).toBe(false);
+      expect(validate({ name: 'mylib', type: 'unknown-type' })).toBe(false);
+    });
+
+    it('lib-move requires type and accepts valid library types', () => {
+      const validate = createAjv().compile(readSchema(path.join(pluginRoot, 'src/generators/lib-move/schema.json')));
+
+      for (const libraryType of ['features', 'ui', 'data-access', 'utils']) {
+        expect(validate({ type: libraryType })).toBe(true);
+      }
+
+      expect(validate({})).toBe(false);
+      expect(validate({ type: '' })).toBe(false);
+      expect(validate({ type: 'unknown-type' })).toBe(false);
+    });
   });
 });

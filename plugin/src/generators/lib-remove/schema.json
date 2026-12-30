@@ -8,6 +8,10 @@
     "libName": {
       "type": "string",
       "description": "Name of the library (project name)"
+    },
+    "confirm": {
+      "type": "boolean",
+      "description": "Confirm library removal without prompting"
     }
   },
   "required": [],

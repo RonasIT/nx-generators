@@ -20,13 +20,14 @@
     "type": {
       "type": "string",
       "description": "Type of the library",
-      "enum": ["features", "ui", "data-access", "utils"]
+      "enum": ["features", "ui", "data-access", "utils"],
+      "x-prompt": "Select the library type:"
     },
     "name": {
       "type": "string",
       "description": "New name of the library"
     }
   },
-  "required": [],
+  "required": ["type"],
   "additionalProperties": false
 }

@@ -1,20 +1,38 @@
 import { execSync } from 'node:child_process';
 import { Tree } from '@nx/devkit';
-import { askQuestion, getImportPathPrefix, getLibraryDetailsByName, normalizeLibPath } from '../../shared/utils';
+import {
+  askQuestion,
+  getImportPathPrefix,
+  getLibraryDetailsByName,
+  isInteractive,
+  normalizeLibPath,
+} from '../../shared/utils';
 import { LibRenameGeneratorSchema } from './schema';
 
 export async function libRenameGenerator(tree: Tree, options: LibRenameGeneratorSchema): Promise<void> {
   const { name: currentLibraryName, path: currentLibraryPath } = await getLibraryDetailsByName(
     tree,
     options.currentLibName,
+    'currentLibName',
   );
 
   const libPathSegments = currentLibraryPath.split('/');
   const defaultDestLibraryName = libPathSegments.pop();
-  const destLibraryName =
-    options.newLibName || (await askQuestion('Enter a new library name: ', defaultDestLibraryName));
 
-  // Remove `libs` path fragment
+  let destLibraryName = options.newLibName;
+
+  if (!destLibraryName) {
+    if (!isInteractive()) {
+      throw new Error('Missing required option --newLibName in non-interactive mode.');
+    }
+
+    destLibraryName = await askQuestion('Enter a new library name: ', defaultDestLibraryName);
+  }
+
+  if (destLibraryName === defaultDestLibraryName) {
+    return;
+  }
+
   libPathSegments.shift();
   libPathSegments.push(destLibraryName);
 

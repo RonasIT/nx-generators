@@ -226,10 +226,10 @@ Generates a library according to [Nx notation](https://nx.dev/concepts/decisions
 1. `scope` (optional) - name of a scope or `shared`.
    This option is for a library, related to an app.
 
-1. `type` (optional) - type of library.
+1. `type` - type of library.
    Possible values are `features`, `data-access`, `ui` and `utils`.
 
-1. `name` (optional) - name of a library.
+1. `name` - name of a library.
 
 1. `withComponent` (optional) - generate the library with `lib/component.tsx` file.
    This option is for `features` or `ui` library.
@@ -277,7 +277,7 @@ Moves the library to a new destination. This utility also calls `lib-tags` gener
 3. `scope` (optional) - name of a scope or `shared`.
    This option is for a library, related to an app.
 
-4. `type` (optional) - type of library.
+4. `type` - type of library.
    Possible values are `features`, `data-access`, `ui` and `utils`.
 
 5. `name` (optional) - name of a library.
@@ -291,15 +291,18 @@ npx nx g lib-move --srcLibName="mobile-account-features-profile-settings" --app=
 ### 9. `lib-remove`
 
 Removes the library. Before deleting a library you must remove all references to it.
+In non-interactive mode, pass both `--libName` and `--confirm`.
 
 #### Options
 
 1. `libName` (optional) - name of the library (e.g.: `mobile-account-features-profile-settings`)
 
+2. `confirm` (optional) - confirm library removal without prompting (required together with `libName` in non-interactive mode)
+
 #### Example
 
 ```sh
-npx nx g lib-remove --libName="mobile-account-features-profile-settings"
+npx nx g lib-remove --libName="mobile-account-features-profile-settings" --confirm
 ```
 
 ### 10. `lib-tags`

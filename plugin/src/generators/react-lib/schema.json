@@ -16,11 +16,14 @@
     "type": {
       "type": "string",
       "description": "Type of the library",
-      "enum": ["features", "ui", "data-access", "utils"]
+      "enum": ["features", "ui", "data-access", "utils"],
+      "x-prompt": "Select the library type:"
     },
     "name": {
       "type": "string",
-      "description": "Name of the library"
+      "description": "Name of the library",
+      "x-prompt": "Enter the name of the library (e.g: settings): ",
+      "minLength": 1
     },
     "withComponent": {
       "type": "boolean",
@@ -32,6 +35,6 @@
       "default": false
     }
   },
-  "required": [],
+  "required": ["name", "type"],
   "additionalProperties": false
 }

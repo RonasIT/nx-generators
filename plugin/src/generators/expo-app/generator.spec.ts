@@ -4,6 +4,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import { runAuthGenerator } from '../../shared/generators/auth';
 import { readJsonMock, confirmMock, assertFirstLine, execSyncMock, generateFilesMock } from '../../shared/tests-utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { reactLibGenerator } from '../react-lib/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -21,6 +22,7 @@ describe('expoAppGenerator integration with file content checks', () => {
   let tree: Tree;
 
   beforeEach(() => {
+    setEnvironment();
     tree = createTreeWithEmptyWorkspace();
 
     tree.write(
@@ -214,6 +216,28 @@ describe('expoAppGenerator integration with file content checks', () => {
 
     const sharedLibsMatches = easignoreAfterSecond.match(/!libs\/shared\n/g);
     expect(sharedLibsMatches).toHaveLength(1);
+  });
+
+  it('does not prompt for api client or auth in non-interactive mode', async () => {
+    setEnvironment({ interactive: false });
+
+    await expoAppGenerator(tree, {
+      name: appName,
+      directory,
+      withStore: true,
+      withUiKit: false,
+      withFormUtils: false,
+      withSentry: false,
+    });
+
+    expect(confirmMock).not.toHaveBeenCalled();
+    expect(reactLibGenerator).not.toHaveBeenCalledWith(tree, {
+      app: directory,
+      scope: 'shared',
+      type: 'data-access',
+      name: 'api-client',
+    });
+    expect(runAuthGenerator).not.toHaveBeenCalled();
   });
 
   it('creates api client and auth libs when withApiClient and withAuth are true without prompting', async () => {

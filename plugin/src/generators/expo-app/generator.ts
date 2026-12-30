@@ -1,6 +1,14 @@
 import { execSync } from 'node:child_process';
 import * as path from 'node:path';
-import { formatFiles, generateFiles, readJson, removeDependenciesFromPackageJson, Tree, writeJson } from '@nx/devkit';
+import {
+  formatFiles,
+  generateFiles,
+  installPackagesTask,
+  readJson,
+  removeDependenciesFromPackageJson,
+  Tree,
+  writeJson,
+} from '@nx/devkit';
 import { dependencies, devDependencies } from '../../shared/dependencies';
 import { BaseGeneratorType } from '../../shared/enums';
 import {
@@ -53,12 +61,12 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   const isOxlint = isOxlintWorkspace(tree);
 
   // Install @nx/expo plugin
-  runNxAddCommand('@nx/expo');
+  runNxAddCommand('@nx/expo', '--skipPackageJson=true');
 
   if (!tree.exists(appRoot)) {
     runWithMinReleaseAgeDisabled(() => {
       execSync(
-        `npx nx g @nx/expo:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --unitTestRunner=none --e2eTestRunner=none`,
+        `npx nx g @nx/expo:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --unitTestRunner=none --e2eTestRunner=none --skipPackageJson=true`,
         { stdio: 'inherit' },
       );
     });
@@ -157,8 +165,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   return (): void => {
     runWithMinReleaseAgeDisabled(() => {
-      // NOTE: @nx/expo:app may install older version of Expo SDK before we override to newer version; legacy-peer-deps reconciles the transition.
-      execSync('npm install --legacy-peer-deps', { stdio: 'inherit' });
+      installPackagesTask(tree);
 
       execSync('npx expo install --fix', { stdio: 'inherit' });
       // Note: The second run is needed to align the app's package.json too

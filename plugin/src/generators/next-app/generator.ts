@@ -24,13 +24,13 @@ import {
   addEslintRulesOverride,
   addGitignoreEntries,
   addNxAppTag,
-  confirm,
   formatName,
   getImportPathPrefix,
   isOxlintWorkspace,
   removeDefaultPluginOptions,
   removeInheritedCompilerOptions,
   removeMissingJestConfigExcludes,
+  resolveBooleanOption,
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
 } from '../../shared/utils';
@@ -48,9 +48,9 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   options.withMantine ??= false;
 
   const shouldGenerateApiClientLib =
-    options.withStore && (options.withApiClient ?? (await confirm('Do you want to create api client lib?')));
+    options.withStore && (await resolveBooleanOption(options.withApiClient, 'Do you want to create api client lib?'));
   const shouldGenerateAuthLibs =
-    shouldGenerateApiClientLib && (options.withAuth ?? (await confirm('Do you want to create auth lib?')));
+    shouldGenerateApiClientLib && (await resolveBooleanOption(options.withAuth, 'Do you want to create auth lib?'));
 
   const appRoot = `apps/${options.directory}`;
   const i18nRoot = `i18n/${options.directory}`;

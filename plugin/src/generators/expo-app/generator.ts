@@ -17,7 +17,6 @@ import {
 import {
   addNxAppTag,
   addRootAndAppDependencies,
-  confirm,
   formatAppIdentifier,
   formatName,
   getImportPathPrefix,
@@ -25,6 +24,7 @@ import {
   removeDefaultPluginOptions,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
+  resolveBooleanOption,
   runNxAddCommand,
   runWithMinReleaseAgeDisabled,
 } from '../../shared/utils';
@@ -41,9 +41,9 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
   options.withSentry ??= false;
 
   const shouldGenerateApiClientLib =
-    options.withStore && (options.withApiClient ?? (await confirm('Do you want to create api client lib?')));
+    options.withStore && (await resolveBooleanOption(options.withApiClient, 'Do you want to create api client lib?'));
   const shouldGenerateAuthLibs =
-    shouldGenerateApiClientLib && (options.withAuth ?? (await confirm('Do you want to create auth lib?')));
+    shouldGenerateApiClientLib && (await resolveBooleanOption(options.withAuth, 'Do you want to create auth lib?'));
 
   const appRoot = `apps/${options.directory}`;
   const i18nRoot = `i18n/${options.directory}`;

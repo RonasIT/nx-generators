@@ -1,19 +1,17 @@
-import { Tree } from '@nx/devkit';
+import { Tree, addProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { moveGenerator } from '@nx/workspace';
-import * as utils from '../../shared/utils';
+import { setEnvironment } from '../../shared/tests-utils/environment';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { libMoveGenerator } from './generator';
 
-jest.mock('enquirer', () => ({ AutoComplete: jest.fn() }));
+jest.mock('enquirer', () => ({
+  Input: jest.fn(),
+  AutoComplete: jest.fn(),
+}));
+
 jest.mock('@nx/workspace', () => ({ moveGenerator: jest.fn() }));
 jest.mock('../lib-tags/generator', () => ({ libTagsGenerator: jest.fn() }));
-jest.mock('../../shared/utils', () => ({
-  ...jest.requireActual('../../shared/utils'),
-  getLibraryDetailsByName: jest.fn(),
-  selectProject: jest.fn(),
-  askQuestion: jest.fn(),
-}));
 
 describe('libMoveGenerator', () => {
   let tree: Tree;
@@ -26,11 +24,23 @@ describe('libMoveGenerator', () => {
   const answer = 'account';
 
   beforeEach(() => {
+    setEnvironment();
     tree = createTreeWithEmptyWorkspace();
+    addProjectConfiguration(tree, libraryDetails.name, {
+      root: libraryDetails.path,
+      projectType: 'library',
+    });
+    addProjectConfiguration(tree, selectedProject.name, {
+      root: selectedProject.path,
+      projectType: 'application',
+    });
 
-    jest.mocked(utils.getLibraryDetailsByName).mockResolvedValue(libraryDetails);
-    jest.mocked(utils.selectProject).mockResolvedValue(selectedProject);
-    jest.mocked(utils.askQuestion).mockResolvedValue(answer);
+    const { AutoComplete, Input } = require('enquirer');
+
+    jest.mocked(AutoComplete).mockReturnValue({
+      run: jest.fn().mockResolvedValue(`${selectedProject.name} (${selectedProject.path})`),
+    });
+    jest.mocked(Input).mockReturnValue({ run: jest.fn().mockResolvedValue(answer) });
   });
 
   const runGenerator = (): ReturnType<typeof libMoveGenerator> =>
@@ -65,28 +75,60 @@ describe('libMoveGenerator', () => {
     expect(await runGenerator()).toBe(install);
   });
 
-  it('asks for the library type when type is not provided', async () => {
-    const { AutoComplete } = require('enquirer');
-    const run = jest.fn().mockResolvedValue('ui');
-
-    jest.mocked(AutoComplete).mockReturnValue({ run });
+  it('uses the source library name when name is omitted in non-interactive mode', async () => {
+    setEnvironment({ interactive: false });
 
     await libMoveGenerator(tree, {
       srcLibName: libraryDetails.name,
       app: selectedProject.name,
       scope: answer,
-      name: answer,
+      type: 'ui',
     });
 
-    expect(AutoComplete).toHaveBeenCalledWith({
-      name: 'library type',
-      message: 'Select the library type:',
-      choices: ['ui', 'data-access', 'features', 'utils'],
-    });
-    expect(run).toHaveBeenCalled();
+    const { AutoComplete, Input } = require('enquirer');
+
+    expect(AutoComplete).not.toHaveBeenCalled();
+    expect(Input).not.toHaveBeenCalled();
     expect(moveGenerator).toHaveBeenCalledWith(
       tree,
-      expect.objectContaining({ destination: 'libs/mobile/account/ui/account' }),
+      expect.objectContaining({
+        destination: 'libs/mobile/account/ui/utils',
+      }),
     );
+  });
+
+  it('requires scope in non-interactive mode for a non-shared library', async () => {
+    setEnvironment({ interactive: false });
+
+    await expect(
+      libMoveGenerator(tree, {
+        srcLibName: libraryDetails.name,
+        app: selectedProject.name,
+        type: 'ui',
+      }),
+    ).rejects.toThrow(
+      'Missing required option --scope in non-interactive mode for a non-shared library. Specify a scope or use --app=shared.',
+    );
+  });
+
+  it('asks for the application, scope, and name interactively when they are omitted', async () => {
+    await runGenerator();
+
+    const { AutoComplete, Input } = require('enquirer');
+
+    expect(AutoComplete).toHaveBeenCalledWith({
+      name: 'project',
+      message: 'Select the application: ',
+      limit: 10,
+      choices: [`${selectedProject.name} (${selectedProject.path})`, 'shared (shared)'],
+    });
+    expect(Input).toHaveBeenCalledWith({
+      message: "Enter the scope (e.g: profile) or 'shared': ",
+      initial: undefined,
+    });
+    expect(Input).toHaveBeenCalledWith({
+      message: 'If you want to rename the library, enter its new name. Otherwise just press Enter: ',
+      initial: 'utils',
+    });
   });
 });

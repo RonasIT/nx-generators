@@ -4,7 +4,14 @@ import { getProjects, ProjectType, Tree } from '@nx/devkit';
 import { compact } from 'lodash';
 import { constants } from './constants';
 
+export const isInteractive = (): boolean =>
+  process.env.NX_INTERACTIVE === 'true' && !!process.stdout.isTTY && !(process.env.CI && process.env.CI !== 'false');
+
 export const askQuestion = async (question: string, defaultAnswer?: string): Promise<string> => {
+  if (!isInteractive()) {
+    throw new Error(`Cannot prompt for input in non-interactive mode: ${question}`);
+  }
+
   const { Input } = require('enquirer');
   const prompt = new Input({
     message: question,
@@ -15,6 +22,10 @@ export const askQuestion = async (question: string, defaultAnswer?: string): Pro
 };
 
 export const confirm = async (confirmationMessage: string): Promise<boolean> => {
+  if (!isInteractive()) {
+    throw new Error(`Cannot prompt for confirmation in non-interactive mode: ${confirmationMessage}`);
+  }
+
   const { Confirm } = require('enquirer');
 
   const prompt = new Confirm({
@@ -25,12 +36,22 @@ export const confirm = async (confirmationMessage: string): Promise<boolean> => 
   return prompt.run();
 };
 
-export enum LibraryType {
-  UI = 'ui',
-  DATA_ACCESS = 'data-access',
-  FEATURES = 'features',
-  UTILS = 'utils',
-}
+export const resolveBooleanOption = async (value: boolean | undefined, message: string): Promise<boolean> => {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+
+  return isInteractive() ? await confirm(message) : false;
+};
+
+export const LibraryType = {
+  UI: 'ui',
+  DATA_ACCESS: 'data-access',
+  FEATURES: 'features',
+  UTILS: 'utils',
+} as const;
+
+export type LibraryType = (typeof LibraryType)[keyof typeof LibraryType];
 
 const parseLibsPaths = (tree: Tree): Record<string, Array<string>> => {
   const tsconfigPath = fs.existsSync(path.join(tree.root, 'tsconfig.base.json'))
@@ -40,16 +61,6 @@ const parseLibsPaths = (tree: Tree): Record<string, Array<string>> => {
   const tsconfig = JSON.parse(fs.readFileSync(tsconfigPath, 'utf8'));
 
   return tsconfig.compilerOptions.paths;
-};
-
-export const validateLibraryType = (type: string): string => {
-  const allLibraryTypes = Object.values(LibraryType);
-
-  if (!allLibraryTypes.includes(type as LibraryType)) {
-    throw new Error(`Invalid library type: ${type}.\nAvailable types: ${allLibraryTypes.join(', ')}`);
-  }
-
-  return type;
 };
 
 export const getNxLibsPaths = (tree: Tree, types: Array<LibraryType>): Array<string> => {
@@ -93,10 +104,12 @@ export const selectProject = async (
   tree: Tree,
   projectType: ProjectType,
   message: string,
+  optionName: string,
   applicationsOnly: boolean = false,
 ): Promise<{ name: string; path: string }> => {
-  const { AutoComplete } = require('enquirer');
-  const projects = getProjectsDetails(tree, projectType);
+  const projects = getProjectsDetails(tree, projectType).filter(
+    ({ name, path }) => projectType !== 'application' || (!name.endsWith('-e2e') && !path.endsWith('-e2e')),
+  );
 
   if (!projects.length) {
     throw new Error(`No projects of type ${projectType} found.`);
@@ -104,11 +117,39 @@ export const selectProject = async (
 
   const records = compact([
     ...projects,
-    !applicationsOnly && { name: constants.sharedValue, path: constants.sharedValue },
-  ]).map((project) => ({
-    name: `${project.name} (${project.path})`,
-    value: { ...project, name: projectType === 'application' ? project.path.replace('apps/', '') : project.name },
-  }));
+    projectType === 'application' &&
+      !applicationsOnly && {
+        name: constants.sharedValue,
+        path: constants.sharedValue,
+      },
+  ]).map((project) => {
+    const value = {
+      ...project,
+      name: projectType === 'application' ? project.path.replace('apps/', '') : project.name,
+    };
+
+    return {
+      name: `${project.name} (${project.path})`,
+      optionValue: projectType === 'application' && applicationsOnly ? project.path : value.name,
+      value,
+    };
+  });
+
+  if (!isInteractive()) {
+    if (records.length === 1) {
+      return records[0].value;
+    }
+
+    const availableProjects = records.map((record) => record.optionValue).join(', ');
+    const projectTypePlural = projectType === 'library' ? 'libraries' : 'applications';
+
+    throw new Error(
+      `Multiple ${projectTypePlural} found: ${availableProjects}. ` +
+        `Specify one with --${optionName} when running in non-interactive mode.`,
+    );
+  }
+
+  const { AutoComplete } = require('enquirer');
 
   const selectedProjectName = await new AutoComplete({
     name: 'project',
@@ -128,27 +169,41 @@ export const selectProject = async (
 
 export const getLibraryDetailsByName = async (
   tree: Tree,
-  libraryName?: string,
+  libraryName: string | undefined,
+  optionName: string,
 ): Promise<{ name: string; path: string }> => {
-  let selectedLibraryName: string;
-  let selectedLibraryPath: string;
-
-  if (libraryName) {
-    selectedLibraryName = libraryName;
-
-    const library = getProjectsDetails(tree, 'library').find((library) => library.name === selectedLibraryName);
-
-    if (!library) {
-      throw new Error(`Library ${selectedLibraryName} not found`);
-    }
-
-    selectedLibraryPath = library.path;
-  } else {
-    const selectedLibrary = await selectProject(tree, 'library', 'Select the library to move: ');
-
-    selectedLibraryName = selectedLibrary.name;
-    selectedLibraryPath = selectedLibrary.path;
+  if (!libraryName) {
+    return await selectProject(tree, 'library', 'Select the library: ', optionName);
   }
 
-  return { name: selectedLibraryName, path: selectedLibraryPath };
+  const library = getProjectsDetails(tree, 'library').find(({ name }) => name === libraryName);
+
+  if (!library) {
+    throw new Error(`Library ${libraryName} not found`);
+  }
+
+  return library;
+};
+
+export const resolveLibraryOptions = async (
+  tree: Tree,
+  options: {
+    app?: string;
+    scope?: string;
+  },
+): Promise<void> => {
+  options.app ||= (await selectProject(tree, 'application', 'Select the application: ', 'app')).name;
+
+  if (options.app === constants.sharedValue) {
+    options.scope ||= '';
+  } else if (!options.scope) {
+    if (!isInteractive()) {
+      throw new Error(
+        `Missing required option --scope in non-interactive mode for a non-shared library. ` +
+          `Specify a scope or use --app=${constants.sharedValue}.`,
+      );
+    }
+
+    options.scope = await askQuestion(`Enter the scope (e.g: profile) or '${constants.sharedValue}': `);
+  }
 };

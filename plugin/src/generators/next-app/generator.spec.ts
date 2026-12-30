@@ -7,7 +7,6 @@ import {
   assertFirstLine,
   confirmMock,
   execSyncMock,
-  existsSyncMock,
   formatFilesMock,
   generateFilesMock,
   installPackagesTaskMock,
@@ -84,7 +83,6 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('installs @nx/next plugin and generates app if app folder does not exist', async () => {
-    existsSyncMock.mockReturnValue(false);
     confirmMock.mockResolvedValue(true);
 
     await nextAppGenerator(tree, optionsBase);
@@ -102,8 +100,16 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalled();
   });
 
+  it('skips app generation when the app already exists in the tree', async () => {
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
+
+    await nextAppGenerator(tree, optionsBase);
+
+    expect(execSyncMock).not.toHaveBeenCalledWith(expect.stringContaining('npx nx g @nx/next:app'), expect.any(Object));
+  });
+
   it('defaults optional feature flags before rendering templates', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, { name: optionsBase.name, directory: optionsBase.directory });
 
@@ -122,7 +128,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('skips api client creation if withApiClient is false', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, { ...optionsBase, withStore: true });
 
@@ -131,7 +137,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('creates api client when withApiClient is true without prompting', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, { ...optionsBase, withStore: true, withApiClient: true });
 
@@ -145,7 +151,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('runs auth generator before mantine when withAuth is true', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, {
       ...optionsBase,
@@ -167,7 +173,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('deletes files and updates tsconfig include', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, optionsBase);
 
@@ -189,7 +195,7 @@ describe('nextAppGenerator with file content checks', () => {
   it('drops the default forceConsistentCasingInFileNames from the app tsconfig and keeps the other options', async () => {
     const tsconfigPath = `apps/${optionsBase.directory}/tsconfig.json`;
 
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
     readJsonMock.mockImplementation((tree, filePath) => JSON.parse(tree.read(filePath, 'utf-8') ?? '{}'));
     tree.write(
       tsconfigPath,
@@ -206,7 +212,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('generates files, adds dependencies, and runs formatFiles', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, optionsBase);
 
@@ -216,7 +222,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('disables Next.js managed agent files in generated next.config.js', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, optionsBase);
 
@@ -226,7 +232,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('installs packages and runs ESLint in the callback', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     const post = await nextAppGenerator(tree, optionsBase);
     post?.();
@@ -236,7 +242,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('sets up Sentry and checks the tags before the files are written', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, { ...optionsBase, withSentry: true });
 
@@ -249,7 +255,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('lints and formats with Oxlint and Oxfmt in Oxlint workspaces', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
     tree.write('oxlint.config.mts', 'export default {};');
 
     const post = await nextAppGenerator(tree, optionsBase);
@@ -285,7 +291,6 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('calls all shared generators when all features are enabled', async () => {
-    existsSyncMock.mockReturnValue(false);
     confirmMock.mockResolvedValue(true); // for api client prompt
 
     const options = {
@@ -335,7 +340,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('does not run nuqs generator when withNuqs is false', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, optionsBase);
 
@@ -343,7 +348,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('does not run mantine generator when withMantine is false', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     await nextAppGenerator(tree, optionsBase);
 
@@ -351,7 +356,7 @@ describe('nextAppGenerator with file content checks', () => {
   });
 
   it('disables no-raw-text rule for the generated app and its libs', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write('apps/admin/package.json', '{}');
     tree.write('.eslint.ronasit.cjs', 'module.exports = [{}];\n');
 
     await nextAppGenerator(tree, { ...optionsBase, directory: 'admin' });

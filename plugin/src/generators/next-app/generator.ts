@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 import {
   GeneratorCallback,
@@ -63,7 +62,7 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   // Install @nx/next plugin
   runNxAddCommand('@nx/next');
 
-  if (!existsSync(appRoot)) {
+  if (!tree.exists(appRoot)) {
     runWithMinReleaseAgeDisabled(() => {
       execSync(
         `npx nx g @nx/next:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --appDir=true --style=scss --src=false --unitTestRunner=none --e2eTestRunner=none`,

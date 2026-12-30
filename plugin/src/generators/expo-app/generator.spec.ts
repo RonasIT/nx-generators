@@ -3,14 +3,7 @@ import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import { runAuthGenerator } from '../../shared/generators/auth';
-import {
-  readJsonMock,
-  confirmMock,
-  assertFirstLine,
-  existsSyncMock,
-  execSyncMock,
-  generateFilesMock,
-} from '../../shared/tests-utils';
+import { readJsonMock, confirmMock, assertFirstLine, execSyncMock, generateFilesMock } from '../../shared/tests-utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { reactLibGenerator } from '../react-lib/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -56,8 +49,7 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('generates files whose first lines match the templates when app already exists', async () => {
-    // Simulate apps/mobile exists
-    existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
+    tree.write(`apps/${directory}/package.json`, '{}');
 
     await expoAppGenerator(tree, {
       name: appName,
@@ -90,7 +82,7 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('defaults optional feature flags before rendering templates', async () => {
-    existsSyncMock.mockReturnValue(true);
+    tree.write(`apps/${directory}/package.json`, '{}');
 
     await expoAppGenerator(tree, { name: appName, directory });
 
@@ -108,10 +100,17 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(sentryGenerator).not.toHaveBeenCalled();
   });
 
-  it('generates new app if it does not exist', async () => {
-    // Simulate apps/mobile does NOT exist
-    existsSyncMock.mockReturnValue(false);
+  it('removes the generated e2e folder from the tree', async () => {
+    const e2eRoot = `apps/${directory}-e2e`;
+    tree.write(`${e2eRoot}/src/app.spec.ts`, '');
 
+    await expoAppGenerator(tree, { name: appName, directory });
+
+    expect(tree.exists(e2eRoot)).toBe(false);
+    expect(tree.exists(`${e2eRoot}/src/app.spec.ts`)).toBe(false);
+  });
+
+  it('generates new app if it does not exist', async () => {
     await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
@@ -130,8 +129,6 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('aligns the app dependencies with the root after generation', async () => {
-    existsSyncMock.mockReturnValue(false);
-
     const callback = await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
@@ -155,7 +152,6 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('lints and formats with Oxlint and Oxfmt in Oxlint workspaces', async () => {
-    existsSyncMock.mockReturnValue(false);
     tree.write('oxlint.config.mts', 'export default {};');
 
     const callback = await expoAppGenerator(tree, {
@@ -176,7 +172,7 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('merges app-specific entries into existing .easignore for second app', async () => {
-    existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${directory}`));
+    tree.write(`apps/${directory}/package.json`, '{}');
 
     // Generate first app
     await expoAppGenerator(tree, {
@@ -193,7 +189,7 @@ describe('expoAppGenerator integration with file content checks', () => {
 
     // Generate second app
     const secondDirectory = 'tablet';
-    existsSyncMock.mockImplementation((filePath) => String(filePath).includes(`apps/${secondDirectory}`));
+    tree.write(`apps/${secondDirectory}/package.json`, '{}');
 
     await expoAppGenerator(tree, {
       name: 'tabletapp',
@@ -221,8 +217,6 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('creates api client and auth libs when withApiClient and withAuth are true without prompting', async () => {
-    existsSyncMock.mockReturnValue(false);
-
     await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
@@ -247,8 +241,6 @@ describe('expoAppGenerator integration with file content checks', () => {
   });
 
   it('calls the sub-generators and CLI commands when all options are true', async () => {
-    existsSyncMock.mockReturnValue(false);
-
     await expoAppGenerator(tree, {
       name: appName,
       directory: directory,

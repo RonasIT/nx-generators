@@ -1,4 +1,4 @@
-import { addDependenciesToPackageJson, Tree } from '@nx/devkit';
+import { Tree } from '@nx/devkit';
 import { tsquery } from '@phenomnomnominal/tsquery';
 import { Project } from 'ts-morph';
 import {
@@ -10,7 +10,7 @@ import {
   ArrayLiteralExpression,
 } from 'typescript';
 import { dependencies } from '../../../shared/dependencies';
-import { updateFileContent } from '../../../shared/utils';
+import { addRootAndAppDependencies, updateFileContent } from '../../../shared/utils';
 import { SentryGeneratorSchema } from '../schema';
 import { createObjectLiteralExpression } from './create-object-literal-expression';
 
@@ -125,8 +125,7 @@ const addExpoInstallExclude = (tree: Tree, packageJsonPath: string, packageName:
 export function generateSentryExpo(tree: Tree, options: SentryGeneratorSchema, projectRoot: string): void {
   const projectPackagePath = `${projectRoot}/package.json`;
 
-  addDependenciesToPackageJson(tree, dependencies.sentry.expo, {});
-  addDependenciesToPackageJson(tree, dependencies.sentry.expo, {}, projectPackagePath);
+  addRootAndAppDependencies(tree, projectRoot, dependencies.sentry.expo);
 
   addExpoInstallExclude(tree, 'package.json', '@sentry/react-native');
   addExpoInstallExclude(tree, projectPackagePath, '@sentry/react-native');

@@ -5,3 +5,4 @@ export * from './config-utils';
 export * from './ts-utils';
 export * from './constants';
 export * from './nx-utils';
+export * from './dependencies-utils';

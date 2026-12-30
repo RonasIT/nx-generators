@@ -1,8 +1,8 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
+import { generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { getImportPathPrefix, removeJsxOption } from '../../utils';
+import { addRootAndAppDependencies, getImportPathPrefix, removeJsxOption } from '../../utils';
 
 export async function runRNStylesGenerator(tree: Tree, options: { name: string; directory: string }): Promise<void> {
   const appRoot = `apps/${options.directory}`;
@@ -18,8 +18,6 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
     withComponent: false,
   });
 
-  const appPackagePath = `${appRoot}/package.json`;
-
   removeJsxOption(tree, `${libRoot}/shared/ui/styles/tsconfig.json`);
 
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {});
@@ -30,9 +28,5 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
   });
 
   // Add dependencies
-  addDependenciesToPackageJson(tree, dependencies['rn-styles'], {});
-
-  if (tree.exists(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies['rn-styles'], {}, appPackagePath);
-  }
+  addRootAndAppDependencies(tree, appRoot, dependencies['rn-styles']);
 }

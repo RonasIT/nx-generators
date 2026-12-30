@@ -1,7 +1,8 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, GeneratorCallback, Tree } from '@nx/devkit';
+import { formatFiles, generateFiles, GeneratorCallback, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
+import { addRootAndAppDependencies } from '../../utils';
 import { StoreGeneratorSchema } from './schema';
 
 export async function runStoreGenerator(
@@ -19,16 +20,10 @@ export async function runStoreGenerator(
     name: 'store',
   });
 
-  const appPackagePath = `${appRoot}/package.json`;
-
   generateFiles(tree, path.join(__dirname, `${options.baseGeneratorType}/lib-files`), libRoot, {});
 
   // Add dependencies
-  addDependenciesToPackageJson(tree, dependencies.store, {});
-
-  if (tree.exists(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies.store, {}, appPackagePath);
-  }
+  addRootAndAppDependencies(tree, appRoot, dependencies.store);
 
   await formatFiles(tree);
 

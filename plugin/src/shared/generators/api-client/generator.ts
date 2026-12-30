@@ -1,9 +1,9 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, generateFiles, Tree } from '@nx/devkit';
+import { generateFiles, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { getImportPathPrefix } from '../../utils';
+import { addRootAndAppDependencies, getImportPathPrefix } from '../../utils';
 
 export async function runApiClientGenerator(
   tree: Tree,
@@ -16,19 +16,13 @@ export async function runApiClientGenerator(
   // Generate shared libs
   await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'api-client' });
 
-  const appPackagePath = `${appRoot}/package.json`;
-
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
     libPath,
   });
 
   // Add dependencies
-  addDependenciesToPackageJson(tree, dependencies['api-client'], {});
-
-  if (tree.exists(appPackagePath)) {
-    addDependenciesToPackageJson(tree, dependencies['api-client'], {}, appPackagePath);
-  }
+  addRootAndAppDependencies(tree, appRoot, dependencies['api-client']);
 
   console.info(`\nPlease set api endpoint in ${libPath}/shared/data-access/api-client/src/configuration.ts`);
 }

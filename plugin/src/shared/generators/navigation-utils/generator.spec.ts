@@ -40,6 +40,7 @@ describe('runNavigationUtilsGenerator', () => {
     await runNavigationUtilsGenerator(tree, { appDirectory });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: appDirectory,
       scope: 'shared',
       type: 'utils',

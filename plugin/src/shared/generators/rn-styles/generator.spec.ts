@@ -36,6 +36,7 @@ describe('runRNStylesGenerator', () => {
     await runRNStylesGenerator(tree, options);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: 'myapp',
       scope: 'shared',
       type: 'ui',

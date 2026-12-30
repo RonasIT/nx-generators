@@ -37,6 +37,7 @@ describe('runUiKitGenerator', () => {
 
     // Verify ui-kit lib generation
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: 'myapp',
       scope: 'shared',
       type: 'ui',
@@ -46,6 +47,7 @@ describe('runUiKitGenerator', () => {
 
     // Verify toast-service lib generation
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: 'myapp',
       scope: 'shared',
       type: 'utils',

@@ -1,9 +1,19 @@
-import { readJson, readNxJson, Tree, updateJson, updateNxJson, writeJson } from '@nx/devkit';
+import { installPackagesTask, readJson, readNxJson, Tree, updateJson, updateNxJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { devDependencies } from '../../shared/dependencies';
 import { runNxAddCommand } from '../../shared/utils';
 import config from './config';
 import oxlintGenerator from './generator';
+
+jest.mock('node:child_process', () => ({
+  ...jest.requireActual('node:child_process'),
+  execSync: jest.fn(),
+}));
+
+jest.mock('@nx/devkit', () => ({
+  ...jest.requireActual('@nx/devkit'),
+  installPackagesTask: jest.fn(),
+}));
 
 describe('oxlintGenerator', () => {
   let tree: Tree;
@@ -78,6 +88,28 @@ describe('oxlintGenerator', () => {
     expect(tree.exists('.oxlintrc.json')).toBe(false);
     expect(readJson(tree, '.oxfmtrc.json').$schema).toBe('./node_modules/oxfmt/configuration_schema.json');
     expect(tree.exists('.vscode/extensions.json')).toBe(false);
+  });
+
+  it('keeps min-release-age enabled while installing dependencies', () => {
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+
+    try {
+      const callback = oxlintGenerator(tree);
+
+      jest.mocked(installPackagesTask).mockImplementationOnce(() => {
+        expect(process.env.npm_config_min_release_age).toBe('3');
+      });
+      callback();
+
+      expect(installPackagesTask).toHaveBeenCalledWith(tree);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
   });
 
   it('adds the project graph command to a plain lint-staged pre-commit hook', () => {

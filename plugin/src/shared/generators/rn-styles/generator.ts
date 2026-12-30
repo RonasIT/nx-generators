@@ -1,16 +1,25 @@
 import * as path from 'node:path';
-import { generateFiles, Tree } from '@nx/devkit';
+import { generateFiles, GeneratorCallback, runTasksInSerial, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { addRootAndAppDependencies, getImportPathPrefix, removeJsxOption } from '../../utils';
+import {
+  addRootAndAppDependencies,
+  createInstallPackagesTask,
+  getImportPathPrefix,
+  removeJsxOption,
+} from '../../utils';
 
-export async function runRNStylesGenerator(tree: Tree, options: { name: string; directory: string }): Promise<void> {
+export async function runRNStylesGenerator(
+  tree: Tree,
+  options: { name: string; directory: string },
+): Promise<GeneratorCallback> {
   const appRoot = `apps/${options.directory}`;
   const libRoot = `libs/${options.directory}`;
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
   // Generate shared libs
-  await reactLibGenerator(tree, {
+  const install = await reactLibGenerator(tree, {
+    skipFormat: true,
     app: options.directory,
     scope: 'shared',
     type: 'ui',
@@ -29,4 +38,6 @@ export async function runRNStylesGenerator(tree: Tree, options: { name: string; 
 
   // Add dependencies
   addRootAndAppDependencies(tree, appRoot, dependencies['rn-styles']);
+
+  return runTasksInSerial(install, createInstallPackagesTask(tree));
 }

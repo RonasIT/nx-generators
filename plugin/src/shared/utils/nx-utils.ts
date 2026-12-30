@@ -1,55 +1,41 @@
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { ensurePackage, GeneratorCallback, installPackagesTask, NX_VERSION, Tree } from '@nx/devkit';
 
-const npmrcPath = '.npmrc';
+export async function withNpmConfig<T>(key: string, value: string, run: () => T | Promise<T>): Promise<T> {
+  const previous = process.env[key];
 
-export function commentMinReleaseAgeInNpmrc(): string | null {
-  if (!existsSync(npmrcPath)) {
-    return null;
+  if (previous === value) {
+    return run();
   }
 
-  const original = readFileSync(npmrcPath, 'utf-8');
-  const updated = original
-    .split('\n')
-    .map((line) => {
-      const trimmed = line.trim();
-
-      if (/^min-release-age\s*=/.test(trimmed)) {
-        return `# ${line}`;
-      }
-
-      return line;
-    })
-    .join('\n');
-
-  if (updated !== original) {
-    writeFileSync(npmrcPath, updated);
-  }
-
-  return original;
-}
-
-export function restoreNpmrcContent(original: string | null): void {
-  if (original === null) {
-    return;
-  }
-
-  writeFileSync(npmrcPath, original);
-}
-
-export function runWithMinReleaseAgeDisabled(run: () => void): void {
-  const originalNpmrc = commentMinReleaseAgeInNpmrc();
+  process.env[key] = value;
 
   try {
-    run();
+    return await run();
   } finally {
-    restoreNpmrcContent(originalNpmrc);
+    if (previous === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = previous;
+    }
   }
 }
 
-// NOTE: nx add runs npm install, which can fail when .npmrc enforces min-release-age on freshly published @nx/* packages.
 export function runNxAddCommand(plugin: string): void {
-  runWithMinReleaseAgeDisabled(() => {
-    execSync(`npx --yes nx add ${plugin}`, { stdio: 'inherit' });
+  execSync(`npx --yes nx add ${plugin}`, {
+    stdio: 'inherit',
+    env: { ...process.env, npm_config_min_release_age: '0' },
   });
+}
+
+export function withMinReleaseAgeDisabled<T>(run: () => T | Promise<T>): Promise<T> {
+  return withNpmConfig('npm_config_min_release_age', '0', run);
+}
+
+export function ensureNxPackage<T>(name: string): Promise<T> {
+  return withMinReleaseAgeDisabled(() => ensurePackage<T>(name, NX_VERSION));
+}
+
+export function createInstallPackagesTask(tree: Tree): GeneratorCallback {
+  return () => withMinReleaseAgeDisabled(() => installPackagesTask(tree));
 }

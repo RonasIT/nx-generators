@@ -10,18 +10,6 @@ jest.mock('enquirer', () => ({
   })),
 }));
 
-// getNxLibsPaths and searchAliasPath read tsconfig.base.json from disk, where the in-memory tree
-// used in tests has no files, so they're mocked with realistic values.
-jest.mock('../../shared/utils', () => ({
-  ...jest.requireActual('../../shared/utils'),
-  getNxLibsPaths: jest.fn(() => [
-    'libs/mobile/shared/data-access/api/src',
-    'libs/mobile/shared/data-access/api-client/src',
-    'libs/mobile/shared/data-access/store/src',
-  ]),
-  searchAliasPath: jest.fn((_tree, input) => input.replace(/^libs/, '@proj').replace(/\/src$/, '')),
-}));
-
 jest.mock('ts-morph', () => {
   const addPropertyAssignment = jest.fn();
   const addElement = jest.fn();
@@ -62,6 +50,19 @@ describe('entityApiGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
+    tree.write(
+      'tsconfig.base.json',
+      JSON.stringify({
+        compilerOptions: {
+          paths: Object.fromEntries(
+            ['api', 'api-client', 'store'].map((name) => [
+              `@proj/mobile/shared/data-access/${name}`,
+              [`libs/mobile/shared/data-access/${name}/src/index.ts`],
+            ]),
+          ),
+        },
+      }),
+    );
   });
 
   it('generates the entity files and exports them from the API library', async () => {

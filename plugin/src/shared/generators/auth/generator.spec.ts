@@ -1,18 +1,15 @@
-import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { assertFirstLine, addDependenciesMock } from '../../tests-utils';
+import { assertFirstLine, addDependenciesMock, readJsonMock } from '../../tests-utils';
 import runAuthGenerator from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
 
 describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => {
-  let tempDir: string;
   let tree: Tree;
 
   const appName = 'my-app';
@@ -23,21 +20,11 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
   const apiPath = `${libsRoot}/shared/data-access/api/src`;
   const authPath = `${libsRoot}/shared/data-access/auth/src`;
 
-  beforeAll(() => {
-    // Create a temp directory for Nx workspace
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-gen-test-'));
-
-    fs.mkdirSync(path.join(tempDir, appsRoot), { recursive: true });
-    fs.mkdirSync(path.join(tempDir, apiPath), { recursive: true });
-    fs.mkdirSync(path.join(tempDir, authPath), { recursive: true });
-
-    fs.writeFileSync(
-      path.join(tempDir, 'package.json'),
-      JSON.stringify({ name: projAlias, devDependencies: { '@nx/devkit': '^3.0.0' } }),
-    );
-
-    fs.writeFileSync(
-      path.join(tempDir, 'tsconfig.json'),
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+    readJsonMock.mockImplementation(jest.requireActual('@nx/devkit').readJson);
+    tree.write(
+      'tsconfig.base.json',
       JSON.stringify({
         compilerOptions: {
           baseUrl: '.',
@@ -49,31 +36,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
         },
       }),
     );
-  });
-
-  beforeEach(() => {
-    tree = Object.assign(createTreeWithEmptyWorkspace(), { root: tempDir });
     tree.write(`${storePath}/store.ts`, `export const rootReducer = {}; export const middlewares = [];`);
-  });
-
-  afterAll(() => {
-    try {
-      fs.rmSync(tempDir, { recursive: true, force: true });
-    } catch (err: any) {
-      if (err.code === 'EBUSY') {
-        setTimeout(() => {
-          try {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-          } catch (err) {
-            if (process.env.DEBUG) {
-              console.warn('Cleanup failed:', err);
-            }
-          }
-        }, 100);
-      } else {
-        throw err;
-      }
-    }
   });
 
   it('generates shared libs (Expo) and adds auth dependencies', async () => {
@@ -111,6 +74,7 @@ describe('auth generator (integration, mocked Nx + addDependenciesMock)', () => 
 
     for (const name of ['api', 'auth', 'cookie']) {
       expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+        skipFormat: true,
         app: appName,
         scope: 'shared',
         type: 'data-access',

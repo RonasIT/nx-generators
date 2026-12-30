@@ -12,7 +12,7 @@ import {
 } from '@nx/devkit';
 import { findTestConfig, scaffoldTestSuite, warnTestConflict } from '../../shared/generators/next-tests/suites';
 import { configureTestWorkspace, getTestTarget, TestSuite } from '../../shared/generators/next-tests/workspace';
-import { addGitignoreEntries, isNextApp, runWithMinReleaseAgeDisabled } from '../../shared/utils';
+import { addGitignoreEntries, createInstallPackagesTask, isNextApp } from '../../shared/utils';
 import { NextTestsGeneratorSchema } from './schema';
 
 interface LocatedProject {
@@ -33,7 +33,6 @@ function cachedProjects(tree: Tree): Map<string, ProjectConfiguration> {
   return new Map();
 }
 
-// Projects created in a child Nx process (e.g. @nx/next:app) can be missing from getProjects and the cached graph.
 function treeProject(tree: Tree, root: string): [string, ProjectConfiguration] | undefined {
   const projectJsonPath = `${root}/project.json`;
   const config = tree.exists(projectJsonPath)
@@ -55,7 +54,7 @@ function treeProject(tree: Tree, root: string): [string, ProjectConfiguration] |
 
 export async function nextTestsGenerator(
   tree: Tree,
-  { directory }: NextTestsGeneratorSchema,
+  { directory, skipFormat }: NextTestsGeneratorSchema,
 ): Promise<GeneratorCallback | undefined> {
   const root = `apps/${directory}`;
   const inferred = cachedProjects(tree);
@@ -153,11 +152,17 @@ export async function nextTestsGenerator(
     suites.push('e2e');
   }
 
-  const install = configureTestWorkspace(tree, suites);
+  const hasTestDependencies = configureTestWorkspace(tree, suites);
 
-  await formatFiles(tree);
+  if (!skipFormat) {
+    await formatFiles(tree);
+  }
 
-  return install && (() => runWithMinReleaseAgeDisabled(install));
+  if (!hasTestDependencies) {
+    return undefined;
+  }
+
+  return createInstallPackagesTask(tree);
 }
 
 export default nextTestsGenerator;

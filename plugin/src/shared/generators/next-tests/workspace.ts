@@ -1,6 +1,5 @@
 import {
   addDependenciesToPackageJson,
-  GeneratorCallback,
   NxJsonConfiguration,
   output,
   readJson,
@@ -61,11 +60,11 @@ export function getTestTarget(tree: Tree, suite: TestSuite, config: string): str
   return suite === 'e2e' ? (options?.targetName ?? 'e2e') : (options?.testTargetName ?? 'test');
 }
 
-export function configureTestWorkspace(tree: Tree, suites: Array<TestSuite>): GeneratorCallback | undefined {
+export function configureTestWorkspace(tree: Tree, suites: Array<TestSuite>): boolean {
   const unique = [...new Set(suites)];
 
   if (!unique.length) {
-    return undefined;
+    return false;
   }
 
   const declared = declaredVersions(tree);
@@ -150,5 +149,11 @@ export default defineConfig({
     }
   }
 
-  return Object.keys(additions).length ? addDependenciesToPackageJson(tree, {}, additions) : undefined;
+  if (!Object.keys(additions).length) {
+    return false;
+  }
+
+  addDependenciesToPackageJson(tree, {}, additions);
+
+  return true;
 }

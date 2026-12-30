@@ -1,9 +1,9 @@
 import * as path from 'node:path';
-import { formatFiles, generateFiles, GeneratorCallback, installPackagesTask, Tree } from '@nx/devkit';
+import { formatFiles, generateFiles, GeneratorCallback, Tree } from '@nx/devkit';
 import { kebabCase } from 'lodash';
-import { formatName, getNxLibsPaths, LibraryType, runWithMinReleaseAgeDisabled } from '../../shared/utils';
+import { createInstallPackagesTask, formatName, getNxLibsPaths, LibraryType } from '../../shared/utils';
 import { FormGeneratorSchema } from './schema';
-import { addFormUsage, getAppName, getFormUtilsDirectory, updateIndex } from './utils';
+import { addFormUsage, getAppName, ensureFormUtils, updateIndex } from './utils';
 
 export async function formGenerator(tree: Tree, options: FormGeneratorSchema): Promise<GeneratorCallback> {
   // Get input data
@@ -31,7 +31,7 @@ export async function formGenerator(tree: Tree, options: FormGeneratorSchema): P
     throw new Error('The form already exists');
   }
 
-  const formUtilsDirectory = await getFormUtilsDirectory(tree, getAppName(libPath));
+  const { directory: formUtilsDirectory, install } = await ensureFormUtils(tree, getAppName(libPath));
   const formClassName = `${formatName(formName, true)}FormSchema`;
   generateFiles(tree, path.join(__dirname, `files`), formsPath, {
     className: formClassName,
@@ -47,7 +47,7 @@ export async function formGenerator(tree: Tree, options: FormGeneratorSchema): P
 
   await formatFiles(tree);
 
-  return () => runWithMinReleaseAgeDisabled(() => installPackagesTask(tree));
+  return install ?? createInstallPackagesTask(tree);
 }
 
 export default formGenerator;

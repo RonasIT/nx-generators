@@ -2,20 +2,21 @@ import * as path from 'node:path';
 import {
   addDependenciesToPackageJson,
   addProjectConfiguration,
-  installPackagesTask,
+  runTasksInSerial,
   Tree,
   output,
   generateFiles,
+  GeneratorCallback,
   updateJson,
 } from '@nx/devkit';
 import { generateMantineUiKit } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
-import { appendFileContent, getAppFrameworkName, getImportPathPrefix } from '../../utils';
+import { appendFileContent, createInstallPackagesTask, getAppFrameworkName, getImportPathPrefix } from '../../utils';
 import { MantineGeneratorSchema } from './schema';
 import { addMantineProvider, hasMantineProvider, wrapLayoutBodyWithMantine } from './utils';
 import { configureMantine } from './utils/configure-mantine';
 
-export async function runMantineGenerator(tree: Tree, options: MantineGeneratorSchema): Promise<() => void> {
+export async function runMantineGenerator(tree: Tree, options: MantineGeneratorSchema): Promise<GeneratorCallback> {
   const appRoot = `apps/${options.directory}`;
   const repoRoot = '.';
   const stylesRoot = `libs/${options.directory}/shared/ui/styles`;
@@ -72,7 +73,7 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
     });
   }
 
-  await generateMantineUiKit(tree, options.directory);
+  const installLibPackages = await generateMantineUiKit(tree, options.directory);
   const uiKitRoot = `libs/${options.directory}/shared/ui/ui-kit/src`;
   const uiKitIndexPath = `${uiKitRoot}/index.ts`;
 
@@ -108,7 +109,5 @@ export async function runMantineGenerator(tree: Tree, options: MantineGeneratorS
     appendFileContent(appIndexDtsPath, `\n${globalStylesModuleDeclaration}\n`, tree);
   }
 
-  return (): void => {
-    installPackagesTask(tree);
-  };
+  return runTasksInSerial(installLibPackages, createInstallPackagesTask(tree));
 }

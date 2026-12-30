@@ -26,9 +26,9 @@
       "type": "boolean",
       "description": "Generate the library with 'lib/component.tsx' file"
     },
-    "dryRun": {
+    "skipFormat": {
       "type": "boolean",
-      "description": "Generate the library without creating files",
+      "description": "Skip formatting generated files",
       "default": false
     }
   },

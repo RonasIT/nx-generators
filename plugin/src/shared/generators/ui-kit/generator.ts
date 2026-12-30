@@ -1,13 +1,13 @@
 import * as path from 'node:path';
-import { generateFiles, Tree } from '@nx/devkit';
+import { generateFiles, GeneratorCallback, runTasksInSerial, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { addRootAndAppDependencies, getImportPathPrefix } from '../../utils';
+import { addRootAndAppDependencies, createInstallPackagesTask, getImportPathPrefix } from '../../utils';
 
 export async function runUiKitGenerator(
   tree: Tree,
   options: { name: string; directory: string; withFormUtils?: boolean },
-): Promise<void> {
+): Promise<GeneratorCallback> {
   const appRoot = `apps/${options.directory}`;
   const i18nRoot = `i18n/${options.directory}`;
   const libRoot = `libs/${options.directory}`;
@@ -19,7 +19,8 @@ export async function runUiKitGenerator(
   const uiKitIndexPath = `${uiKitRoot}/index.ts`;
 
   // Generate ui-kit lib
-  await reactLibGenerator(tree, {
+  const install = await reactLibGenerator(tree, {
+    skipFormat: true,
     app: options.directory,
     scope: 'shared',
     type: 'ui',
@@ -28,7 +29,13 @@ export async function runUiKitGenerator(
   });
 
   // Generate toast-service lib
-  await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'utils', name: 'toast-service' });
+  const installToast = await reactLibGenerator(tree, {
+    skipFormat: true,
+    app: options.directory,
+    scope: 'shared',
+    type: 'utils',
+    name: 'toast-service',
+  });
 
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {
     ...options,
@@ -67,4 +74,6 @@ export async function runUiKitGenerator(
   if (options.withFormUtils) {
     addRootAndAppDependencies(tree, appRoot, dependencies.form);
   }
+
+  return runTasksInSerial(install, installToast, createInstallPackagesTask(tree));
 }

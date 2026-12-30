@@ -1,4 +1,4 @@
-import { formatFiles, installPackagesTask, Tree } from '@nx/devkit';
+import { formatFiles, GeneratorCallback, installPackagesTask, Tree } from '@nx/devkit';
 import { askQuestion, getAppFrameworkName, selectProject } from '../../shared/utils';
 import { SentryGeneratorSchema } from './schema';
 import { generateSentryNext, generateSentryExpo } from './utils';
@@ -9,7 +9,7 @@ function isNonInteractive(): boolean {
   return process.env.NX_NON_INTERACTIVE === 'true' || process.argv.includes('--no-interactive');
 }
 
-export async function sentryGenerator(tree: Tree, options: SentryGeneratorSchema): Promise<() => void> {
+export async function sentryGenerator(tree: Tree, options: SentryGeneratorSchema): Promise<GeneratorCallback> {
   options.directory ||= (await selectProject(tree, 'application', 'Select the application: ', true)).path;
 
   if (!options.dsn && isNonInteractive()) {
@@ -29,9 +29,11 @@ export async function sentryGenerator(tree: Tree, options: SentryGeneratorSchema
     generateSentryExpo(tree, options, options.directory);
   }
 
-  await formatFiles(tree);
+  if (!options.skipFormat) {
+    await formatFiles(tree);
+  }
 
-  return () => {
+  return (): void => {
     installPackagesTask(tree);
   };
 }

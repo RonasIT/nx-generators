@@ -28,6 +28,7 @@ describe('runAppEnvGenerator', () => {
 
     // Check the library is generated
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: appName,
       scope: 'shared',
       type: 'utils',

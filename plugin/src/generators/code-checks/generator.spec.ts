@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { Tree, readJson, readNxJson, updateNxJson } from '@nx/devkit';
+import { Tree, installPackagesTask, readJson, readNxJson, updateNxJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import config from './config';
 import codeChecksGenerator from './generator';
@@ -7,6 +7,11 @@ import codeChecksGenerator from './generator';
 jest.mock('node:child_process', () => ({
   ...jest.requireActual('node:child_process'),
   execSync: jest.fn(),
+}));
+
+jest.mock('@nx/devkit', () => ({
+  ...jest.requireActual('@nx/devkit'),
+  installPackagesTask: jest.fn(),
 }));
 
 describe('codeChecksGenerator (integration)', () => {
@@ -86,6 +91,28 @@ describe('codeChecksGenerator (integration)', () => {
 
     // Callback should be a function
     expect(typeof installFn).toBe('function');
+  });
+
+  it('keeps min-release-age enabled while installing dependencies', async () => {
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+
+    try {
+      const callback = await codeChecksGenerator(tree);
+
+      jest.mocked(installPackagesTask).mockImplementationOnce(() => {
+        expect(process.env.npm_config_min_release_age).toBe('3');
+      });
+      callback();
+
+      expect(installPackagesTask).toHaveBeenCalledWith(tree);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
   });
 
   it('keeps an existing ignoreDeprecations value in tsconfig.base.json', async () => {

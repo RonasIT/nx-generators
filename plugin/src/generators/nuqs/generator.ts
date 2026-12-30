@@ -1,10 +1,17 @@
-import { addDependenciesToPackageJson, formatFiles, installPackagesTask, Tree, output } from '@nx/devkit';
+import {
+  addDependenciesToPackageJson,
+  formatFiles,
+  GeneratorCallback,
+  installPackagesTask,
+  Tree,
+  output,
+} from '@nx/devkit';
 import { dependencies } from '../../shared/dependencies';
 import { getAppFrameworkName } from '../../shared/utils';
 import { NuqsGeneratorSchema } from './schema';
 import { addNuqsAdapterToProviders, hasNuqsAdapter, wrapLayoutBodyWithNuqsAdapter } from './utils';
 
-export async function runNuqsGenerator(tree: Tree, options: NuqsGeneratorSchema): Promise<() => void> {
+export async function runNuqsGenerator(tree: Tree, options: NuqsGeneratorSchema): Promise<GeneratorCallback> {
   const appRoot = `apps/${options.directory}`;
 
   if (getAppFrameworkName(tree, appRoot) !== 'next') {
@@ -41,7 +48,9 @@ export async function runNuqsGenerator(tree: Tree, options: NuqsGeneratorSchema)
     }
   }
 
-  await formatFiles(tree);
+  if (!options.skipFormat) {
+    await formatFiles(tree);
+  }
 
   return (): void => {
     installPackagesTask(tree);

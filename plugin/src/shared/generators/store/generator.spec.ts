@@ -4,7 +4,13 @@ import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { BaseGeneratorType } from '../../enums';
-import { addDependenciesMock, assertFirstLine, formatFilesMock, generateFilesMock } from '../../tests-utils';
+import {
+  addDependenciesMock,
+  assertFirstLine,
+  formatFilesMock,
+  generateFilesMock,
+  installPackagesTaskMock,
+} from '../../tests-utils';
 import { runStoreGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -19,19 +25,33 @@ describe('runStoreGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
+    jest.mocked(reactLibGenerator).mockResolvedValue(jest.fn());
   });
 
-  it('returns the callback that installs the packages of the library', async () => {
-    const install = jest.fn();
+  it('awaits the library task and installs packages when run standalone', async () => {
+    const calls: Array<string> = [];
+    const install = jest.fn(async () => {
+      await Promise.resolve();
+      calls.push('library');
+    });
     jest.mocked(reactLibGenerator).mockResolvedValue(install);
+    installPackagesTaskMock.mockImplementation(() => {
+      calls.push('install');
+    });
 
-    expect(await runStoreGenerator(tree, optionsNext)).toBe(install);
+    const post = await runStoreGenerator(tree, optionsNext);
+
+    expect(calls).toEqual([]);
+    await post();
+    expect(calls).toEqual(['library', 'install']);
+    expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });
 
   it('generates the library with react-lib', async () => {
     await runStoreGenerator(tree, optionsNext);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: appDirectory,
       scope: 'shared',
       type: 'data-access',

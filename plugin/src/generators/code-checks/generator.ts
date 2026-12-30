@@ -5,6 +5,7 @@ import {
   addDependenciesToPackageJson,
   formatFiles,
   generateFiles,
+  GeneratorCallback,
   installPackagesTask,
   Tree,
   updateJson,
@@ -14,7 +15,7 @@ import { addGitignoreEntries, removeDefaultPluginOptions, runNxAddCommand } from
 import config from './config';
 import scripts from './scripts';
 
-export async function codeChecksGenerator(tree: Tree) {
+export async function codeChecksGenerator(tree: Tree): Promise<GeneratorCallback> {
   const projectRoot = '.';
 
   // Delete files

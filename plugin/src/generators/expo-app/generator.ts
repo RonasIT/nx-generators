@@ -1,6 +1,16 @@
 import { execSync } from 'node:child_process';
 import * as path from 'node:path';
-import { formatFiles, generateFiles, readJson, removeDependenciesFromPackageJson, Tree, writeJson } from '@nx/devkit';
+import {
+  GeneratorCallback,
+  formatFiles,
+  installPackagesTask,
+  runTasksInSerial,
+  generateFiles,
+  readJson,
+  removeDependenciesFromPackageJson,
+  Tree,
+  writeJson,
+} from '@nx/devkit';
 import { dependencies, devDependencies } from '../../shared/dependencies';
 import { BaseGeneratorType } from '../../shared/enums';
 import {
@@ -25,8 +35,9 @@ import {
   removeDefaultPluginOptions,
   removeEmptyInclude,
   removeInheritedCompilerOptions,
-  runNxAddCommand,
-  runWithMinReleaseAgeDisabled,
+  ensureNxPackage,
+  withMinReleaseAgeDisabled,
+  withNpmConfig,
 } from '../../shared/utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -34,7 +45,7 @@ import { generateEasignore } from './easignore';
 import { ExpoAppGeneratorSchema } from './schema';
 import scripts from './scripts';
 
-export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSchema) {
+export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSchema): Promise<GeneratorCallback> {
   options.withStore ??= false;
   options.withUiKit ??= false;
   options.withFormUtils ??= false;
@@ -47,47 +58,47 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   const appRoot = `apps/${options.directory}`;
   const i18nRoot = `i18n/${options.directory}`;
-  const appTestFolder = `apps/${options.directory}-e2e`;
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
   const tags = [`app:${options.directory}`, 'type:app'];
   const isOxlint = isOxlintWorkspace(tree);
 
-  // Install @nx/expo plugin
-  runNxAddCommand('@nx/expo');
+  const tasks: Array<GeneratorCallback> = [];
 
   if (!tree.exists(appRoot)) {
-    runWithMinReleaseAgeDisabled(() => {
-      execSync(
-        `npx nx g @nx/expo:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --unitTestRunner=none --e2eTestRunner=none`,
-        { stdio: 'inherit' },
-      );
-    });
+    const { expoApplicationGenerator } = await ensureNxPackage<typeof import('@nx/expo')>('@nx/expo');
+    tasks.push(
+      await expoApplicationGenerator(tree, {
+        directory: appRoot,
+        tags: tags.join(', '),
+        linter: 'none',
+        unitTestRunner: 'none',
+        e2eTestRunner: 'none',
+        skipFormat: true,
+        js: false,
+      }),
+    );
   }
 
   // Generate shared libs
-  await runAppEnvGenerator(tree, options);
-  await runStorageGenerator(tree, options);
-  await runRNStylesGenerator(tree, options);
+  tasks.push(await runAppEnvGenerator(tree, options));
+  tasks.push(await runStorageGenerator(tree, options));
+  tasks.push(await runRNStylesGenerator(tree, options));
 
-  await runNavigationUtilsGenerator(tree, { appDirectory: options.directory });
+  tasks.push(await runNavigationUtilsGenerator(tree, { skipFormat: true, appDirectory: options.directory }));
 
   if (options.withStore) {
-    await runStoreGenerator(tree, {
-      ...options,
-      baseGeneratorType: BaseGeneratorType.EXPO_APP,
-    });
+    tasks.push(
+      await runStoreGenerator(tree, { ...options, skipFormat: true, baseGeneratorType: BaseGeneratorType.EXPO_APP }),
+    );
   }
 
   if (shouldGenerateApiClientLib) {
-    await runApiClientGenerator(tree, { ...options, type: BaseGeneratorType.EXPO_APP });
+    tasks.push(await runApiClientGenerator(tree, { ...options, type: BaseGeneratorType.EXPO_APP }));
   }
 
   if (options.withFormUtils) {
-    await runFormUtilsGenerator(tree, options);
+    tasks.push(await runFormUtilsGenerator(tree, options));
   }
-
-  // Workaround: Even with the '--e2eTestRunner=none' parameter, the test folder is created. We delete it manually.
-  tree.delete(appTestFolder);
 
   const appPackagePath = `${appRoot}/package.json`;
 
@@ -135,7 +146,7 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   // Generate ui-kit files after app files to avoid conflicts and prevent overwriting
   if (options.withUiKit) {
-    await runUiKitGenerator(tree, options);
+    tasks.push(await runUiKitGenerator(tree, options));
   }
 
   // Add dependencies
@@ -143,36 +154,46 @@ export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSche
 
   removeDefaultPluginOptions(tree);
 
-  await formatFiles(tree);
-
   if (shouldGenerateAuthLibs) {
-    await runAuthGenerator(tree, { directory: options.directory, type: BaseGeneratorType.EXPO_APP });
+    tasks.push(
+      await runAuthGenerator(tree, {
+        skipFormat: true,
+        directory: options.directory,
+        type: BaseGeneratorType.EXPO_APP,
+      }),
+    );
   }
 
   if (options.withSentry) {
-    await sentryGenerator(tree, { directory: appRoot });
+    tasks.push(await sentryGenerator(tree, { directory: appRoot, skipFormat: true }));
   }
 
-  await libTagsGenerator(tree, { skipRepoCheck: true });
+  await libTagsGenerator(tree, { skipRepoCheck: true, skipFormat: true });
+  await formatFiles(tree);
 
-  return (): void => {
-    runWithMinReleaseAgeDisabled(() => {
-      // NOTE: @nx/expo:app may install older version of Expo SDK before we override to newer version; legacy-peer-deps reconciles the transition.
-      execSync('npm install --legacy-peer-deps', { stdio: 'inherit' });
-
-      execSync('npx expo install --fix', { stdio: 'inherit' });
-      // Note: The second run is needed to align the app's package.json too
-      execSync('npx expo install --fix', { stdio: 'inherit', cwd: appRoot });
-      // Note: Removes the nested copies npm installed for the app
-      execSync('npm dedupe', { stdio: 'inherit' });
+  return runTasksInSerial(
+    () =>
+      withNpmConfig('npm_config_legacy_peer_deps', 'true', () =>
+        withMinReleaseAgeDisabled(() => installPackagesTask(tree, true)),
+      ),
+    ...tasks,
+    () =>
+      withMinReleaseAgeDisabled(() => {
+        execSync('npx expo install --fix', { stdio: 'inherit' });
+        // Note: The second run is needed to align the app's package.json too
+        execSync('npx expo install --fix', { stdio: 'inherit', cwd: appRoot });
+        // Note: Removes the nested copies npm installed for the app
+        execSync('npm dedupe', { stdio: 'inherit' });
+      }),
+    () => {
       execSync(
         isOxlint
           ? 'npx nx graph --file=.nx/project-graph.json && npx oxlint --fix . && npx oxfmt --write .'
           : 'npx eslint ./ --fix',
         { stdio: 'inherit' },
       );
-    });
-  };
+    },
+  );
 }
 
 export default expoAppGenerator;

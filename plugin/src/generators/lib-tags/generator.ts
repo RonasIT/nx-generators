@@ -53,7 +53,9 @@ export async function libTagsGenerator(tree: Tree, options: LibTagsGeneratorSche
     checkLibraryTags(library, tree, context);
   }
 
-  await formatFiles(tree);
+  if (!options.skipFormat) {
+    await formatFiles(tree);
+  }
 }
 
 export default libTagsGenerator;

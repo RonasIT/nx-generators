@@ -1,6 +1,4 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { getProjects, ProjectType, Tree } from '@nx/devkit';
+import { getProjects, ProjectType, readJson, Tree } from '@nx/devkit';
 import { compact } from 'lodash';
 import { constants } from './constants';
 
@@ -33,13 +31,9 @@ export enum LibraryType {
 }
 
 const parseLibsPaths = (tree: Tree): Record<string, Array<string>> => {
-  const tsconfigPath = fs.existsSync(path.join(tree.root, 'tsconfig.base.json'))
-    ? path.join(tree.root, 'tsconfig.base.json')
-    : path.join(tree.root, 'tsconfig.json');
+  const tsconfigPath = tree.exists('tsconfig.base.json') ? 'tsconfig.base.json' : 'tsconfig.json';
 
-  const tsconfig = JSON.parse(fs.readFileSync(tsconfigPath, 'utf8'));
-
-  return tsconfig.compilerOptions.paths;
+  return readJson(tree, tsconfigPath).compilerOptions?.paths ?? {};
 };
 
 export const validateLibraryType = (type: string): string => {

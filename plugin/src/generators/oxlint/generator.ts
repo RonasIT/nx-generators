@@ -3,10 +3,12 @@ import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import {
   addDependenciesToPackageJson,
+  GeneratorCallback,
   installPackagesTask,
   readJson,
   readNxJson,
   removeDependenciesFromPackageJson,
+  runTasksInSerial,
   Tree,
   updateJson,
   updateNxJson,
@@ -30,7 +32,7 @@ function removeEslintTargets(targets: Record<string, any> = {}): void {
   }
 }
 
-export function oxlintGenerator(tree: Tree): () => void {
+export function oxlintGenerator(tree: Tree): GeneratorCallback {
   runNxAddCommand('@nx/oxlint');
   tree.delete('.oxlintrc.json');
 
@@ -152,10 +154,14 @@ export function oxlintGenerator(tree: Tree): () => void {
   removeDependenciesFromPackageJson(tree, dependenciesToRemove, dependenciesToRemove);
   addDependenciesToPackageJson(tree, {}, devDependencies.oxlint);
 
-  return (): void => {
-    installPackagesTask(tree);
-    execSync('npx oxfmt --write .', { stdio: 'inherit', cwd: tree.root });
-  };
+  return runTasksInSerial(
+    () => {
+      installPackagesTask(tree);
+    },
+    () => {
+      execSync('npx oxfmt --write .', { stdio: 'inherit', cwd: tree.root });
+    },
+  );
 }
 
 export default oxlintGenerator;

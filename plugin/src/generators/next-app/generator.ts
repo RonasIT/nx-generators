@@ -5,7 +5,7 @@ import {
   addDependenciesToPackageJson,
   formatFiles,
   generateFiles,
-  installPackagesTask,
+  runTasksInSerial,
   Tree,
   updateJson,
 } from '@nx/devkit';
@@ -31,8 +31,8 @@ import {
   removeDefaultPluginOptions,
   removeInheritedCompilerOptions,
   removeMissingJestConfigExcludes,
-  runNxAddCommand,
-  runWithMinReleaseAgeDisabled,
+  createInstallPackagesTask,
+  ensureNxPackage,
 } from '../../shared/utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { nextTestsGenerator } from '../next-tests/generator';
@@ -59,36 +59,44 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
   const sharedTranslationsKey = `${options.directory}-shared`;
   const isOxlint = isOxlintWorkspace(tree);
 
-  // Install @nx/next plugin
-  runNxAddCommand('@nx/next');
+  const tasks: Array<GeneratorCallback> = [];
 
   if (!tree.exists(appRoot)) {
-    runWithMinReleaseAgeDisabled(() => {
-      execSync(
-        `npx nx g @nx/next:app ${options.name} --directory=${appRoot} --tags="${tags.join(', ')}" --linter=none --appDir=true --style=scss --src=false --unitTestRunner=none --e2eTestRunner=none`,
-        { stdio: 'inherit' },
-      );
-    });
+    const { applicationGenerator } = await ensureNxPackage<typeof import('@nx/next')>('@nx/next');
+    tasks.push(
+      await applicationGenerator(tree, {
+        directory: appRoot,
+        tags: tags.join(', '),
+        linter: 'none',
+        unitTestRunner: 'none',
+        e2eTestRunner: 'none',
+        skipFormat: true,
+        js: false,
+        appDir: true,
+        style: 'scss',
+        src: false,
+        swc: true,
+      }),
+    );
   }
 
   addGitignoreEntries(tree, ['next-env.d.ts']);
 
-  await runI18nNextGenerator(tree, options);
-  await runNavigationUtilsGenerator(tree, { appDirectory: options.directory });
+  tasks.push(await runI18nNextGenerator(tree, options));
+  tasks.push(await runNavigationUtilsGenerator(tree, { skipFormat: true, appDirectory: options.directory }));
 
   if (options.withStore) {
-    await runStoreGenerator(tree, {
-      ...options,
-      baseGeneratorType: BaseGeneratorType.NEXT_APP,
-    });
+    tasks.push(
+      await runStoreGenerator(tree, { ...options, skipFormat: true, baseGeneratorType: BaseGeneratorType.NEXT_APP }),
+    );
   }
 
   if (shouldGenerateApiClientLib) {
-    await runApiClientGenerator(tree, { ...options, type: BaseGeneratorType.NEXT_APP });
+    tasks.push(await runApiClientGenerator(tree, { ...options, type: BaseGeneratorType.NEXT_APP }));
   }
 
   if (options.withFormUtils) {
-    await runFormUtilsGenerator(tree, options);
+    tasks.push(await runFormUtilsGenerator(tree, options));
   }
 
   const hasProviders = options.withStore;
@@ -134,17 +142,24 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
     tree.delete(`${appRoot}/app/[locale]/providers.tsx`);
   }
 
-  // Runs before the generators that edit tsconfig.base.json in the tree: @nx/react:library adds the aliases on disk
   if (shouldGenerateAuthLibs) {
-    await runAuthGenerator(tree, { directory: options.directory, type: BaseGeneratorType.NEXT_APP });
+    tasks.push(
+      await runAuthGenerator(tree, {
+        skipFormat: true,
+        directory: options.directory,
+        type: BaseGeneratorType.NEXT_APP,
+      }),
+    );
   }
 
   if (options.withNuqs) {
-    await runNuqsGenerator(tree, { directory: options.directory });
+    tasks.push(await runNuqsGenerator(tree, { directory: options.directory, skipFormat: true }));
   }
 
   if (options.withMantine) {
-    await runMantineGenerator(tree, { directory: options.directory, withFormComponents: options.withFormUtils });
+    tasks.push(
+      await runMantineGenerator(tree, { directory: options.directory, withFormComponents: options.withFormUtils }),
+    );
   }
 
   addNxAppTag(tree, options.directory);
@@ -166,30 +181,29 @@ export async function nextAppGenerator(tree: Tree, options: NextAppGeneratorSche
 
   addDependenciesToPackageJson(tree, dependencies['next-app'], appDevDependencies);
 
-  await nextTestsGenerator(tree, { directory: options.directory });
+  const nextTestsTask = await nextTestsGenerator(tree, { skipFormat: true, directory: options.directory });
+
+  if (nextTestsTask) {
+    tasks.push(nextTestsTask);
+  }
 
   removeDefaultPluginOptions(tree);
 
-  await formatFiles(tree);
-
   if (options.withSentry) {
-    await sentryGenerator(tree, { directory: appRoot });
+    tasks.push(await sentryGenerator(tree, { directory: appRoot, skipFormat: true }));
   }
 
-  await libTagsGenerator(tree, { skipRepoCheck: true });
+  await libTagsGenerator(tree, { skipRepoCheck: true, skipFormat: true });
+  await formatFiles(tree);
 
-  return (): void => {
-    runWithMinReleaseAgeDisabled(() => {
-      installPackagesTask(tree);
-
-      execSync(
-        isOxlint
-          ? 'npx nx graph --file=.nx/project-graph.json && npx oxlint --fix . && npx oxfmt --write .'
-          : 'npx eslint ./ --fix',
-        { stdio: 'inherit' },
-      );
-    });
-  };
+  return runTasksInSerial(createInstallPackagesTask(tree), ...tasks, () => {
+    execSync(
+      isOxlint
+        ? 'npx nx graph --file=.nx/project-graph.json && npx oxlint --fix . && npx oxfmt --write .'
+        : 'npx eslint ./ --fix',
+      { stdio: 'inherit' },
+    );
+  });
 }
 
 export default nextAppGenerator;

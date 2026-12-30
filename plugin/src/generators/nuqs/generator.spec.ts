@@ -149,4 +149,28 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });
+
+  it('keeps min-release-age enabled while installing dependencies', async () => {
+    jest.mocked(getAppFrameworkName).mockReturnValue('next');
+    tree.write(providersPath, providersWithStore);
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+
+    try {
+      const callback = await runNuqsGenerator(tree, { directory });
+
+      installPackagesTaskMock.mockImplementationOnce(() => {
+        expect(process.env.npm_config_min_release_age).toBe('3');
+      });
+      callback();
+
+      expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
+  });
 });

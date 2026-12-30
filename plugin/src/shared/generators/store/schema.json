@@ -21,6 +21,11 @@
         "index": 1
       },
       "enum": ["expo-app", "next-app"]
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files",
+      "default": false
     }
   },
   "required": ["directory", "baseGeneratorType"],

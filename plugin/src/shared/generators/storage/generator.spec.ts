@@ -19,6 +19,7 @@ describe('runStorageGenerator', () => {
     await runStorageGenerator(tree, options);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: options.directory,
       scope: 'shared',
       type: 'data-access',

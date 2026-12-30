@@ -46,6 +46,7 @@ describe('runApiClientGenerator', () => {
     await runApiClientGenerator(tree, { name: appName, directory: appName, type: BaseGeneratorType.EXPO_APP });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: appName,
       scope: 'shared',
       type: 'data-access',

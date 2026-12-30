@@ -1,4 +1,4 @@
-import { Tree } from '@nx/devkit';
+import { GeneratorCallback, Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { moveGenerator } from '@nx/workspace';
 import * as utils from '../../shared/utils';
@@ -63,6 +63,12 @@ describe('libMoveGenerator', () => {
     jest.mocked(moveGenerator).mockResolvedValue(install);
 
     expect(await runGenerator()).toBe(install);
+  });
+
+  it('returns undefined when the move has no install task', async () => {
+    jest.mocked(moveGenerator).mockResolvedValue(undefined as unknown as GeneratorCallback);
+
+    expect(await runGenerator()).toBeUndefined();
   });
 
   it('asks for the library type when type is not provided', async () => {

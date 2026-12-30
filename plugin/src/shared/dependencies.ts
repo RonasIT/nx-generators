@@ -2,6 +2,7 @@ export const dependencies = {
   'expo-app': {
     '@expo/metro': '~58.1.1',
     '@expo/metro-runtime': '~58.0.19',
+    '@expo/vector-icons': '~15.1.0',
     '@ronas-it/react-native-common-modules': '~2.1.0',
     'react-native-mmkv': '^4.3.2',
     'expo-constants': '~58.0.16',
@@ -24,6 +25,7 @@ export const dependencies = {
     'react-native': '~0.88.2',
     'react-native-svg': '~15.16.0',
     'react-native-svg-transformer': '~1.5.3',
+    'react-native-web': '~0.21.4',
   },
   'next-app': {
     'next-intl': '~4.17.4',

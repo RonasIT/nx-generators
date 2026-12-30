@@ -48,8 +48,8 @@ export function runWithMinReleaseAgeDisabled(run: () => void): void {
 }
 
 // NOTE: nx add runs npm install, which can fail when .npmrc enforces min-release-age on freshly published @nx/* packages.
-export function runNxAddCommand(plugin: string): void {
+export function runNxAddCommand(plugin: string, ...args: Array<string>): void {
   runWithMinReleaseAgeDisabled(() => {
-    execSync(`npx --yes nx add ${plugin}`, { stdio: 'inherit' });
+    execSync(['npx --yes nx add', plugin, ...args].join(' '), { stdio: 'inherit' });
   });
 }

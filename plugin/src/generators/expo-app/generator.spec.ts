@@ -3,7 +3,15 @@ import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import { runAuthGenerator } from '../../shared/generators/auth';
-import { readJsonMock, confirmMock, assertFirstLine, execSyncMock, generateFilesMock } from '../../shared/tests-utils';
+import {
+  readJsonMock,
+  confirmMock,
+  assertFirstLine,
+  execSyncMock,
+  generateFilesMock,
+  installPackagesTaskMock,
+} from '../../shared/tests-utils';
+import { runNxAddCommand } from '../../shared/utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { reactLibGenerator } from '../react-lib/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -120,12 +128,10 @@ describe('expoAppGenerator integration with file content checks', () => {
       withSentry: false,
     });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `npx nx g @nx/expo:app ${appName} --directory=apps/${directory} --tags="app:${directory}, type:app"`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(runNxAddCommand).toHaveBeenCalledWith('@nx/expo', '--skipPackageJson=true');
+    expect(execSyncMock).toHaveBeenCalledWith(expect.stringMatching(/@nx\/expo:app .*--skipPackageJson=true/), {
+      stdio: 'inherit',
+    });
   });
 
   it('aligns the app dependencies with the root after generation', async () => {
@@ -139,6 +145,8 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     callback();
+
+    expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
 
     const alignmentCalls = execSyncMock.mock.calls.filter(
       ([command]) => command === 'npx expo install --fix' || command === 'npm dedupe',

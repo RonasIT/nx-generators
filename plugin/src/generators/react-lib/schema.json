@@ -1,29 +1,26 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "ReactLib",
-  "title": "",
+  "title": "React library generator",
+  "description": "Generates a library according to Nx notation",
   "type": "object",
   "properties": {
     "app": {
       "type": "string",
-      "description": "Name of the app",
-      "default": ""
+      "description": "Name of the app"
     },
     "scope": {
       "type": "string",
-      "description": "Name of the scope",
-      "default": ""
+      "description": "Name of the scope"
     },
     "type": {
       "type": "string",
       "description": "Type of the library",
-      "enum": ["features", "ui", "data-access", "utils", ""],
-      "default": ""
+      "enum": ["features", "ui", "data-access", "utils"]
     },
     "name": {
       "type": "string",
-      "description": "Name of the library",
-      "default": ""
+      "description": "Name of the library"
     },
     "withComponent": {
       "type": "boolean",
@@ -35,5 +32,6 @@
       "default": false
     }
   },
-  "required": []
+  "required": [],
+  "additionalProperties": false
 }

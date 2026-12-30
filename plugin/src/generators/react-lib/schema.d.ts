@@ -1,7 +1,7 @@
 export interface ReactLibGeneratorSchema {
   app?: string;
   scope?: string;
-  type?: string;
+  type?: 'features' | 'ui' | 'data-access' | 'utils';
   name?: string;
   withComponent?: boolean;
   dryRun?: boolean;

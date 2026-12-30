@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "Oxlint",
   "title": "Configure oxlint and oxfmt",
+  "description": "Replaces ESLint and Prettier with oxlint and oxfmt",
   "type": "object",
   "properties": {},
   "additionalProperties": false

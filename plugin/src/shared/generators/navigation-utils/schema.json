@@ -1,18 +1,19 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "Navigation utils",
-  "title": "",
+  "$id": "NavigationUtils",
+  "title": "Navigation utilities generator",
+  "description": "Creates basic utilities for navigation",
   "type": "object",
   "properties": {
     "appDirectory": {
       "type": "string",
       "description": "Directory of the app (folder inside apps/)",
-      "default": "",
       "$default": {
         "$source": "argv",
         "index": 0
       }
     }
   },
-  "required": []
+  "required": ["appDirectory"],
+  "additionalProperties": false
 }

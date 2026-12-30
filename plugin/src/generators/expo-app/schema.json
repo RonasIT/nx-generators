@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "ExpoApp",
-  "title": "",
+  "title": "Expo app generator",
+  "description": "Generates and configures an Expo React Native app",
   "type": "object",
   "properties": {
     "name": {
@@ -55,5 +56,6 @@
       "description": "Add auth libraries to the app"
     }
   },
-  "required": ["name", "directory", "withSentry"]
+  "required": ["name", "directory"],
+  "additionalProperties": false
 }

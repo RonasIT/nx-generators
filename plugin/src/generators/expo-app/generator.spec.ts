@@ -3,7 +3,14 @@ import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import { runAuthGenerator } from '../../shared/generators/auth';
-import { readJsonMock, confirmMock, assertFirstLine, existsSyncMock, execSyncMock } from '../../shared/tests-utils';
+import {
+  readJsonMock,
+  confirmMock,
+  assertFirstLine,
+  existsSyncMock,
+  execSyncMock,
+  generateFilesMock,
+} from '../../shared/tests-utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { reactLibGenerator } from '../react-lib/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -80,6 +87,25 @@ describe('expoAppGenerator integration with file content checks', () => {
 
     // Should not call nx g
     expect(execSyncMock).not.toHaveBeenCalledWith(expect.stringContaining(`npx nx g @nx/expo:app`), expect.any(Object));
+  });
+
+  it('defaults optional feature flags before rendering templates', async () => {
+    existsSyncMock.mockReturnValue(true);
+
+    await expoAppGenerator(tree, { name: appName, directory });
+
+    expect(generateFilesMock).toHaveBeenCalledWith(
+      tree,
+      path.join(__dirname, 'app-files'),
+      `apps/${directory}`,
+      expect.objectContaining({
+        withStore: false,
+        withUiKit: false,
+        withFormUtils: false,
+        withSentry: false,
+      }),
+    );
+    expect(sentryGenerator).not.toHaveBeenCalled();
   });
 
   it('generates new app if it does not exist', async () => {

@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/schema",
   "$id": "Mantine",
-  "title": "",
+  "title": "Mantine generator",
+  "description": "Installs Mantine and configures it in a Next.js application",
   "type": "object",
   "properties": {
     "directory": {
@@ -20,5 +21,6 @@
       "x-prompt": "Do you want to add Form components to the UI-kit library?"
     }
   },
-  "required": ["directory", "withFormComponents"]
+  "required": ["directory"],
+  "additionalProperties": false
 }

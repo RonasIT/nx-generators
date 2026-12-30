@@ -36,6 +36,11 @@ import { ExpoAppGeneratorSchema } from './schema';
 import scripts from './scripts';
 
 export async function expoAppGenerator(tree: Tree, options: ExpoAppGeneratorSchema) {
+  options.withStore ??= false;
+  options.withUiKit ??= false;
+  options.withFormUtils ??= false;
+  options.withSentry ??= false;
+
   const shouldGenerateApiClientLib =
     options.withStore && (options.withApiClient ?? (await confirm('Do you want to create api client lib?')));
   const shouldGenerateAuthLibs =

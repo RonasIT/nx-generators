@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "NextTests",
   "title": "Add tests to a Next.js app",
+  "description": "Adds unit, browser screenshot, and end-to-end tests for a Next.js app",
   "type": "object",
   "properties": {
     "directory": {

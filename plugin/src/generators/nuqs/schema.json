@@ -13,6 +13,11 @@
         "index": 0
       },
       "x-prompt": "Enter the name of the directory in the 'apps/' folder"
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files",
+      "default": false
     }
   },
   "required": ["directory"],

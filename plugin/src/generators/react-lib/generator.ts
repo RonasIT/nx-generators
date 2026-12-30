@@ -1,6 +1,14 @@
-import { execSync } from 'node:child_process';
 import * as path from 'node:path';
-import { formatFiles, generateFiles, GeneratorCallback, getProjects, Tree } from '@nx/devkit';
+import {
+  addDependenciesToPackageJson,
+  formatFiles,
+  generateFiles,
+  GeneratorCallback,
+  getProjects,
+  NX_VERSION,
+  runTasksInSerial,
+  Tree,
+} from '@nx/devkit';
 import { isBoolean, isEqual } from 'lodash';
 import { Node, Project, SyntaxKind } from 'ts-morph';
 import { scaffoldTestSuite } from '../../shared/generators/next-tests/suites';
@@ -21,7 +29,8 @@ import {
   removeJsPatterns,
   removeJsxOption,
   removeMissingJestConfigExcludes,
-  runWithMinReleaseAgeDisabled,
+  createInstallPackagesTask,
+  ensureNxPackage,
   selectProject,
   validateLibraryType,
 } from '../../shared/utils';
@@ -121,7 +130,7 @@ async function generateReactLib(
   tree: Tree,
   options: ReactLibGeneratorSchema,
   forMantine: boolean,
-): Promise<GeneratorCallback | undefined> {
+): Promise<GeneratorCallback> {
   const { AutoComplete } = require('enquirer');
 
   options.app ||= (await selectProject(tree, 'application', 'Select the application: ')).name;
@@ -154,13 +163,23 @@ async function generateReactLib(
   const libName = normalizeLibPath(`${options.app}/${options.scope}/${options.type}/${options.name}`);
   const libPath = `libs/${libName}`;
   const linter = isOxlintWorkspace(tree) ? 'none' : 'eslint';
-  const command = `npx nx g @nx/react:library --skipPackageJson --unitTestRunner=none --tags="${tags.join(', ')}" --name=${libName} ${libPath} --linter=${linter} --component=false --bundler=none --style=scss`;
 
-  execSync(options.dryRun ? `${command} --dry-run` : command, { stdio: 'inherit' });
-
-  if (options.dryRun) {
-    return;
-  }
+  const { libraryGenerator } = await ensureNxPackage<typeof import('@nx/react')>('@nx/react');
+  addDependenciesToPackageJson(tree, {}, { '@nx/react': NX_VERSION });
+  const libraryTask = await libraryGenerator(tree, {
+    name: libName,
+    directory: libPath,
+    tags: tags.join(', '),
+    skipPackageJson: true,
+    skipFormat: true,
+    unitTestRunner: 'none',
+    linter,
+    component: false,
+    bundler: 'none',
+    style: 'scss',
+    strict: true,
+    compiler: 'babel',
+  });
 
   removeEmptyConfigEntries(tree, libPath);
 
@@ -185,32 +204,29 @@ async function generateReactLib(
 
   addNxScopeTag(tree, scopeTag);
 
-  let install: GeneratorCallback | undefined;
-
   if (!forMantine && !isSharedLib && isNextApp(tree, `apps/${options.app}`)) {
     const project = getProjects(tree).get(libName);
 
     if (scaffoldTestSuite(tree, { suite: 'unit', root: libPath, projectName: libName, project })) {
-      install = configureTestWorkspace(tree, ['unit']);
+      configureTestWorkspace(tree, ['unit']);
     }
   }
 
-  await formatFiles(tree);
+  if (!options.skipFormat) {
+    await formatFiles(tree);
+  }
 
-  return install && (() => runWithMinReleaseAgeDisabled(install));
+  return runTasksInSerial(createInstallPackagesTask(tree), libraryTask);
 }
 
-export function reactLibGenerator(
-  tree: Tree,
-  options: ReactLibGeneratorSchema,
-): Promise<GeneratorCallback | undefined> {
+export function reactLibGenerator(tree: Tree, options: ReactLibGeneratorSchema): Promise<GeneratorCallback> {
   return generateReactLib(tree, options, false);
 }
 
-export async function generateMantineUiKit(tree: Tree, directory: string): Promise<void> {
-  await generateReactLib(
+export async function generateMantineUiKit(tree: Tree, directory: string): Promise<GeneratorCallback> {
+  return generateReactLib(
     tree,
-    { app: directory, scope: 'shared', type: 'ui', name: 'ui-kit', withComponent: false },
+    { skipFormat: true, app: directory, scope: 'shared', type: 'ui', name: 'ui-kit', withComponent: false },
     true,
   );
 }

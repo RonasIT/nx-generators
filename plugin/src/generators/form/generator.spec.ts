@@ -19,7 +19,7 @@ jest.mock('../../shared/utils', () => ({
 jest.mock('./utils', () => ({
   ...jest.requireActual('./utils'),
   addFormUsage: jest.fn(),
-  getFormUtilsDirectory: jest.fn(),
+  ensureFormUtils: jest.fn(),
 }));
 
 const utilsLibFormsRoot = 'libs/shared/form-utils';
@@ -57,7 +57,7 @@ describe('formGenerator', () => {
     jest.mocked(AutoComplete).mockReturnValue({ run: autoCompleteRunMock });
 
     jest.mocked(formUtils.addFormUsage).mockResolvedValue(undefined);
-    jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(utilsLibFormsRoot);
+    jest.mocked(formUtils.ensureFormUtils).mockResolvedValue({ directory: utilsLibFormsRoot });
   });
 
   it('generates files whose first lines match the templates', async () => {
@@ -84,9 +84,11 @@ describe('formGenerator', () => {
   it('writes the resolved form utils path into the generated import', async () => {
     const formUtilsImportPath = '@ronas-it/shared/utils/form';
 
-    jest.mocked(formUtils.getFormUtilsDirectory).mockResolvedValue(formUtilsImportPath);
-    await formGenerator(tree, { name: 'user', placeOfUse: '' });
+    const install = jest.fn();
+    jest.mocked(formUtils.ensureFormUtils).mockResolvedValue({ directory: formUtilsImportPath, install });
+    const post = await formGenerator(tree, { name: 'user', placeOfUse: '' });
 
+    expect(post).toBe(install);
     const generatedForm = tree.read(`${targetPath}/user.ts`, 'utf-8');
 
     expect(generatedForm).toContain(`import { BaseFormSchema, FormValues } from '${formUtilsImportPath}';`);

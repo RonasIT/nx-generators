@@ -1,10 +1,15 @@
 import * as path from 'node:path';
-import { formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
+import { formatFiles, generateFiles, GeneratorCallback, runTasksInSerial, Tree } from '@nx/devkit';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies, devDependencies } from '../../dependencies';
 import { BaseGeneratorType } from '../../enums';
-import { addRootAndAppDependencies, getImportPathPrefix, searchAliasPath } from '../../utils';
+import {
+  addRootAndAppDependencies,
+  createInstallPackagesTask,
+  getImportPathPrefix,
+  searchAliasPath,
+} from '../../utils';
 import { AuthGeneratorSchema } from './schema';
 
 const updateStore = (tree: Tree, libRoot: string): void => {
@@ -59,20 +64,23 @@ const updateStore = (tree: Tree, libRoot: string): void => {
   tree.write(storePath, store.getFullText());
 };
 
-export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema) {
+export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema): Promise<GeneratorCallback> {
   const appRoot = `apps/${options.directory}`;
   const libRoot = `libs/${options.directory}`;
   const libPath = `${getImportPathPrefix(tree)}/${options.directory}`;
 
-  // Generate shared libs
-  const installTasks = [
-    await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'api' }),
-    await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'auth' }),
-  ];
+  const libraries = options.type === BaseGeneratorType.NEXT_APP ? ['api', 'auth', 'cookie'] : ['api', 'auth'];
+  const installTasks: Array<GeneratorCallback> = [];
 
-  if (options.type === BaseGeneratorType.NEXT_APP) {
+  for (const name of libraries) {
     installTasks.push(
-      await reactLibGenerator(tree, { app: options.directory, scope: 'shared', type: 'data-access', name: 'cookie' }),
+      await reactLibGenerator(tree, {
+        app: options.directory,
+        scope: 'shared',
+        type: 'data-access',
+        name,
+        skipFormat: true,
+      }),
     );
   }
 
@@ -95,15 +103,11 @@ export async function runAuthGenerator(tree: Tree, options: AuthGeneratorSchema)
     addRootAndAppDependencies(tree, appRoot, dependencies['next-auth'], devDependencies['next-auth']);
   }
 
-  await formatFiles(tree);
+  if (!options.skipFormat) {
+    await formatFiles(tree);
+  }
 
-  return (): void => {
-    for (const install of installTasks) {
-      install?.();
-    }
-
-    installPackagesTask(tree);
-  };
+  return runTasksInSerial(...installTasks, createInstallPackagesTask(tree));
 }
 
 export default runAuthGenerator;

@@ -14,6 +14,11 @@
       "type": "boolean",
       "description": "Disable unstaged changes check",
       "default": false
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files",
+      "default": false
     }
   },
   "required": [],

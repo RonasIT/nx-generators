@@ -75,6 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
+    jest.mocked(generateMantineUiKit).mockResolvedValue(jest.fn());
 
     readJsonMock.mockImplementation((_tree, filePath) => {
       if (filePath === 'tsconfig.base.json') {
@@ -307,7 +308,7 @@ export default function RootLayout({ children }: { children: ReactNode }): React
     tree.write(layoutPath, layoutWithoutProviders);
 
     const callback = await runMantineGenerator(tree, { directory });
-    callback();
+    await callback();
 
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });

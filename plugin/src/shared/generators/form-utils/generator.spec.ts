@@ -3,7 +3,7 @@ import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
-import { assertFirstLine, addDependenciesMock, formatFilesMock, installPackagesTaskMock } from '../../tests-utils';
+import { assertFirstLine, addDependenciesMock, installPackagesTaskMock } from '../../tests-utils';
 import { runFormUtilsGenerator } from './generator';
 
 jest.mock('../../../generators/react-lib/generator', () => ({ reactLibGenerator: jest.fn() }));
@@ -17,6 +17,7 @@ describe('runFormUtilsGenerator', () => {
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
+    jest.mocked(reactLibGenerator).mockResolvedValue(jest.fn());
 
     // Create dummy index.ts file that will be overwritten by generator
     tree.write(indexFilePath, 'export {};');
@@ -31,13 +32,12 @@ describe('runFormUtilsGenerator', () => {
 
     // Verify the library is generated
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: options.directory,
       scope: 'shared',
       type: 'utils',
       name: 'form',
     });
-
-    expect(formatFilesMock).toHaveBeenCalledWith(tree);
 
     assertFirstLine(templatesDir, targetDir, tree);
   });
@@ -58,7 +58,7 @@ describe('runFormUtilsGenerator', () => {
     };
 
     const callback = await runFormUtilsGenerator(tree, options);
-    callback();
+    await callback();
 
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });

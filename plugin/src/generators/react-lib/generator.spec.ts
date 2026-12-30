@@ -1,4 +1,3 @@
-import { execSync } from 'node:child_process';
 import * as path from 'node:path';
 import * as devkit from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
@@ -15,10 +14,6 @@ import {
 } from '../../shared/utils';
 import { reactLibGenerator } from './generator';
 import type { ReactLibGeneratorSchema } from './schema';
-
-jest.mock('node:child_process', () => ({
-  execSync: jest.fn(),
-}));
 
 jest.mock('enquirer', () => ({
   AutoComplete: jest.fn().mockReturnValue({
@@ -40,6 +35,9 @@ jest.mock('@nx/devkit', () => ({
   generateFiles: jest.fn((tree, src, dest, vars) => {
     mockGenerateFiles(tree, src, dest, vars);
   }),
+  ensurePackage: jest.fn(),
+  NX_VERSION: jest.requireActual('@nx/devkit').NX_VERSION,
+  runTasksInSerial: jest.requireActual('@nx/devkit').runTasksInSerial,
   formatFiles: jest.fn(),
   output: {
     log: jest.fn(),
@@ -59,7 +57,10 @@ describe('reactLibGenerator', () => {
 
   const AutoCompleteMock = require('enquirer').AutoComplete;
 
+  const libraryGenerator = jest.fn();
+
   beforeEach(() => {
+    jest.mocked(devkit.ensurePackage).mockReturnValue({ libraryGenerator });
     tree = createTreeWithEmptyWorkspace();
     tree.write(
       'eslint.constraints.json',
@@ -92,7 +93,7 @@ describe('reactLibGenerator', () => {
 
   it('removes the empty ESLint entries and Babel plugins list that @nx/react:library adds', async () => {
     const libPath = 'libs/myapp/myscope/ui/mylib';
-    jest.mocked(execSync).mockImplementationOnce(() => {
+    libraryGenerator.mockImplementationOnce(() => {
       tree.write(
         `${libPath}/eslint.config.cjs`,
         [
@@ -119,8 +120,6 @@ describe('reactLibGenerator', () => {
         ].join('\n'),
       );
       tree.write(`${libPath}/.babelrc`, JSON.stringify({ presets: ['@nx/react/babel'], plugins: [] }));
-
-      return Buffer.from('');
     });
 
     await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type: 'ui', name: 'mylib', withComponent: false });
@@ -186,13 +185,11 @@ describe('reactLibGenerator', () => {
     ],
   ])('%s in the project.json that @nx/react:library adds', async (_, targets, expected) => {
     const projectConfigPath = 'libs/myapp/myscope/ui/mylib/project.json';
-    jest.mocked(execSync).mockImplementationOnce(() => {
+    libraryGenerator.mockImplementationOnce(() => {
       tree.write(
         projectConfigPath,
         JSON.stringify({ name: 'mylib', tags: ['type:ui'], '// targets': 'comment', targets }),
       );
-
-      return Buffer.from('');
     });
 
     await reactLibGenerator(tree, { app: 'myapp', scope: 'myscope', type: 'ui', name: 'mylib', withComponent: false });
@@ -207,7 +204,6 @@ describe('reactLibGenerator', () => {
     jest.mocked(confirm).mockResolvedValue(false);
 
     const options = {
-      dryRun: false,
       name: 'mylib',
       withComponent: false,
       app: undefined,
@@ -220,7 +216,22 @@ describe('reactLibGenerator', () => {
     expect(selectProject).toHaveBeenCalledWith(tree, 'application', expect.any(String));
     expect(askQuestion).toHaveBeenCalledWith("Enter the scope (e.g: profile) or 'shared': ");
     expect(AutoCompleteMock).toHaveBeenCalled();
-    expect(execSync).toHaveBeenCalledWith(expect.stringContaining('npx nx g @nx/react:library'), { stdio: 'inherit' });
+    expect(devkit.ensurePackage).toHaveBeenCalledWith('@nx/react', devkit.NX_VERSION);
+    expect(devkit.addDependenciesToPackageJson).toHaveBeenCalledWith(tree, {}, { '@nx/react': devkit.NX_VERSION });
+    expect(libraryGenerator).toHaveBeenCalledWith(tree, {
+      name: 'myapp/myscope/ui/mylib',
+      directory: 'libs/myapp/myscope/ui/mylib',
+      tags: 'app:myapp, scope:myscope, type:ui',
+      skipPackageJson: true,
+      skipFormat: true,
+      unitTestRunner: 'none',
+      linter: 'eslint',
+      component: false,
+      bundler: 'none',
+      style: 'scss',
+      strict: true,
+      compiler: 'babel',
+    });
     expect(devkit.generateFiles).toHaveBeenCalledTimes(1);
     expect(devkit.generateFiles).toHaveBeenCalledWith(
       tree,
@@ -265,6 +276,48 @@ describe('reactLibGenerator', () => {
     });
   });
 
+  it('leaves formatting to the parent generator when requested', async () => {
+    await reactLibGenerator(tree, { app: 'web', scope: 'shared', type: 'utils', name: 'example', skipFormat: true });
+
+    expect(devkit.formatFiles).not.toHaveBeenCalled();
+  });
+
+  it('installs packages before running the library callback', async () => {
+    tree.write('apps/web/next.config.js', '');
+    jest.mocked(devkit.getProjects).mockReturnValue(new Map());
+    jest.mocked(scaffoldTestSuite).mockReturnValue(true);
+    const calls: Array<string> = [];
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+    libraryGenerator.mockResolvedValueOnce(async () => {
+      await Promise.resolve();
+      expect(process.env.npm_config_min_release_age).toBe('3');
+      calls.push('library');
+    });
+    jest.mocked(configureTestWorkspace).mockReturnValueOnce(true);
+    jest.mocked(devkit.installPackagesTask).mockImplementationOnce(() => {
+      expect(process.env.npm_config_min_release_age).toBe('0');
+      calls.push('install');
+    });
+
+    try {
+      const post = await reactLibGenerator(tree, { app: 'web', scope: 'shared', type: 'utils', name: 'example' });
+
+      expect(calls).toEqual([]);
+      await post();
+      expect(calls).toEqual(['install', 'library']);
+      expect(configureTestWorkspace).toHaveBeenCalledWith(tree, ['unit']);
+      expect(devkit.installPackagesTask).toHaveBeenCalledWith(tree);
+      expect(process.env.npm_config_min_release_age).toBe('3');
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
+  });
+
   it.each([
     ['web', false],
     ['web', true],
@@ -285,9 +338,10 @@ describe('reactLibGenerator', () => {
 
     await reactLibGenerator(tree, { app, scope: 'shared', type: 'utils', name: 'test-example' });
 
-    expect(execSync).toHaveBeenCalledWith(expect.stringContaining(`--linter=${oxlint ? 'none' : 'eslint'}`), {
-      stdio: 'inherit',
-    });
+    expect(libraryGenerator).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ linter: oxlint ? 'none' : 'eslint' }),
+    );
 
     if (app === 'web') {
       expect(scaffoldTestSuite).toHaveBeenCalledWith(tree, {

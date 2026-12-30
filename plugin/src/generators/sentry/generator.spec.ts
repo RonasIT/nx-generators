@@ -79,6 +79,29 @@ describe('sentryGenerator', () => {
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
   });
 
+  it('keeps min-release-age enabled while installing dependencies', async () => {
+    jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+
+    try {
+      const callback = await sentryGenerator(tree, { directory });
+
+      installPackagesTaskMock.mockImplementationOnce(() => {
+        expect(process.env.npm_config_min_release_age).toBe('3');
+      });
+      callback();
+
+      expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
+  });
+
   it('calls generateSentryNext when framework is next', async () => {
     jest.mocked(utils.getAppFrameworkName).mockReturnValue('next');
 

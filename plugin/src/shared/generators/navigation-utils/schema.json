@@ -12,6 +12,11 @@
         "$source": "argv",
         "index": 0
       }
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files",
+      "default": false
     }
   },
   "required": ["appDirectory"],

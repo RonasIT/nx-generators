@@ -1,9 +1,17 @@
 import * as path from 'node:path';
-import { Tree } from '@nx/devkit';
+import { NX_VERSION, Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import { runAuthGenerator } from '../../shared/generators/auth';
-import { readJsonMock, confirmMock, assertFirstLine, execSyncMock, generateFilesMock } from '../../shared/tests-utils';
+import {
+  readJsonMock,
+  confirmMock,
+  assertFirstLine,
+  execSyncMock,
+  ensurePackageMock,
+  installPackagesTaskMock,
+  generateFilesMock,
+} from '../../shared/tests-utils';
 import { libTagsGenerator } from '../lib-tags/generator';
 import { reactLibGenerator } from '../react-lib/generator';
 import { sentryGenerator } from '../sentry/generator';
@@ -20,7 +28,14 @@ const directory = 'mobile';
 describe('expoAppGenerator integration with file content checks', () => {
   let tree: Tree;
 
+  const expoApplicationGenerator = jest.fn();
+
   beforeEach(() => {
+    ensurePackageMock.mockReturnValue({ expoApplicationGenerator });
+    expoApplicationGenerator.mockResolvedValue(jest.fn());
+    jest.mocked(reactLibGenerator).mockResolvedValue(jest.fn());
+    jest.mocked(runAuthGenerator).mockResolvedValue(jest.fn());
+    jest.mocked(sentryGenerator).mockResolvedValue(jest.fn());
     tree = createTreeWithEmptyWorkspace();
 
     tree.write(
@@ -77,8 +92,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(easignore).toContain(`!libs/${directory}`);
     expect(easignore).toContain(`!i18n/${directory}`);
 
-    // Should not call nx g
-    expect(execSyncMock).not.toHaveBeenCalledWith(expect.stringContaining(`npx nx g @nx/expo:app`), expect.any(Object));
+    expect(ensurePackageMock).not.toHaveBeenCalled();
   });
 
   it('defaults optional feature flags before rendering templates', async () => {
@@ -100,14 +114,13 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(sentryGenerator).not.toHaveBeenCalled();
   });
 
-  it('removes the generated e2e folder from the tree', async () => {
+  it('preserves existing e2e tests', async () => {
     const e2eRoot = `apps/${directory}-e2e`;
-    tree.write(`${e2eRoot}/src/app.spec.ts`, '');
+    tree.write(`${e2eRoot}/src/app.spec.ts`, 'existing test');
 
     await expoAppGenerator(tree, { name: appName, directory });
 
-    expect(tree.exists(e2eRoot)).toBe(false);
-    expect(tree.exists(`${e2eRoot}/src/app.spec.ts`)).toBe(false);
+    expect(tree.read(`${e2eRoot}/src/app.spec.ts`, 'utf-8')).toBe('existing test');
   });
 
   it('generates new app if it does not exist', async () => {
@@ -120,15 +133,25 @@ describe('expoAppGenerator integration with file content checks', () => {
       withSentry: false,
     });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `npx nx g @nx/expo:app ${appName} --directory=apps/${directory} --tags="app:${directory}, type:app"`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(ensurePackageMock).toHaveBeenCalledWith('@nx/expo', NX_VERSION);
+    expect(expoApplicationGenerator).toHaveBeenCalledWith(tree, {
+      directory: `apps/${directory}`,
+      tags: `app:${directory}, type:app`,
+      linter: 'none',
+      unitTestRunner: 'none',
+      e2eTestRunner: 'none',
+      skipFormat: true,
+      js: false,
+    });
   });
 
   it('aligns the app dependencies with the root after generation', async () => {
+    const task = jest.fn();
+    expoApplicationGenerator.mockResolvedValueOnce(task);
+    const previous = process.env.npm_config_legacy_peer_deps;
+    installPackagesTaskMock.mockImplementationOnce(() => {
+      expect(process.env.npm_config_legacy_peer_deps).toBe('true');
+    });
     const callback = await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
@@ -138,7 +161,12 @@ describe('expoAppGenerator integration with file content checks', () => {
       withSentry: false,
     });
 
-    callback();
+    expect(task).not.toHaveBeenCalled();
+    await callback();
+    expect(process.env.npm_config_legacy_peer_deps).toBe(previous);
+    expect(installPackagesTaskMock).toHaveBeenCalledWith(tree, true);
+    expect(installPackagesTaskMock.mock.invocationCallOrder[0]).toBeLessThan(task.mock.invocationCallOrder[0]);
+    expect(task.mock.invocationCallOrder[0]).toBeLessThan(execSyncMock.mock.invocationCallOrder[0]);
 
     const alignmentCalls = execSyncMock.mock.calls.filter(
       ([command]) => command === 'npx expo install --fix' || command === 'npm dedupe',
@@ -149,6 +177,23 @@ describe('expoAppGenerator integration with file content checks', () => {
       ['npx expo install --fix', { stdio: 'inherit', cwd: `apps/${directory}` }],
       ['npm dedupe', { stdio: 'inherit' }],
     ]);
+  });
+
+  it('restores npm settings and stops the remaining tasks if installation fails', async () => {
+    const env = { ...process.env, npm_config_min_release_age: '3', npm_config_legacy_peer_deps: 'false' };
+    jest.replaceProperty(process, 'env', env);
+    installPackagesTaskMock.mockImplementationOnce(() => {
+      expect(env.npm_config_min_release_age).toBe('0');
+      expect(env.npm_config_legacy_peer_deps).toBe('true');
+      throw new Error('Installation failed');
+    });
+
+    const post = await expoAppGenerator(tree, { name: appName, directory });
+
+    await expect(post()).rejects.toThrow('Installation failed');
+    expect(env.npm_config_min_release_age).toBe('3');
+    expect(env.npm_config_legacy_peer_deps).toBe('false');
+    expect(execSyncMock).not.toHaveBeenCalled();
   });
 
   it('lints and formats with Oxlint and Oxfmt in Oxlint workspaces', async () => {
@@ -163,7 +208,7 @@ describe('expoAppGenerator integration with file content checks', () => {
       withSentry: false,
     });
 
-    callback();
+    await callback();
 
     expect(execSyncMock).toHaveBeenLastCalledWith(
       'npx nx graph --file=.nx/project-graph.json && npx oxlint --fix . && npx oxfmt --write .',
@@ -231,16 +276,21 @@ describe('expoAppGenerator integration with file content checks', () => {
     expect(confirmMock).not.toHaveBeenCalled();
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'data-access',
       name: 'api-client',
     });
 
-    expect(runAuthGenerator).toHaveBeenCalledWith(tree, { directory, type: BaseGeneratorType.EXPO_APP });
+    expect(runAuthGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
+      directory,
+      type: BaseGeneratorType.EXPO_APP,
+    });
   });
 
-  it('calls the sub-generators and CLI commands when all options are true', async () => {
+  it('calls the sub-generators when all options are true', async () => {
     await expoAppGenerator(tree, {
       name: appName,
       directory: directory,
@@ -251,15 +301,19 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     // Verify nx expo app generator was called
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `npx nx g @nx/expo:app ${appName} --directory=apps/${directory} --tags="app:${directory}, type:app"`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(ensurePackageMock).toHaveBeenCalledWith('@nx/expo', NX_VERSION);
+    expect(expoApplicationGenerator).toHaveBeenCalledWith(tree, {
+      directory: `apps/${directory}`,
+      tags: `app:${directory}, type:app`,
+      linter: 'none',
+      unitTestRunner: 'none',
+      e2eTestRunner: 'none',
+      skipFormat: true,
+      js: false,
+    });
 
-    // Verify all shared generators CLI commands were called
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'utils',
@@ -267,6 +321,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'data-access',
@@ -274,6 +329,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'data-access',
@@ -281,6 +337,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'utils',
@@ -288,6 +345,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'utils',
@@ -295,6 +353,7 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'ui',
@@ -303,14 +362,15 @@ describe('expoAppGenerator integration with file content checks', () => {
     });
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: directory,
       scope: 'shared',
       type: 'data-access',
       name: 'storage',
     });
 
-    expect(sentryGenerator).toHaveBeenCalledWith(tree, { directory: `apps/${directory}` });
-    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });
+    expect(sentryGenerator).toHaveBeenCalledWith(tree, { skipFormat: true, directory: `apps/${directory}` });
+    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipFormat: true, skipRepoCheck: true });
 
     const [authOrder] = jest.mocked(runAuthGenerator).mock.invocationCallOrder;
     const [sentryOrder] = jest.mocked(sentryGenerator).mock.invocationCallOrder;

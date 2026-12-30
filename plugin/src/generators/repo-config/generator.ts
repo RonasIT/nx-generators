@@ -3,6 +3,7 @@ import {
   addDependenciesToPackageJson,
   formatFiles,
   generateFiles,
+  GeneratorCallback,
   installPackagesTask,
   readJson,
   Tree,
@@ -15,7 +16,10 @@ import engines from './engines';
 import { RepoConfigGeneratorSchema } from './schema';
 import scripts from './scripts';
 
-export async function repoConfigGenerator(tree: Tree, options: RepoConfigGeneratorSchema = {}) {
+export async function repoConfigGenerator(
+  tree: Tree,
+  options: RepoConfigGeneratorSchema = {},
+): Promise<GeneratorCallback> {
   const projectRoot = '.';
   const projectPackagePath = 'package.json';
   const tsconfigBasePath = 'tsconfig.base.json';

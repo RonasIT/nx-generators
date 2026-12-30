@@ -1,4 +1,4 @@
-import { Tree } from '@nx/devkit';
+import { GeneratorCallback, Tree } from '@nx/devkit';
 import { runFormUtilsGenerator } from '../../../shared/generators';
 import {
   constants,
@@ -16,7 +16,10 @@ function getFormUtilsPaths(tree: Tree): Array<string> {
   return searchNxLibsPaths(utilsLibsPaths, 'utils/form/src', 'endsWith');
 }
 
-export async function getFormUtilsDirectory(tree: Tree, appName: string): Promise<string> {
+export async function ensureFormUtils(
+  tree: Tree,
+  appName: string,
+): Promise<{ directory: string; install?: GeneratorCallback }> {
   const { AutoComplete } = require('enquirer');
   const formUtilsLibsPaths = getFormUtilsPaths(tree);
 
@@ -28,16 +31,16 @@ export async function getFormUtilsDirectory(tree: Tree, appName: string): Promis
         "It's necessary to generate form utilities. What application should they be in?",
       )
     ).name;
-    await runFormUtilsGenerator(tree, { directory: formUtilsAppDirectory });
+    const install = await runFormUtilsGenerator(tree, { directory: formUtilsAppDirectory });
 
-    return searchAliasPath(tree, getFormUtilsPaths(tree)[0]) as string;
+    return { directory: searchAliasPath(tree, getFormUtilsPaths(tree)[0]) as string, install };
   }
 
   if (formUtilsLibsPaths.length > 1) {
     if (appName === constants.sharedValue) {
       const path = formUtilsLibsPaths.find((path) => getAppName(path) === constants.sharedValue) as string;
 
-      return searchAliasPath(tree, path) as string;
+      return { directory: searchAliasPath(tree, path) as string };
     }
 
     const availableLibsPaths = formUtilsLibsPaths.filter((path) =>
@@ -52,5 +55,5 @@ export async function getFormUtilsDirectory(tree: Tree, appName: string): Promis
     }).run();
   }
 
-  return searchAliasPath(tree, formUtilsLibsPaths[0]) as string;
+  return { directory: searchAliasPath(tree, formUtilsLibsPaths[0]) as string };
 }

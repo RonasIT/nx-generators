@@ -1,5 +1,5 @@
-import { execSync } from 'node:child_process';
 import { Tree } from '@nx/devkit';
+import { removeGenerator } from '@nx/workspace';
 import { askQuestion, selectProject } from '../../shared/utils';
 import { LibRemoveGeneratorSchema } from './schema';
 
@@ -16,7 +16,7 @@ export async function libRemoveGenerator(tree: Tree, options: LibRemoveGenerator
     return;
   }
 
-  execSync(`npx nx g rm --project=${libraryName}`, { stdio: 'inherit' });
+  await removeGenerator(tree, { projectName: libraryName, forceRemove: false, skipFormat: false });
 }
 
 export default libRemoveGenerator;

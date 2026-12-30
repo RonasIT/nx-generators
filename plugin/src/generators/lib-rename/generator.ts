@@ -1,9 +1,12 @@
-import { execSync } from 'node:child_process';
-import { Tree } from '@nx/devkit';
+import { GeneratorCallback, Tree } from '@nx/devkit';
+import { moveGenerator } from '@nx/workspace';
 import { askQuestion, getImportPathPrefix, getLibraryDetailsByName, normalizeLibPath } from '../../shared/utils';
 import { LibRenameGeneratorSchema } from './schema';
 
-export async function libRenameGenerator(tree: Tree, options: LibRenameGeneratorSchema): Promise<void> {
+export async function libRenameGenerator(
+  tree: Tree,
+  options: LibRenameGeneratorSchema,
+): Promise<GeneratorCallback | void> {
   const { name: currentLibraryName, path: currentLibraryPath } = await getLibraryDetailsByName(
     tree,
     options.currentLibName,
@@ -23,10 +26,13 @@ export async function libRenameGenerator(tree: Tree, options: LibRenameGenerator
   const fullLibraryPath = `${getImportPathPrefix(tree)}/${newLibImportPath}`;
   const fullLibraryName = newLibImportPath.split('/').join('-');
 
-  execSync(
-    `npx nx g mv --projectName=${currentLibraryName} --newProjectName=${fullLibraryName} --destination=${destLibraryPath} --importPath=${fullLibraryPath}`,
-    { stdio: 'inherit' },
-  );
+  return moveGenerator(tree, {
+    projectName: currentLibraryName,
+    newProjectName: fullLibraryName,
+    destination: destLibraryPath,
+    importPath: fullLibraryPath,
+    updateImportPath: true,
+  });
 }
 
 export default libRenameGenerator;

@@ -13,6 +13,11 @@
       "type": "string",
       "description": "Sentry DSN",
       "x-prompt": "What is your Sentry DSN?"
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files",
+      "default": false
     }
   },
   "required": [],

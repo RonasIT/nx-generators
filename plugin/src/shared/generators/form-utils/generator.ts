@@ -1,13 +1,15 @@
 import * as path from 'node:path';
-import { addDependenciesToPackageJson, formatFiles, generateFiles, installPackagesTask, Tree } from '@nx/devkit';
+import { addDependenciesToPackageJson, generateFiles, GeneratorCallback, runTasksInSerial, Tree } from '@nx/devkit';
 import { reactLibGenerator } from '../../../generators/react-lib/generator';
 import { dependencies } from '../../dependencies';
+import { createInstallPackagesTask } from '../../utils/nx-utils';
 
-export async function runFormUtilsGenerator(tree: Tree, options: { directory: string }): Promise<() => void> {
+export async function runFormUtilsGenerator(tree: Tree, options: { directory: string }): Promise<GeneratorCallback> {
   const libRoot = `libs/${options.directory}`;
 
   // Generate shared libs
   const installLibPackages = await reactLibGenerator(tree, {
+    skipFormat: true,
     app: options.directory,
     scope: 'shared',
     type: 'utils',
@@ -16,13 +18,8 @@ export async function runFormUtilsGenerator(tree: Tree, options: { directory: st
 
   generateFiles(tree, path.join(__dirname, 'lib-files'), libRoot, {});
 
-  await formatFiles(tree);
-
   // Install dependencies
   addDependenciesToPackageJson(tree, dependencies.form, {});
 
-  return (): void => {
-    installLibPackages?.();
-    installPackagesTask(tree);
-  };
+  return runTasksInSerial(installLibPackages, createInstallPackagesTask(tree));
 }

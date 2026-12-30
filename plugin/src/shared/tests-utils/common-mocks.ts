@@ -26,6 +26,9 @@ jest.mock('node:fs', () => {
 
 // Mock @nx/devkit utilities commonly used in generators
 jest.mock('@nx/devkit', () => ({
+  ensurePackage: jest.fn(),
+  NX_VERSION: jest.requireActual('@nx/devkit').NX_VERSION,
+  runTasksInSerial: jest.requireActual('@nx/devkit').runTasksInSerial,
   readJson: jest.fn(),
   writeJson: jest.fn(),
   updateJson: jest.fn((tree, path, updater) => {
@@ -82,6 +85,7 @@ jest.mock('../utils/get-app-framework-name', () => ({
   getAppFrameworkName: jest.fn(),
 }));
 
+export const ensurePackageMock = jest.mocked(devkit.ensurePackage);
 export const installPackagesTaskMock = jest.mocked(devkit.installPackagesTask);
 export const execSyncMock = jest.mocked(child_process.execSync);
 

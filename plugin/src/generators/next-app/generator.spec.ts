@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import { NX_VERSION } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { BaseGeneratorType } from '../../shared/enums';
 import * as sharedGenerators from '../../shared/generators';
@@ -7,6 +8,7 @@ import {
   assertFirstLine,
   confirmMock,
   execSyncMock,
+  ensurePackageMock,
   formatFilesMock,
   generateFilesMock,
   installPackagesTaskMock,
@@ -20,7 +22,6 @@ import { sentryGenerator } from '../sentry/generator';
 import { nextAppGenerator } from './generator';
 
 jest.mock('../../shared/generators', () => ({
-  ...jest.requireActual('../../shared/generators'),
   runApiClientGenerator: jest.fn(),
   runAuthGenerator: jest.fn(),
   runI18nNextGenerator: jest.fn(),
@@ -47,13 +48,33 @@ describe('nextAppGenerator with file content checks', () => {
     directory: 'web',
     withStore: false,
     withApiClient: false,
+    withAuth: false,
     withFormUtils: false,
     withSentry: false,
     withNuqs: false,
     withMantine: false,
   };
 
+  const applicationGenerator = jest.fn();
+
   beforeEach(() => {
+    ensurePackageMock.mockReturnValue({ applicationGenerator });
+    applicationGenerator.mockResolvedValue(jest.fn());
+
+    for (const generator of [
+      sharedGenerators.runApiClientGenerator,
+      sharedGenerators.runAuthGenerator,
+      sharedGenerators.runI18nNextGenerator,
+      sharedGenerators.runNavigationUtilsGenerator,
+      sharedGenerators.runStoreGenerator,
+      sharedGenerators.runFormUtilsGenerator,
+      sharedGenerators.runMantineGenerator,
+    ]) {
+      jest.mocked(generator).mockResolvedValue(jest.fn());
+    }
+    jest.mocked(nuqsGenerator.runNuqsGenerator).mockResolvedValue(jest.fn());
+    jest.mocked(sentryGenerator).mockResolvedValue(jest.fn());
+    jest.mocked(nextTestsGenerator).mockResolvedValue(jest.fn());
     tree = createTreeWithEmptyWorkspace();
     jest.spyOn(tree, 'delete');
     tree.write(
@@ -82,22 +103,95 @@ describe('nextAppGenerator with file content checks', () => {
     });
   });
 
-  it('installs @nx/next plugin and generates app if app folder does not exist', async () => {
-    confirmMock.mockResolvedValue(true);
+  it('scaffolds the app on the same tree and defers the Nx tasks', async () => {
+    const appTask = jest.fn();
+    const libTask = jest.fn();
+    applicationGenerator.mockResolvedValueOnce(appTask);
+    jest.mocked(sharedGenerators.runI18nNextGenerator).mockResolvedValueOnce(libTask);
 
-    await nextAppGenerator(tree, optionsBase);
+    const post = await nextAppGenerator(tree, optionsBase);
 
-    const tags = `app:${optionsBase.directory}, type:app`;
-    const expectedCommand =
-      `npx nx g @nx/next:app ${optionsBase.name} ` +
-      `--directory=apps/${optionsBase.directory} ` +
-      `--tags="${tags}" ` +
-      `--linter=none --appDir=true --style=scss --src=false ` +
-      `--unitTestRunner=none --e2eTestRunner=none`;
-
-    expect(execSyncMock).toHaveBeenCalledWith(expectedCommand, { stdio: 'inherit' });
+    expect(ensurePackageMock).toHaveBeenCalledWith('@nx/next', NX_VERSION);
+    expect(applicationGenerator).toHaveBeenCalledWith(tree, {
+      directory: `apps/${optionsBase.directory}`,
+      tags: `app:${optionsBase.directory}, type:app`,
+      linter: 'none',
+      unitTestRunner: 'none',
+      e2eTestRunner: 'none',
+      skipFormat: true,
+      js: false,
+      appDir: true,
+      style: 'scss',
+      src: false,
+      swc: true,
+    });
+    expect(appTask).not.toHaveBeenCalled();
+    expect(libTask).not.toHaveBeenCalled();
+    await post();
+    expect(appTask.mock.invocationCallOrder[0]).toBeLessThan(libTask.mock.invocationCallOrder[0]);
+    expect(libTask.mock.invocationCallOrder[0]).toBeLessThan(execSyncMock.mock.invocationCallOrder[0]);
     expect(sharedGenerators.runI18nNextGenerator).toHaveBeenCalled();
     expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalled();
+  });
+
+  it('awaits asynchronous callbacks in order', async () => {
+    const calls: Array<string> = [];
+    applicationGenerator.mockResolvedValueOnce(async () => {
+      calls.push('app-start');
+      await Promise.resolve();
+      calls.push('app-end');
+    });
+    jest.mocked(sharedGenerators.runI18nNextGenerator).mockResolvedValueOnce(async () => {
+      calls.push('i18n');
+    });
+
+    const post = await nextAppGenerator(tree, optionsBase);
+
+    expect(calls).toEqual([]);
+    await post();
+    expect(calls).toEqual(['app-start', 'app-end', 'i18n']);
+  });
+
+  it('stops remaining tasks and restores npm config when installation fails', async () => {
+    const libTask = jest.fn();
+    jest.mocked(sharedGenerators.runI18nNextGenerator).mockResolvedValueOnce(libTask);
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+    installPackagesTaskMock.mockImplementationOnce(() => {
+      expect(process.env.npm_config_min_release_age).toBe('0');
+      throw new Error('Installation failed');
+    });
+
+    try {
+      const post = await nextAppGenerator(tree, optionsBase);
+
+      await expect(post()).rejects.toThrow('Installation failed');
+      expect(process.env.npm_config_min_release_age).toBe('3');
+      expect(libTask).not.toHaveBeenCalled();
+      expect(execSyncMock).not.toHaveBeenCalled();
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
+  });
+
+  it('formats once and defers Nuqs and Sentry tasks until after generation', async () => {
+    const nuqs = jest.fn();
+    const sentry = jest.fn();
+    jest.mocked(nuqsGenerator.runNuqsGenerator).mockResolvedValueOnce(nuqs);
+    jest.mocked(sentryGenerator).mockResolvedValueOnce(sentry);
+
+    const post = await nextAppGenerator(tree, { ...optionsBase, withNuqs: true, withSentry: true });
+
+    expect(formatFilesMock).toHaveBeenCalledTimes(1);
+    expect(nuqs).not.toHaveBeenCalled();
+    expect(sentry).not.toHaveBeenCalled();
+    await post();
+    expect(nuqs.mock.invocationCallOrder[0]).toBeLessThan(sentry.mock.invocationCallOrder[0]);
+    expect(sentry.mock.invocationCallOrder[0]).toBeLessThan(execSyncMock.mock.invocationCallOrder[0]);
   });
 
   it('skips app generation when the app already exists in the tree', async () => {
@@ -105,7 +199,7 @@ describe('nextAppGenerator with file content checks', () => {
 
     await nextAppGenerator(tree, optionsBase);
 
-    expect(execSyncMock).not.toHaveBeenCalledWith(expect.stringContaining('npx nx g @nx/next:app'), expect.any(Object));
+    expect(ensurePackageMock).not.toHaveBeenCalled();
   });
 
   it('defaults optional feature flags before rendering templates', async () => {
@@ -163,6 +257,7 @@ describe('nextAppGenerator with file content checks', () => {
 
     expect(confirmMock).not.toHaveBeenCalled();
     expect(sharedGenerators.runAuthGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       directory: optionsBase.directory,
       type: BaseGeneratorType.NEXT_APP,
     });
@@ -235,7 +330,7 @@ describe('nextAppGenerator with file content checks', () => {
     tree.write(`apps/${optionsBase.directory}/package.json`, '{}');
 
     const post = await nextAppGenerator(tree, optionsBase);
-    post?.();
+    await post();
 
     expect(installPackagesTaskMock).toHaveBeenCalledWith(tree);
     expect(execSyncMock).toHaveBeenLastCalledWith('npx eslint ./ --fix', { stdio: 'inherit' });
@@ -246,8 +341,11 @@ describe('nextAppGenerator with file content checks', () => {
 
     await nextAppGenerator(tree, { ...optionsBase, withSentry: true });
 
-    expect(sentryGenerator).toHaveBeenCalledWith(tree, { directory: `apps/${optionsBase.directory}` });
-    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipRepoCheck: true });
+    expect(sentryGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
+      directory: `apps/${optionsBase.directory}`,
+    });
+    expect(libTagsGenerator).toHaveBeenCalledWith(tree, { skipFormat: true, skipRepoCheck: true });
 
     const [sentryOrder] = jest.mocked(sentryGenerator).mock.invocationCallOrder;
     const [libTagsOrder] = jest.mocked(libTagsGenerator).mock.invocationCallOrder;
@@ -259,7 +357,7 @@ describe('nextAppGenerator with file content checks', () => {
     tree.write('oxlint.config.mts', 'export default {};');
 
     const post = await nextAppGenerator(tree, optionsBase);
-    post();
+    await post();
 
     expect(execSyncMock).toHaveBeenLastCalledWith(
       'npx nx graph --file=.nx/project-graph.json && npx oxlint --fix . && npx oxfmt --write .',
@@ -309,6 +407,7 @@ describe('nextAppGenerator with file content checks', () => {
     expect(sharedGenerators.runI18nNextGenerator).toHaveBeenCalledWith(tree, options);
 
     expect(sharedGenerators.runNavigationUtilsGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       appDirectory: options.directory,
     });
 
@@ -327,13 +426,16 @@ describe('nextAppGenerator with file content checks', () => {
 
     expect(sharedGenerators.runFormUtilsGenerator).toHaveBeenCalledWith(tree, options);
 
-    expect(nuqsGenerator.runNuqsGenerator).toHaveBeenCalledWith(tree, { directory: options.directory });
+    expect(nuqsGenerator.runNuqsGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
+      directory: options.directory,
+    });
 
     expect(sharedGenerators.runMantineGenerator).toHaveBeenCalledWith(tree, {
       directory: options.directory,
       withFormComponents: true, // because withFormUtils: true
     });
-    expect(nextTestsGenerator).toHaveBeenCalledWith(tree, { directory: options.directory });
+    expect(nextTestsGenerator).toHaveBeenCalledWith(tree, { skipFormat: true, directory: options.directory });
     expect(jest.mocked(nextTestsGenerator).mock.invocationCallOrder[0]).toBeGreaterThan(
       jest.mocked(sharedGenerators.runMantineGenerator).mock.invocationCallOrder[0],
     );

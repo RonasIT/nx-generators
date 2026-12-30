@@ -4,5 +4,5 @@ export interface ReactLibGeneratorSchema {
   type?: 'features' | 'ui' | 'data-access' | 'utils';
   name?: string;
   withComponent?: boolean;
-  dryRun?: boolean;
+  skipFormat?: boolean;
 }

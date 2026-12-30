@@ -1,6 +1,7 @@
 import {
   addProjectConfiguration,
   getProjects,
+  installPackagesTask,
   output,
   readJson,
   readNxJson,
@@ -10,6 +11,11 @@ import {
 } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { nextTestsGenerator } from './generator';
+
+jest.mock('@nx/devkit', () => ({
+  ...jest.requireActual('@nx/devkit'),
+  installPackagesTask: jest.fn(),
+}));
 
 const appRoot = 'apps/web';
 const e2eRoot = 'apps/web-e2e';
@@ -43,6 +49,15 @@ describe('next-tests', () => {
     tree.write(`${appRoot}/next.config.mjs`, 'export default {};');
     tree.write(`${appRoot}/tsconfig.json`, '{}');
     jest.spyOn(output, 'warn').mockImplementation(() => undefined);
+  });
+
+  it('uses the project declared in a pending package.json', async () => {
+    tree.delete(`${appRoot}/project.json`);
+    writeJson(tree, `${appRoot}/package.json`, { name: appName, nx: { projectType: 'application' } });
+
+    await nextTestsGenerator(tree, { directory: 'web' });
+
+    expect(getProjects(tree).get('web-e2e')?.implicitDependencies).toEqual([appName]);
   });
 
   it('resolves the actual Nx project and creates all three setups without baselines', async () => {
@@ -168,6 +183,29 @@ describe('next-tests', () => {
     expect(tree.read('eslint.config.cjs', 'utf-8')).toBe(eslint);
     expect(tree.read('.eslint.ronasit.cjs', 'utf-8')).toBe(eslint);
     expect(output.warn).not.toHaveBeenCalled();
+  });
+
+  it('installs test dependencies with min-release-age disabled and restores it afterwards', async () => {
+    const previous = process.env.npm_config_min_release_age;
+    process.env.npm_config_min_release_age = '3';
+
+    try {
+      const callback = await nextTestsGenerator(tree, { directory: 'web' });
+
+      jest.mocked(installPackagesTask).mockImplementationOnce(() => {
+        expect(process.env.npm_config_min_release_age).toBe('0');
+      });
+      await callback?.();
+
+      expect(installPackagesTask).toHaveBeenCalledWith(tree);
+      expect(process.env.npm_config_min_release_age).toBe('3');
+    } finally {
+      if (previous === undefined) {
+        delete process.env.npm_config_min_release_age;
+      } else {
+        process.env.npm_config_min_release_age = previous;
+      }
+    }
   });
 
   it('respects plugin scopes without changing existing registrations', async () => {

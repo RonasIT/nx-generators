@@ -26,6 +26,7 @@ describe('runI18nNextGenerator', () => {
     await runI18nNextGenerator(tree, options);
 
     expect(reactLibGenerator).toHaveBeenCalledWith(tree, {
+      skipFormat: true,
       app: 'myapp',
       scope: 'shared',
       type: 'utils',

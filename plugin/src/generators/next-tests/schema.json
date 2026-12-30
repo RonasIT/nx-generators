@@ -8,6 +8,11 @@
     "directory": {
       "type": "string",
       "description": "Directory of an existing Next.js app relative to apps/ (for example, web)."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting generated files",
+      "default": false
     }
   },
   "required": ["directory"],

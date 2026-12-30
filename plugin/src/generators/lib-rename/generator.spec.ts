@@ -1,12 +1,10 @@
-import { Tree } from '@nx/devkit';
+import { GeneratorCallback, Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import {
-  execSyncMock,
-  getLibraryDetailsByNameMock,
-  askQuestionMock,
-  getImportPathPrefixMock,
-} from '../../shared/tests-utils';
+import { moveGenerator } from '@nx/workspace';
+import { getLibraryDetailsByNameMock, askQuestionMock, getImportPathPrefixMock } from '../../shared/tests-utils';
 import { libRenameGenerator } from './generator';
+
+jest.mock('@nx/workspace', () => ({ moveGenerator: jest.fn() }));
 
 jest.mock('../../shared/utils/cli-utils', () => ({
   getLibraryDetailsByName: jest.fn(),
@@ -55,21 +53,33 @@ describe('libRenameGenerator', () => {
   });
 
   it('renames using provided newLibName without prompting', async () => {
-    await libRenameGenerator(tree, {
+    const task = jest.fn();
+    jest.mocked(moveGenerator).mockResolvedValueOnce(task);
+    const post = await libRenameGenerator(tree, {
       currentLibName: libraryDetails.name,
       newLibName,
     });
 
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `--projectName=${libraryDetails.name} ` +
-          `--newProjectName=${newProjectName}${newLibName} ` +
-          `--destination=${destination}${newLibName} ` +
-          `--importPath=${importPath}${newLibName}`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(moveGenerator).toHaveBeenCalledWith(tree, {
+      projectName: libraryDetails.name,
+      newProjectName: newProjectName + newLibName,
+      destination: destination + newLibName,
+      importPath: importPath + newLibName,
+      updateImportPath: true,
+    });
+    expect(post).toBe(task);
     expect(askQuestionMock).not.toHaveBeenCalled();
+  });
+
+  it('returns undefined when the move has no install task', async () => {
+    jest.mocked(moveGenerator).mockResolvedValueOnce(undefined as unknown as GeneratorCallback);
+
+    const post = await libRenameGenerator(tree, {
+      currentLibName: libraryDetails.name,
+      newLibName,
+    });
+
+    expect(post).toBeUndefined();
   });
 
   it('prompts for newLibName if not provided', async () => {
@@ -80,14 +90,12 @@ describe('libRenameGenerator', () => {
     });
 
     expect(askQuestionMock).toHaveBeenCalledWith('Enter a new library name: ', libraryDetails.name);
-    expect(execSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `--projectName=${libraryDetails.name} ` +
-          `--newProjectName=${newProjectName}${newLibName} ` +
-          `--destination=${destination}${newLibName} ` +
-          `--importPath=${importPath}${newLibName}`,
-      ),
-      { stdio: 'inherit' },
-    );
+    expect(moveGenerator).toHaveBeenCalledWith(tree, {
+      projectName: libraryDetails.name,
+      newProjectName: newProjectName + newLibName,
+      destination: destination + newLibName,
+      importPath: importPath + newLibName,
+      updateImportPath: true,
+    });
   });
 });
